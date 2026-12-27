@@ -131,6 +131,22 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .touch .act::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#ffd23a var(--st),rgba(255,255,255,.15) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}
 .touch .act.low::before{background:conic-gradient(#ff5a3a var(--st),rgba(255,255,255,.15) 0)}
 body:not(.river) .touch .act::before{display:none}
+
+#chrono{border-left-color:var(--yel);text-align:center;min-width:86px}#chrono b{font:22px/1 var(--hd);display:block}#chrono.warn b{color:var(--yel)}#chrono.late b{color:#ff5a3a}
+body.river #chrono{display:none}
+.mk.sc{background:#2ee67f}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#tags .tag{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:700 13px/1.1 var(--bd);color:#fff;background:rgba(6,20,13,.72);padding:3px 8px 3px 6px;border-radius:6px;display:flex;align-items:center;gap:5px;text-shadow:0 1px 2px #000}
+#tags .tag i{width:8px;height:8px;border-radius:50%;display:inline-block}#tags .tag small{font-weight:600;opacity:.7;font-size:11px}
+#say{position:fixed;left:50%;bottom:74px;transform:translate(-50%,12px);opacity:0;transition:.3s;z-index:4;pointer-events:none;max-width:min(560px,92vw);display:flex;align-items:flex-start;gap:8px;background:rgba(255,255,255,.95);color:#10261a;padding:8px 12px;border-radius:14px;font:600 15px/1.3 var(--bd);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#say.on{opacity:1;transform:translate(-50%,0)}#say b{color:#fff;padding:2px 8px;border-radius:6px;font-size:13px;flex:none;margin-top:1px}
+@media (pointer:coarse){#say{bottom:104px;font-size:13.5px}}
+.daily{margin-top:14px;padding-top:12px;border-top:1px solid rgba(46,230,130,.25);text-align:center}
+.alt2{background:linear-gradient(180deg,#5ad1ff,#1677b8)!important;color:#fff!important}
+
+@media (max-width:640px){#start .how,#start .sub{display:none}#start h1{margin:4px 0 10px}}
+@media (pointer:coarse){#say{bottom:auto;top:262px;font-size:12.5px;padding:6px 10px;max-width:78vw}#tags .tag small{display:none}#tags .tag{font-size:11.5px}}
+#tags .tag.gh{background:rgba(190,230,255,.25);border:1px dashed rgba(255,255,255,.7)}
 </style>
 </head>
 <body class="river">
@@ -144,18 +160,21 @@ body:not(.river) .touch .act::before{display:none}
   </div>
   <div class="col r">
     <div class="row">
+      <div class="pill" id="chrono" aria-label="Chrono d’évasion"><div class="small">Évasion</div><b id="chronoT">0 s</b></div>
       <div class="pill" id="rank" aria-label="Position">1<sup>er</sup> / 4</div>
       <div class="pill hearts" id="hearts" aria-label="Vies">♥♥♥</div>
       <div class="pill" id="hull" aria-label="État de la coque"><div class="small">Coque <b id="hullpc">100 %</b></div><div class="hb"><i id="hullbar"></i></div></div>
       <button class="pause" id="pauseBtn" aria-label="Pause">II</button>
     </div>
-    <div class="pill" id="mapBox"><canvas id="map" aria-label="Carte du parcours"></canvas><div class="small"><span style="color:#ff8a1a">● Port</span><span style="color:var(--cy)">■ Cascade</span><span style="color:var(--yel)">■ Rapides</span></div></div>
+    <div class="pill" id="mapBox"><canvas id="map" aria-label="Carte du parcours"></canvas><div class="small"><span style="color:#ff8a1a">● Port</span><span style="color:var(--cy)">■ Cascade</span><span style="color:var(--yel)">■ Rapides</span><span style="color:#2ee67f">■ Raccourci</span></div></div>
   </div>
 </div>
 <div class="prog pill"><div class="small" id="phase">Étape 1</div><div class="bar" id="pbar"><i id="bar"></i></div></div>
 <div id="stam" class="pill"><div class="small">Endurance · Sprint</div><div class="bar"><i id="stambar" style="width:100%"></i></div></div>
 <div id="spd">0<small>KM/H</small></div>
 <div id="lights" aria-hidden="true"><div><span></span><span></span></div><div><span></span><span></span></div><div><span></span><span></span></div><div><span></span><span></span></div><div><span></span><span></span></div></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="say" aria-live="polite"><b></b><span></span></div>
 <div class="banner" id="banner"></div>
 <div id="toast"></div>
 <div id="fade"></div>
@@ -171,13 +190,14 @@ body:not(.river) .touch .act::before{display:none}
     <h1>EBALE</h1>
     <p class="sub">Une grande course en pirogue sur le fleuve, puis à travers la forêt équatoriale. Pêche, vends ton poisson dans les villages et améliore ton équipement.</p>
     <div class="how">
-      <div><b>La course</b>Bats 3 piroguiers. Passe les cascades par l’ouverture, évite rochers, troncs, hippopotames et crocodiles. Les pirogues s’entrechoquent.</div>
+      <div><b>La course</b>Bats Mbemba le champion, Okoko le bagarreur et Ngoma le pêcheur. Prends les raccourcis, évite rochers, hippos et crocodiles.</div>
       <div><b>Pêche et commerce</b>Attrape poissons et bancs de poissons, puis serre vers un port pour les vendre. Chaque escale coûte un peu d’avance.</div>
       <div><b>Améliorations</b>Pirogue renforcée, à moteur, canot rapide ; en forêt, vélo puis VTT. Chaque choc abîme la coque : les pommes la réparent.</div>
       <div class="keys"><b>Clavier</b>← → pour diriger · Espace : sprint sur le fleuve, saut en forêt · P : pause.</div>
     </div>
     <p class="small" id="load">Chargement du jeu…</p>
-    <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div><p class="small stars" id="starsTot"></p>
+    <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
+    <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p>
   </div>
 </div>
 
@@ -15066,33 +15086,50 @@ function parallelTraverse(a, b, callback) {
     };
   }, genRiver = function(n) {
     const len = Math.min(950 + 150 * n, 2200), ev = [];
-    const nv = n >= 3 ? 3 : 2, names = [...VILLAGES].sort(() => Math.random() - 0.5);
-    for (let i = 0; i < nv; i++) ev.push({ type: "village", s: Math.round(len * (i + 1) / (nv + 1) + rnd(-60, 60)), side: i % 2 ? -1 : 1, name: names[i], price: Math.round(rnd(400, 720) / 10) * 10 });
-    const free = (s, d2) => s > 220 && s < len - 160 && ev.every((e) => Math.abs((e.s ?? e.s0) - s) > d2 && (e.type !== "rapids" || s < e.s0 - d2 || s > e.s1 + d2));
+    const nv = DAILY ? 0 : n >= 3 ? 3 : 2, names = [...VILLAGES].sort(() => trng() - 0.5);
+    for (let i = 0; i < nv; i++) ev.push({ type: "village", s: Math.round(len * (i + 1) / (nv + 1) + trnd(-60, 60)), side: i % 2 ? -1 : 1, name: names[i], price: Math.round(trnd(400, 720) / 10) * 10 });
+    const span = (e) => [e.s0 ?? e.s, e.s1 ?? e.s + (e.len || 0)];
+    const free = (s, d2) => s > 220 && s < len - 160 && ev.every((e) => {
+      const [a, b] = span(e);
+      return s < a - d2 || s > b + d2;
+    });
+    const nsc = n >= 4 ? 2 : 1;
+    for (let i = 0, tries = 0; i < nsc && tries < 300; tries++) {
+      const L2 = Math.round(trnd(130, 190)), s0 = Math.round(trnd(230, len - L2 - 170));
+      const ok = s0 > 220 && s0 + L2 < len - 160 && ev.every((e) => {
+        const [a, b] = span(e);
+        const d2 = e.type === "village" ? 35 : 80;
+        return s0 + L2 < a - d2 || s0 > b + d2;
+      });
+      if (ok) {
+        ev.push({ type: "shortcut", s0, s1: s0 + L2, side: tpick([-1, 1]) });
+        i++;
+      }
+    }
     const nc2 = Math.min(1 + Math.floor(n * 0.6), 4);
     for (let i = 0, tries = 0; i < nc2 && tries < 200; tries++) {
-      const s = Math.round(rnd(300, len - 200));
+      const s = Math.round(trnd(300, len - 200));
       if (free(s, 160)) {
         const nGap = n >= 4 ? 1 : 2;
         const gaps = [];
         while (gaps.length < nGap) {
-          const g = Math.round(rnd(-4.5, 4.5) * 2) / 2;
+          const g = Math.round(trnd(-4.5, 4.5) * 2) / 2;
           if (gaps.every((x) => Math.abs(x - g) > 4)) gaps.push(g);
         }
-        ev.push({ type: "cascade", s, len: 9, drop: rnd(3, 4.2), gaps });
+        ev.push({ type: "cascade", s, len: 9, drop: trnd(3, 4.2), gaps });
         i++;
       }
     }
     const nr2 = n >= 2 ? Math.min(1 + Math.floor((n - 2) / 2), 3) : 0;
     for (let i = 0, tries = 0; i < nr2 && tries < 200; tries++) {
-      const s0 = Math.round(rnd(300, len - 450));
+      const s0 = Math.round(trnd(300, len - 450));
       if (free(s0, 120) && free(s0 + 220, 120)) {
         ev.push({ type: "rapids", s0, s1: s0 + 200 });
         i++;
       }
     }
     const cas = ev.filter((e) => e.type === "cascade").sort((a, b) => a.s - b.s);
-    const amp = Math.min(20 + n * 3, 38), cx = makeCurve(amp, rnd(0, 6));
+    const amp = Math.min(20 + n * 3, 38), cx = makeCurve(amp, trnd(0, 6));
     TR.cx = cx;
     TR.h = (s) => {
       let h2 = 0;
@@ -15339,6 +15376,13 @@ function parallelTraverse(a, b, callback) {
     scene.add(holder);
     const obj = { mesh: holder, inner: m, s: P2 + 150, l: 0, w: 0.8, d: 0.8, h: 99, y0: 0, t: Math.random() * 6, id: Math.random(), ...o };
     objs.push(obj);
+    if (S.phase === "river" && !obj.sc) {
+      const sc = scAt(obj.s, 6);
+      if (sc) {
+        const lim = SC_WALL - 0.6 - (obj.w > 1.5 ? obj.w : 0.4);
+        if (obj.l * sc.side > lim) obj.l = sc.side * lim;
+      }
+    }
     return obj;
   }, prop = function(m, s, l2, y = 0, rot = 0) {
     shadowAll(m);
@@ -15446,6 +15490,34 @@ function parallelTraverse(a, b, callback) {
       scene.add(g);
       props.push({ m: g, s: s + rnd(0, 8), l: rnd(-7, 7), y: 0, rot: 0 });
     }
+  }, buildShortcut = function(e) {
+    const sd2 = e.side;
+    for (let s = e.s0 + 12; s < e.s1; s += 2.4) {
+      const r = rock();
+      r.scale.set(0.72, 0.85, 1.05);
+      prop(r, s + rnd(-0.3, 0.3), sd2 * (SC_WALL + rnd(-0.12, 0.12)), 0.02, rnd(0, 6));
+      if (Math.random() < 0.6) {
+        const q = reed();
+        q.scale.multiplyScalar(0.8);
+        prop(q, s + 1.2, sd2 * (SC_WALL + 0.1), 0.15, 0);
+      }
+    }
+    const b1 = buoy();
+    prop(b1, e.s0 + 10, sd2 * SC_WALL, 0);
+    const b2 = buoy();
+    prop(b2, e.s1 + 1, sd2 * SC_WALL, 0);
+    prop(signBoard("Raccourci", "Courant rapide \xB7 rochers !"), e.s0 - 45, sd2 * 10.5, 0.45, sd2 > 0 ? -0.5 : 0.5);
+    for (let s = e.s0 + 14; s < e.s1; s += 7) {
+      const f = new Xs(new ru(rnd(0.6, 1.1), 12), new sd({ map: T.foam, transparent: true, opacity: 0.55, roughness: 0.4, depthWrite: false }));
+      f.rotation.x = -Math.PI / 2;
+      f.scale.y = 2.4;
+      const g = new Wl();
+      f.position.y = 0.05;
+      g.add(f);
+      scene.add(g);
+      props.push({ m: g, s: s + rnd(0, 5), l: sd2 * rnd(6.1, 7.8), y: 0, rot: 0 });
+    }
+    for (let s = e.s0 + 30; s < e.s1 - 12; s += trnd(17, 27)) add(rock(), { kind: "bad", s, l: sd2 * trnd(6.1, 7.7), w: 0.8, d: 0.9, y0: 0.05, sc: 1 });
   }, buildHamlet = function(e) {
     for (let i = 0; i < 4; i++) prop(hut(), e.s + rnd(-25, 25), e.side * rnd(9, 20), 0, rnd(0, 6));
     e.people = [];
@@ -15478,24 +15550,27 @@ function parallelTraverse(a, b, callback) {
     return g;
   }, spawnRiver = function(s) {
     if (inEvent(s, 25)) return;
-    const half = worlds.river.half, rap = inRapids(s), r = Math.random();
+    const half = worlds.river.half, rap = inRapids(s), r = trng();
     if (rap || r < 0.3) {
-      const n = rap ? 2 + (Math.random() < 0.5) : Math.random() < 0.4 ? 2 : 1;
-      for (let i = 0; i < n; i++) add(rock(), { kind: "bad", s: s + rnd(0, 4), l: rnd(-half, half), w: 1.2, d: 1.1, y0: 0.05 });
+      const n = rap ? 2 + (trng() < 0.5) : trng() < 0.4 ? 2 : 1;
+      for (let i = 0; i < n; i++) add(rock(), { kind: "bad", s: s + trnd(0, 4), l: trnd(-half, half), w: 1.2, d: 1.1, y0: 0.05 });
     } else if (r < 0.48) {
-      const len = rnd(4, 6.5);
-      add(log(len), { kind: "bad", s, l: rnd(-half + len / 2 - 1, half - len / 2 + 1), w: len / 2, d: 0.5, y0: 0.08, bob: 1 });
-    } else if (r < 0.64) add(hippo(), { kind: "hippo", s, l: rnd(-half + 1, half - 1), w: 1, d: 2, y0: -1.4 });
+      const len = trnd(4, 6.5);
+      add(log(len), { kind: "bad", s, l: trnd(-half + len / 2 - 1, half - len / 2 + 1), w: len / 2, d: 0.5, y0: 0.08, bob: 1 });
+    } else if (r < 0.64) add(hippo(), { kind: "hippo", s, l: trnd(-half + 1, half - 1), w: 1, d: 2, y0: -1.4 });
     else if (r < 0.76) {
-      const l2 = rnd(-half, half);
+      const l2 = trnd(-half, half);
       for (let i = 0; i < 4; i++) add(mango(), { kind: "good", pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 0.7, spin: 1 });
-    } else if (r < 0.88) add(fish(), { kind: "fish", n: 1, s, l: rnd(-half, half), w: 0.75, d: 0.85, y0: 0, jumpFish: 1 });
-    else add(shoal(), { kind: "fish", n: 2 + (Math.random() < 0.4), s, l: rnd(-half + 1, half - 1), w: 1.4, d: 1.4, y0: 0, shoal: 1 });
-    if (S.hull < 100 && Math.random() < 0.07) add(apple(), { kind: "apple", s: s + 5, l: rnd(-half, half), w: 0.7, d: 0.7, y0: 1, spin: 1 });
-    if (!rap && s > 120 && s - S.lastCroc > 140 && Math.random() < 0.1 + 0.025 * SV.stage) {
+    } else if (r < 0.88) add(fish(), { kind: "fish", n: 1, s, l: trnd(-half, half), w: 0.75, d: 0.85, y0: 0, jumpFish: 1 });
+    else add(shoal(), { kind: "fish", n: 2 + (trng() < 0.4), s, l: trnd(-half + 1, half - 1), w: 1.4, d: 1.4, y0: 0, shoal: 1 });
+    {
+      const ap2 = trng(), al2 = trnd(-half, half);
+      if (S.hull < 100 && ap2 < 0.07) add(apple(), { kind: "apple", s: s + 5, l: al2, w: 0.7, d: 0.7, y0: 1, spin: 1 });
+    }
+    if (!rap && s > 120 && s - S.lastCroc > 140 && trng() < 0.1 + 0.025 * SV.stage) {
       S.lastCroc = s;
-      const sd2 = pick([-1, 1]);
-      add(croc(), { kind: "croc", s: s + 4, l: sd2 * rnd(half - 2.5, half - 0.5), w: 0.6, d: 2.2, y0: -0.32, st: "lurk", ct: 0 });
+      const sd2 = tpick([-1, 1]);
+      add(croc(), { kind: "croc", s: s + 4, l: sd2 * trnd(half - 2.5, half - 0.5), w: 0.6, d: 2.2, y0: -0.32, st: "lurk", ct: 0 });
     }
   }, spawnForest = function(s) {
     if (TR.events.some((e) => e.type === "hamlet" && Math.abs(e.s - s) < 20)) return;
@@ -15511,8 +15586,36 @@ function parallelTraverse(a, b, callback) {
       for (let i = 0; i < 4; i++) add(mango(), { kind: "good", pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 1.2, spin: 1 });
     }
     if (S.lives < maxLives() && Math.random() < 0.06) add(apple(), { kind: "apple", s: s + 6, l: rnd(-half, half), w: 0.7, d: 0.7, y0: 1.4, spin: 1 });
+  }, say = function(r, kind, extra) {
+    const L2 = LINES[r.role] && LINES[r.role][kind];
+    if (!L2 || !L2.length) return;
+    if (S.t - (S.sayT || -9) < 2.2 || S.t - (r.sayT || -9) < 6) return;
+    S.sayT = r.sayT = S.t;
+    const e = $2("say");
+    e.querySelector("b").textContent = r.name;
+    e.querySelector("b").style.background = hex(r.shirt);
+    e.querySelector("span").textContent = "\xAB " + pick(L2) + " \xBB" + (extra ? "  " + extra : "");
+    e.classList.add("on");
+    clearTimeout(say.t);
+    say.t = setTimeout(() => e.classList.remove("on"), extra ? 3600 : 2600);
+  }, rivalryLine = function() {
+    if (!rivals.length) return;
+    let best = rivals[0], sc = -99;
+    for (const r of rivals) {
+      const [y2, t3] = record(r.name);
+      const v = t3 - y2 + (r.role === "champ" ? 0.5 : 0) + Math.random() * 0.4;
+      if (v > sc) {
+        sc = v;
+        best = r;
+      }
+    }
+    const [y, t2] = record(best.name);
+    S.sayT = -9;
+    best.sayT = -9;
+    say(best, "start", y + t2 ? `Bilan : ${best.name} ${t2} \u2013 ${y} toi` : "");
   }, makeRivals = function() {
     rivals.forEach((r) => scene.remove(r.g));
+    $2("tags").innerHTML = "";
     const n = SV.stage;
     rivals = RIVALS.map((d2, i) => {
       const tier = n >= 7 && i === 0 ? 3 : n >= 3 && i === 0 || n >= 5 && i === 1 ? 2 : n >= 2 ? 1 : 0;
@@ -15526,11 +15629,16 @@ function parallelTraverse(a, b, callback) {
       g.add(h2);
       shadowAll(g);
       scene.add(g);
-      return { ...d2, g, b, h: h2, tx: d2.x, slow: 0, seed: i * 2.1, base: d2.base * Math.min(1 + 0.075 * (n - 1), 1.55), decided: /* @__PURE__ */ new Map(), passed: /* @__PURE__ */ new Set() };
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      tag.innerHTML = `<i style="background:${hex(d2.shirt)}"></i>${d2.name}<small>${d2.title}</small>`;
+      $2("tags").append(tag);
+      return { ...d2, g, b, h: h2, tag, tx: d2.x, slow: 0, seed: i * 2.1, base: d2.base * Math.min(1 + 0.075 * (n - 1), 1.55), decided: /* @__PURE__ */ new Map(), passed: /* @__PURE__ */ new Set(), fishT: 0, cu: 0, ramCd: 0 };
     });
   }, clearRivals = function() {
     rivals.forEach((r) => scene.remove(r.g));
     rivals = [];
+    $2("tags").innerHTML = "";
   }, stepRivals = function(dt2, racing) {
     const half = worlds.river.half, sp2 = Math.min(19 + (SV.stage - 1) * 1.2, 30);
     for (const r of rivals) {
@@ -15542,6 +15650,34 @@ function parallelTraverse(a, b, callback) {
       if (r.slow > 0) {
         r.slow -= dt2;
         f *= 0.5;
+      }
+      r.ramCd = Math.max(0, r.ramCd - dt2);
+      if (r.role === "champ") {
+        if (r.p > TR.len * 0.7) f *= 1.06;
+        if (gap < -20) f *= 1.05;
+      }
+      if (r.role === "fisher" && racing) {
+        if (r.fishT > 0) {
+          r.fishT -= dt2;
+          f *= 0.6;
+          if (r.fishT <= 0) r.cu = 3.5;
+        } else if (r.cu > 0) {
+          r.cu -= dt2;
+          f *= 1.16;
+        } else if (r.p > 150 && r.p < TR.len - 150 && Math.random() < dt2 * 0.06) {
+          r.fishT = 2.8;
+          if (Math.abs(gap) < 45) say(r, "fish");
+        }
+      }
+      const sc = scAt(r.p, 70);
+      let take = false;
+      if (sc) {
+        if (!r.decided.has(sc)) {
+          r.decided.set(sc, Math.random() < (r.role === "champ" ? 0.65 : r.role === "brute" ? 0.35 : 0.2));
+          if (r.decided.get(sc) && Math.abs(sc.s0 - P2) < 90) say(r, "short");
+        }
+        take = r.decided.get(sc);
+        if (take && r.p > sc.s0 + 12) f *= 1.3;
       }
       r.v = racing ? sp2 * f : S.cine >= 0 ? sp2 * 0.6 : 0;
       r.p += r.v * dt2;
@@ -15560,8 +15696,11 @@ function parallelTraverse(a, b, callback) {
         if (racing && !r.passed.has(o.id) && Math.abs(o.s - r.p) < o.d + 0.7 && Math.abs(o.l - r.x) < o.w + 0.5 && (o.kind !== "hippo" || o.up)) {
           r.passed.add(o.id);
           r.slow = 1.4;
+          if (Math.abs(r.p - P2) < 45) say(r, "hit");
         }
       }
+      if (target === null && sc && take) target = danger && danger.sc ? sc.side * (danger.l * sc.side > 6.9 ? 6.2 : 7.6) : sc.side * 6.9;
+      if (target === null && racing && r.role === "brute" && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
       if (target !== null) r.tx = target;
       else if (danger) {
         const side2 = r.x >= danger.l ? 1 : -1;
@@ -15572,7 +15711,15 @@ function parallelTraverse(a, b, callback) {
       r.x += Math.max(-1, Math.min(1, r.tx - r.x)) * dt2 * 6.5 + (r.bvx || 0) * dt2;
       r.bvx = (r.bvx || 0) * Math.exp(-dt2 * 3.5);
       r.roll = (r.roll || 0) * Math.exp(-dt2 * 3);
-      r.x = Math.max(-half - 0.6, Math.min(half + 0.6, r.x));
+      r.x = Math.max(-half - 0.6 - (sc && sc.side < 0 ? 1.2 : 0), Math.min(half + 0.6 + (sc && sc.side > 0 ? 1.2 : 0), r.x));
+      if (sc && r.p > sc.s0 + 12) {
+        const a = r.x * sc.side;
+        r.x = sc.side * (take ? Math.max(5.9, Math.min(8, a)) : Math.min(4.5, a));
+        if (!take && r.tx * sc.side > 4.5) r.tx = sc.side * 4.3;
+      }
+      const ahead = r.p > P2;
+      if (racing && r.prevAhead !== void 0 && ahead !== r.prevAhead && Math.abs(gap) < 12) say(r, ahead ? "pass" : "passed");
+      r.prevAhead = ahead;
       W(r.g.position, r.p, r.x, 0);
       r.g.visible = r.p > P2 - 16 && r.p < P2 + 200;
       const wr2 = waveH(r.x, r.p);
@@ -15640,18 +15787,21 @@ function parallelTraverse(a, b, callback) {
       if (e.type === "village") mk(e.s, "v");
       if (e.type === "cascade") mk(e.s, "c");
       if (e.type === "rapids") mk(e.s0, "r");
+      if (e.type === "shortcut") mk(e.s0, "sc");
     }
     mk(TR.len, "f");
     buildMap();
-    $2("phase").textContent = S.phase === "river" ? `\xC9tape ${SV.stage} \xB7 Course sur le fleuve \xB7 ${fmt(TR.len)} m` : `\xC9tape ${SV.stage} \xB7 La for\xEAt${SV.bike ? " \xE0 " + BIKES[SV.bike].name.toLowerCase() : ""}`;
+    $2("phase").textContent = DAILY ? `Course du jour \xB7 ${fmt(TR.len)} m` : S.phase === "river" ? `\xC9tape ${SV.stage} \xB7 Course sur le fleuve \xB7 ${fmt(TR.len)} m` : `\xC9tape ${SV.stage} \xB7 La for\xEAt${SV.bike ? " \xE0 " + BIKES[SV.bike].name.toLowerCase() : ""}`;
   }, startRace = function() {
     clearAll();
+    trng = DAILY ? mulberry(DAILY.seed) : Math.random;
     genRiver(SV.stage);
     applyWorld("river");
     for (const e of TR.events) {
       if (e.type === "village") buildVillage(e);
       if (e.type === "cascade") buildCascade(e);
       if (e.type === "rapids") buildRapids(e);
+      if (e.type === "shortcut") buildShortcut(e);
     }
     prop(finishLine(), TR.len, 0, 0);
     S.nextSpawn = 45;
@@ -15663,7 +15813,12 @@ function parallelTraverse(a, b, callback) {
     S.finished = false;
     S.ending = false;
     S.stam = boatS().stam;
+    S.inSc = false;
+    S.raceT = 0;
+    S.gh = [];
+    S.ghT = 0;
     makeRivals();
+    setupGhost();
     S.count = 3.6;
     S.countShown = "";
     S.cine = -1;
@@ -15671,9 +15826,113 @@ function parallelTraverse(a, b, callback) {
     S.slow = 0;
     S.boost = 0;
     hud();
+  }, setupGhost = function() {
+    if (ghost) {
+      scene.remove(ghost);
+      ghost = null;
+    }
+    ghostRun = DAILY ? dailyBest() : null;
+    if (!ghostRun) return;
+    ghost = boatModel(0, 16777215);
+    ghost.traverse((o) => {
+      if (o.isMesh) {
+        o.material = new es({ color: 14217983, transparent: true, opacity: 0.45, depthWrite: false });
+        o.castShadow = false;
+      }
+    });
+    const ring = new Xs(new qu(1.1, 1.35, 32), new es({ color: 16777215, transparent: true, opacity: 0.4, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.06;
+    ghost.add(ring);
+    scene.add(ghost);
+    const tg = document.createElement("div");
+    tg.className = "tag gh";
+    tg.textContent = "Ton fant\xF4me \xB7 " + fmtT(ghostRun.best);
+    $2("tags").append(tg);
+    ghost.userData.tag = tg;
+  }, stepGhost = function(dt2, playing) {
+    if (!DAILY || S.phase !== "river") return;
+    if (playing && !S.finished) {
+      S.raceT += dt2;
+      S.ghT += dt2;
+      if (S.ghT >= 0.2) {
+        S.ghT = 0;
+        S.gh.push([+S.raceT.toFixed(2), +P2.toFixed(1), +S.x.toFixed(2)]);
+      }
+    }
+    if (!ghost) return;
+    const G = ghostRun.ghost;
+    let i = 0;
+    while (i < G.length - 1 && G[i + 1][0] < S.raceT) i++;
+    const a = G[i], b = G[Math.min(G.length - 1, i + 1)], k = b[0] > a[0] ? Math.max(0, Math.min(1, (S.raceT - a[0]) / (b[0] - a[0]))) : 0, gp = S.count > 0 ? 0 : a[1] + (b[1] - a[1]) * k, gx = a[2] + (b[2] - a[2]) * k;
+    W(ghost.position, gp, gx, 0.2 + waveH(gx, gp));
+    ghost.rotation.set(0, yaw(gp), 0);
+    ghost.visible = gp > P2 - 15 && gp < P2 + 160;
+    S.ghostP = gp;
+  }, dailyDone = function() {
+    S.finished = true;
+    const t2 = S.raceT, prev = dailyBest(), rec = !prev || t2 < prev.best;
+    if (rec) try {
+      localStorage.setItem("ebale-daily", JSON.stringify({ day: dayKey(), best: t2, ghost: S.gh }));
+    } catch (e) {
+    }
+    sfx.coin();
+    banner(rec ? "Record du jour !" : `${S.rank}${S.rank === 1 ? "er" : "e"} \xB7 ${fmtT(t2)}`, rec ? fmtT(t2) : `Ton record du jour : ${fmtT(prev.best)}`, 2600);
+    setTimeout(() => {
+      if (!DAILY) return;
+      S.running = false;
+      $2("overTitle").textContent = rec ? "Record du jour !" : "Course du jour";
+      $2("overTxt").textContent = `Temps : ${fmtT(t2)} \xB7 ${S.rank}${S.rank === 1 ? "er" : "e"} sur 4.${prev ? ` Ton meilleur temps aujourd\u2019hui : ${fmtT(rec ? t2 : prev.best)}${rec ? ` (ancien : ${fmtT(prev.best)})` : ""}.` : ""} Bats ton fant\xF4me : le parcours reste le m\xEAme toute la journ\xE9e.`;
+      $2("again").textContent = "Rejouer la course du jour";
+      $2("newgame").textContent = "Menu";
+      $2("over").hidden = false;
+      $2("again").focus();
+    }, 2200);
+  }, startDaily = function() {
+    if (!DAILY) {
+      svKeep = SV;
+      DAILY = { seed: dayKey() * 2654435761 % 4294967296 };
+    }
+    SV = { ...fresh(), stage: 3, best: svKeep.best, rv: svKeep.rv };
+    start(true, true);
+  }, exitDaily = function() {
+    if (!DAILY) return;
+    const rv = SV.rv;
+    DAILY = null;
+    SV = svKeep;
+    svKeep = null;
+    if (rv) SV.rv = rv;
+    persist();
+    trng = Math.random;
+    if (ghost) {
+      scene.remove(ghost);
+      ghost = null;
+    }
+    S.running = false;
+    clearRivals();
+    ["over", "paused", "shop"].forEach((id) => $2(id).hidden = true);
+    $2("start").hidden = false;
+    showCont();
+    showDaily();
   }, finishRace = function() {
+    if (DAILY) return dailyDone();
     S.finished = true;
     const pos = S.rank, mult = 1 + 0.25 * (SV.stage - 1);
+    for (const r of rivals) {
+      const rec = record(r.name);
+      if (r.p > P2) rec[1]++;
+      else rec[0]++;
+    }
+    {
+      const beh = rivals.filter((r2) => r2.p <= P2).sort((a, b) => b.p - a.p)[0], win = rivals.filter((r2) => r2.p > P2).sort((a, b) => b.p - a.p)[0];
+      const r = pos === 1 ? beh : win;
+      if (r) {
+        S.sayT = -9;
+        r.sayT = -9;
+        const [y, t2] = record(r.name);
+        setTimeout(() => say(r, pos === 1 ? "lose" : "win", `Bilan : ${r.name} ${t2} \u2013 ${y} toi`), 1400);
+      }
+    }
     const prize = Math.round([0, 3e3, 1500, 700, 0][pos] * mult / 50) * 50, pts = [0, 500, 250, 100, 0][pos];
     const stars = objectives().filter((o) => o.ok).length, bonus = stars * 300 * SV.stage;
     SV.stars = (SV.stars || 0) + stars;
@@ -15695,11 +15954,19 @@ function parallelTraverse(a, b, callback) {
     S.nextSpawn = 30;
     S.cine = -1;
     S.trans = 1.6;
-    banner("La for\xEAt", SV.bike ? `En ${BIKES[SV.bike].name.toLowerCase()} ! Espace pour sauter` : "Espace pour sauter, ouvre les cages");
+    S.fT = 0;
+    S.fTarget = Math.round(TR.len / baseSpeed() * 1.1 + 2);
+    banner("\xC9vasion en for\xEAt", `Sors de la for\xEAt en moins de ${S.fTarget} s \xB7 chaque chute te ralentit`, 2600);
   }, forestDone = function() {
     if (S.ending) return;
     S.ending = true;
-    openShop({ title: "March\xE9 de " + pick(VILLAGES), sub: `Fin de l\u2019\xE9tape ${SV.stage}. Pr\xE9pare-toi pour la course suivante.`, price: Math.round(rnd(380, 600) / 10) * 10, leave: `Partir pour l\u2019\xE9tape ${SV.stage + 1}`, onLeave: () => {
+    const ok = S.fT <= S.fTarget, bonus = ok ? 600 * SV.stage : 0;
+    if (ok) {
+      SV.money += bonus;
+      persist();
+      sfx.coin();
+    }
+    openShop({ title: "March\xE9 de " + pick(VILLAGES), sub: ok ? `\xC9vasion en ${S.fT.toFixed(1).replace(".", ",")} s : prime de ${fmt(bonus)} F !` : `\xC9vasion en ${S.fT.toFixed(1).replace(".", ",")} s : trop lent, pas de prime (objectif ${S.fTarget} s).`, price: Math.round(rnd(380, 600) / 10) * 10, leave: `Partir pour l\u2019\xE9tape ${SV.stage + 1}`, onLeave: () => {
       SV.stage++;
       persist();
       fade(true);
@@ -15784,7 +16051,15 @@ function parallelTraverse(a, b, callback) {
       S.x = v.side * 3.5;
       banner("En route !", "", 900);
     } });
-  }, start = function(cont) {
+  }, start = function(cont, daily) {
+    if (!daily && DAILY) {
+      const rv = SV.rv;
+      DAILY = null;
+      SV = svKeep;
+      svKeep = null;
+      if (rv) SV.rv = rv;
+      trng = Math.random;
+    }
     S.sink = -1;
     S.hull = 100;
     if (!ac2) {
@@ -15811,12 +16086,23 @@ function parallelTraverse(a, b, callback) {
   }, gameOver = function() {
     S.running = false;
     sfx.hit();
-    const rec = S.score > SV.best;
+    const rec = !DAILY && S.score > SV.best;
     if (rec) SV.best = S.score;
     persist();
+    if (DAILY) {
+      $2("overTitle").textContent = "Naufrage !";
+      $2("overTxt").textContent = "La pirogue a coul\xE9 avant l\u2019arriv\xE9e. Retente ta chance : le parcours du jour ne change pas.";
+      $2("again").textContent = "Rejouer la course du jour";
+      $2("newgame").textContent = "Menu";
+      $2("over").hidden = false;
+      hud();
+      $2("again").focus();
+      return;
+    }
     $2("overTitle").textContent = rec ? "Nouveau record !" : S.phase === "river" && S.hull <= 0 ? "Naufrage !" : "Fin de course";
     $2("overTxt").textContent = `${fmt(S.score)} points \xB7 \xE9tape ${SV.stage} \xB7 ${S.freed} animal${S.freed > 1 ? "aux" : ""} lib\xE9r\xE9${S.freed > 1 ? "s" : ""}. Ton argent (${fmt(SV.money)} F) et tes am\xE9liorations sont conserv\xE9s.`;
-    $2("again").textContent = `R\xE9essayer l\u2019\xE9tape ${SV.stage}`;
+    $2("again").textContent = DAILY ? "Rejouer la course du jour" : `R\xE9essayer l\u2019\xE9tape ${SV.stage}`;
+    $2("newgame").textContent = DAILY ? "Menu" : "Nouvelle aventure";
     $2("over").hidden = false;
     hud();
     $2("again").focus();
@@ -15911,6 +16197,12 @@ function parallelTraverse(a, b, callback) {
         x2.lineWidth = 4.5 * dpr;
         x2.stroke();
       }
+      if (e.type === "shortcut") {
+        path(e.s0, e.s1);
+        x2.strokeStyle = "#2ee67f";
+        x2.lineWidth = 5 * dpr;
+        x2.stroke();
+      }
     }
     const at2 = (s) => P22[Math.max(0, Math.min(P22.length - 1, Math.round(s / ds)))];
     for (const e of TR.events) if (e.type === "village" || e.type === "hamlet") {
@@ -15948,13 +16240,14 @@ function parallelTraverse(a, b, callback) {
       x.stroke();
     };
     if (S.phase === "river") for (const r of rivals) dot(Math.min(TR.len, r.p), "#" + r.shirt.toString(16).padStart(6, "0"), 4.2);
+    if (ghost && ghost.visible !== void 0 && DAILY) dot(Math.min(TR.len, S.ghostP || 0), "rgba(220,240,255,.8)", 4);
     dot(Math.min(TR.len, P2), "#ffd23a", 5.6, true);
   }, drawTower = function() {
     if (S.phase !== "river") return;
     const L2 = [{ code: "TOI", p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.p, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
     const lead = L2[0].p, sp2 = Math.max(12, baseSpeed());
     $2("towerL").innerHTML = L2.map((e, i) => `<li class="${e.me ? "me" : ""}"><b>${i + 1}</b><i style="background:${e.col}"></i><span>${e.code}</span><em>${i ? "+" + ((lead - e.p) / sp2).toFixed(1) + "s" : "EN T\xCATE"}</em></li>`).join("");
-    $2("towerT").textContent = "\xC9TAPE " + SV.stage;
+    $2("towerT").textContent = DAILY ? "DU JOUR" : "\xC9TAPE " + SV.stage;
   }, hud = function() {
     drawTower();
     drawMap();
@@ -15969,6 +16262,12 @@ function parallelTraverse(a, b, callback) {
     const ml2 = maxLives();
     $2("hearts").textContent = "\u2665".repeat(Math.max(0, S.lives)) + "\u2661".repeat(Math.max(0, ml2 - S.lives));
     $2("rank").innerHTML = `${ord(S.rank)} / ${rivals.length + 1}`;
+    if (S.phase === "forest") {
+      const left = S.fTarget - (S.fT || 0);
+      $2("chronoT").textContent = (left > 0 ? left : 0).toFixed(1).replace(".", ",") + " s";
+      $2("chrono").classList.toggle("late", left <= 0);
+      $2("chrono").classList.toggle("warn", left > 0 && left < 6);
+    }
     $2("money").textContent = fmt(SV.money);
     $2("fish").textContent = `${S.fish}/${boatS().cargo}`;
   }, stepCine = function(dt2) {
@@ -16125,6 +16424,11 @@ function parallelTraverse(a, b, callback) {
         if (a.me || b.me) {
           sfx.knock();
           S.shake = Math.max(S.shake, 0.18);
+          const o = a.me ? b.r : a.r;
+          if (o) {
+            say(o, "ram");
+            if (o.role === "brute") o.ramCd = 4;
+          }
         }
         W(_bw, (a.p + b.p) / 2, (a.x + b.x) / 2, 0);
         emitSplash(_bw.x, _bw.y + 0.1, _bw.z, 16, 2, 2.4);
@@ -16148,12 +16452,15 @@ function parallelTraverse(a, b, callback) {
         L2.classList.toggle("on", lit > 0);
         [...L2.children].forEach((d2, i) => d2.classList.toggle("lit", i < lit));
         if (lit === 1) {
-          banner("", `\xC9tape ${SV.stage} \xB7 ${fmt(TR.len)} m de fleuve`, 1400);
-          renderObjectives("objL");
-          $2("obj").classList.add("on");
-          clearTimeout(S.objT);
-          S.objT = setTimeout(() => $2("obj").classList.remove("on"), 6500);
+          banner("", DAILY ? `Course du jour \xB7 ${fmt(TR.len)} m` : `\xC9tape ${SV.stage} \xB7 ${fmt(TR.len)} m de fleuve`, 1400);
+          if (!DAILY) {
+            renderObjectives("objL");
+            $2("obj").classList.add("on");
+            clearTimeout(S.objT);
+            S.objT = setTimeout(() => $2("obj").classList.remove("on"), 6500);
+          }
         }
+        if (lit === 3 && S.phase === "river") rivalryLine();
         if (lit) sfx.beep(false);
         else {
           sfx.beep(true);
@@ -16162,13 +16469,14 @@ function parallelTraverse(a, b, callback) {
       }
     }
     const cine = active && S.cine >= 0, sinking = active && S.sink >= 0, playing = active && S.count <= 0 && !cine && !sinking;
+    const scE = S.phase === "river" ? scAt(P2, 2) : null;
     S.boost = Math.max(0, S.boost - dt2);
     S.slow = Math.max(0, S.slow - dt2);
     S.sprint = playing && S.phase === "river" && keys.act && S.stam > 0.05;
     if (S.sprint) S.stam = Math.max(0, S.stam - dt2);
     else S.stam = Math.min(boatS().stam, S.stam + dt2 * 0.35);
     let v = S.running ? 0 : 6;
-    if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1);
+    if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1) * (S.inSc && scE && P2 > scE.s0 + 12 ? 1.32 : 1);
     if (cine) v = baseSpeed() * stepCine(dt2);
     if (sinking) {
       S.sink += dt2;
@@ -16188,16 +16496,51 @@ function parallelTraverse(a, b, callback) {
       const inp = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), hand = S.phase === "river" ? boatS().hand : 1;
       S.vx += (inp * 11 * hand - S.vx) * Math.min(1, dt2 * 9);
       if (S.phase === "river" && inRapids(P2)) S.x += Math.sin(S.t * 1.7) * dt2 * 1.8;
-      S.x = Math.max(-w.half, Math.min(w.half, S.x + (S.vx + (S.bvx || 0)) * dt2));
+      {
+        const lim = w.half + (scE ? 1.2 : 0), ax = Math.abs(S.x);
+        let nx = S.x + (S.vx + (S.bvx || 0)) * dt2;
+        if (Math.abs(nx) > lim) nx = Math.sign(nx) * Math.max(lim, Math.min(Math.abs(nx), ax) - dt2 * 6);
+        if (scE && Math.sign(nx) !== scE.side && Math.abs(nx) > w.half) nx = Math.sign(nx) * w.half;
+        S.x = nx;
+      }
+      if (scE) {
+        const sd2 = scE.side, a = S.x * sd2;
+        if (P2 < scE.s0 + 12) S.inSc = a > 5.3;
+        else if (S.inSc) {
+          if (a < 5.9) S.x = sd2 * Math.min(5.9, a + dt2 * 8);
+          if (!scE.taken) {
+            scE.taken = 1;
+            toast("Raccourci : le courant t\u2019emporte !");
+          }
+        } else if (a > 4.5) {
+          S.x = sd2 * Math.max(4.5, a - dt2 * 8);
+          if (a > 4.9 && S.t - (S.wallT || 0) > 0.5) {
+            S.wallT = S.t;
+            sfx.knock();
+            S.shake = 0.12;
+          }
+        }
+      } else {
+        if (S.inSc) {
+          S.inSc = false;
+          const done = TR.events.find((e) => e.type === "shortcut" && e.taken && !e.done && P2 >= e.s1);
+          if (done) {
+            done.done = 1;
+            S.score += 150;
+            toast("Raccourci r\xE9ussi ! +150");
+          }
+        }
+      }
       S.bvx = (S.bvx || 0) * Math.exp(-dt2 * 3.5);
       if (S.phase === "forest") {
+        S.fT = (S.fT || 0) + dt2;
         S.vy -= 32 * dt2;
         S.y = Math.max(0, S.y + S.vy * dt2);
         if (S.y === 0) S.vy = 0;
       }
       if (P2 + 150 >= S.nextSpawn && S.nextSpawn < TR.len - 60) {
         (S.phase === "river" ? spawnRiver : spawnForest)(S.nextSpawn);
-        S.nextSpawn += rnd(9, 15) / (1 + (SV.stage - 1) * 0.05);
+        S.nextSpawn += trnd(9, 15) / (1 + (SV.stage - 1) * 0.05);
       }
       for (const e of TR.events) {
         if (e.type === "village" && !e.warned && P2 > e.s - 170) {
@@ -16217,6 +16560,10 @@ function parallelTraverse(a, b, callback) {
         if (e.type === "rapids" && !e.warned && P2 > e.s0 - 80) {
           e.warned = true;
           banner("Rapides !", "Le courant te pousse, tiens bon", 1800);
+        }
+        if (e.type === "shortcut" && !e.warned && P2 > e.s0 - 130) {
+          e.warned = true;
+          banner("Raccourci", `${e.side > 0 ? "Rive droite \u2192" : "\u2190 Rive gauche"} \xB7 plus rapide, mais gare aux rochers`, 2400);
         }
       }
       if (P2 >= TR.len) {
@@ -16559,7 +16906,32 @@ function parallelTraverse(a, b, callback) {
       hudT = 0;
       hud();
     }
+    updateTags();
+    stepGhost(dt2, playing);
     syncMusic();
+  }, updateTags = function() {
+    if (ghost && ghost.userData.tag) {
+      const tg = ghost.userData.tag, d2 = (S.ghostP || 0) - P2, on = ghost.visible && S.running && d2 > -6 && d2 < 80;
+      if (on) {
+        tagV.copy(ghost.position);
+        tagV.y += 1.6;
+        tagV.project(camera);
+      }
+      const sh2 = on && tagV.z < 1 && Math.abs(tagV.x) < 1.1;
+      tg.style.opacity = sh2 ? 0.9 : 0;
+      if (sh2) tg.style.transform = `translate(${((tagV.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - tagV.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-100%)`;
+    }
+    for (const r of rivals) {
+      const d2 = r.p - P2, on = r.g.visible && S.phase === "river" && S.running && d2 > -6 && d2 < 70;
+      if (on) {
+        tagV.copy(r.g.position);
+        tagV.y += 2.3;
+        tagV.project(camera);
+      }
+      const show = on && tagV.z < 1 && Math.abs(tagV.x) < 1.1 && tagV.y < 0.75;
+      r.tag.style.opacity = show ? Math.max(0.35, 1 - Math.max(0, d2 - 30) / 40).toFixed(2) : 0;
+      if (show) r.tag.style.transform = `translate(${((tagV.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - tagV.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-100%) scale(${Math.max(0.7, 1.1 - Math.max(0, d2) / 90).toFixed(2)})`;
+    }
   }, adapt = function(raw) {
     if (!S.running || S.paused || S.shop) return;
     fpsT += raw;
@@ -16972,12 +17344,30 @@ function parallelTraverse(a, b, callback) {
   } catch (e) {
   }
   const persist = () => {
+    if (DAILY) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(SV));
     } catch (e) {
     }
   };
   const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
+  let trng = Math.random, DAILY = null, svKeep = null;
+  const trnd = (a, b) => a + trng() * (b - a), tpick = (a) => a[trng() * a.length | 0];
+  const mulberry = (a) => () => {
+    a = a + 1831565813 | 0;
+    let t2 = Math.imul(a ^ a >>> 15, 1 | a);
+    t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
+    return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
+  };
+  const dayKey = () => {
+    const d2 = /* @__PURE__ */ new Date();
+    return d2.getFullYear() * 1e4 + (d2.getMonth() + 1) * 100 + d2.getDate();
+  };
+  const fmtT = (t2) => {
+    const m = Math.floor(t2 / 60), s = t2 - m * 60;
+    return `${m}:${s < 10 ? "0" : ""}${s.toFixed(1).replace(".", ",")}`;
+  };
+  const SC_WALL = 5.2;
   const TR = { cx: () => 0, h: () => 0, len: 1e3, events: [] };
   let P2 = 0, cxP = 0, hP = 0;
   const W = (v, s, l2, y = 0) => v.set(TR.cx(s) - cxP + l2, TR.h(s) - hP + y, -(s - P2));
@@ -17096,13 +17486,24 @@ vec2 waveG(float x, float s) {
     $2("fade").style.opacity = on ? 1 : 0;
   };
   let boatProps = [];
+  const scAt = (s, pad = 0) => TR.events.find((e) => e.type === "shortcut" && s > e.s0 - pad && s < e.s1);
   const inEvent = (s, d2) => TR.events.some((e) => e.type === "village" && Math.abs(e.s - s) < d2 + 20 || e.type === "cascade" && s > e.s - d2 - 20 && s < e.s + e.len + d2);
   const inRapids = (s) => TR.events.some((e) => e.type === "rapids" && s > e.s0 && s < e.s1);
   const RIVALS = [
-    { name: "Mbemba", tint: 10138879, shirt: 2779827, skin: 4860440, x: -4.6, p: 0, skill: 0.92, base: 1.02 },
-    { name: "Okoko", tint: 11071656, shirt: 3115594, skin: 6174754, x: 4.6, p: 0, skill: 0.84, base: 0.99 },
-    { name: "Ngoma", tint: 16756936, shirt: 11741770, skin: 4072468, x: -2.2, p: 7, skill: 0.76, base: 0.96 }
+    { name: "Mbemba", role: "champ", title: "le champion", tint: 10138879, shirt: 2779827, skin: 4860440, x: -4.6, p: 0, skill: 0.94, base: 1.03 },
+    { name: "Okoko", role: "brute", title: "le bagarreur", tint: 11071656, shirt: 3115594, skin: 6174754, x: 4.6, p: 0, skill: 0.8, base: 1 },
+    { name: "Ngoma", role: "fisher", title: "le p\xEAcheur", tint: 16756936, shirt: 11741770, skin: 4072468, x: -2.2, p: 7, skill: 0.78, base: 0.97 }
   ];
+  const LINES = {
+    champ: { start: ["Tu vas encore regarder mon dos.", "Le fleuve, c\u2019est chez moi.", "Essaie de suivre, si tu peux."], pass: ["Trop lent, petit !", "Regarde comment on pagaie.", "\xC0 plus tard !"], passed: ["Profite, \xE7a ne va pas durer.", "Pas mal\u2026 pour un d\xE9butant.", "Je te laisse croire que tu gagnes."], hit: ["H\xE9 ! Qui a mis ce rocher l\xE0 ?", "Rien de grave, je reviens."], ram: ["Attention \xE0 ma pirogue !", "Tu cherches les ennuis ?"], short: ["Je connais ce passage par c\u0153ur."], win: ["Comme d\u2019habitude.", "Champion, je te dis."], lose: ["Tu as eu de la chance. Revanche !", "Profite, la prochaine est \xE0 moi."] },
+    brute: { start: ["Reste pas dans mon chemin !", "Je vais te couler, toi.", "Pr\xE9pare ta coque, \xE7a va cogner."], pass: ["D\xE9gage !", "Ha ! Mange mes vagues !"], passed: ["Reviens ici !", "Je vais te rattraper et te pousser !"], hit: ["A\xEFe ! Ma pirogue !", "Ce tronc va me le payer !"], ram: ["Pousse-toi !", "Ha ! \xC7a secoue, hein ?", "Bam ! Encore un ?"], short: ["Place, j\u2019arrive par les rochers !"], win: ["Personne ne r\xE9siste \xE0 Okoko !"], lose: ["La prochaine fois, je te coule."] },
+    fisher: { start: ["Doucement, les poissons d\u2019abord.", "Bonne p\xEAche \xE0 toi !", "La course ? Ah oui, la course\u2026"], pass: ["Pardon, je passe !", "Excuse-moi, j\u2019ai du poisson \xE0 vendre."], passed: ["Vas-y, j\u2019ai le temps.", "Bonne route, mon ami !"], hit: ["Oh l\xE0 l\xE0, mes filets !", "Mes poissons sont tomb\xE9s !"], ram: ["H\xE9, doucement, tu fais peur aux poissons !"], fish: ["Oh, un beau capitaine !", "Attends, \xE7a mord !", "Un silure ! Une minute !"], short: ["Ce passage est plein de poissons\u2026"], win: ["M\xEAme en p\xEAchant, je gagne !"], lose: ["Bravo ! Moi, j\u2019ai mon poisson."] }
+  };
+  const hex = (c2) => "#" + c2.toString(16).padStart(6, "0");
+  const record = (name) => {
+    SV.rv = SV.rv || {};
+    return SV.rv[name] || (SV.rv[name] = [0, 0]);
+  };
   let rivals = [];
   const tmpV = new Ui();
   const objectives = () => {
@@ -17114,6 +17515,19 @@ vec2 waveG(float x, float s) {
     ];
   };
   const ord = (n) => n === 1 ? "1<sup>er</sup>" : n + "<sup>e</sup>";
+  let ghost = null, ghostRun = null;
+  const dailyBest = () => {
+    try {
+      const d2 = JSON.parse(localStorage.getItem("ebale-daily") || "null");
+      return d2 && d2.day === dayKey() ? d2 : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const showDaily = () => {
+    const d2 = dailyBest();
+    $2("dailyRec").textContent = d2 ? `Ton record aujourd\u2019hui : ${fmtT(d2.best)}` : "Nouveau parcours chaque jour \xB7 bats ton fant\xF4me";
+  };
   let shopCtx = null;
   const ICON = {
     boat: '<path d="M3 14h18l-2.5 4h-13z"/><path d="M8 14l3-8 1 8"/><path d="M2 20c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>',
@@ -17162,6 +17576,7 @@ vec2 waveG(float x, float s) {
   const clock = new Ap();
   let hudT = 0;
   const camPos = new Ui(0, 5, 9), look = new Ui(), camLook = new Ui(0, 1.4, -14);
+  const tagV = new Ui();
   let fpsT = 0, fpsN = 0;
   const jump = () => {
     if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.y > 0 || S.cine >= 0) return;
@@ -17232,8 +17647,10 @@ vec2 waveG(float x, float s) {
   renderer.domElement.addEventListener("pointerleave", zEnd);
   $2("play").addEventListener("click", () => start(false));
   $2("cont").addEventListener("click", () => start(true));
-  $2("again").addEventListener("click", () => start(true));
-  $2("newgame").addEventListener("click", () => start(false));
+  $2("again").addEventListener("click", () => DAILY ? startDaily() : start(true));
+  $2("newgame").addEventListener("click", () => DAILY ? exitDaily() : start(false));
+  $2("daily").addEventListener("click", () => startDaily());
+  showDaily();
   $2("resume").addEventListener("click", () => pause(false));
   $2("muteBtn").addEventListener("click", () => setMute(!muted));
   setMute(muted);
@@ -17269,6 +17686,7 @@ vec2 waveG(float x, float s) {
     if (!texReady) return setTimeout(enablePlay, 200);
     $2("load").textContent = HERO ? "Pr\xEAt." : "Pr\xEAt (mod\xE8les simplifi\xE9s).";
     $2("play").disabled = false;
+    $2("daily").disabled = false;
   };
   enablePlay();
 }
