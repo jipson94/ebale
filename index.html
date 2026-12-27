@@ -304,7 +304,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 body.river .touch .dg{display:none!important}
 #journey .bsv{width:min(330px,74vw)!important;height:190px!important}#start .btns{display:flex!important;flex-direction:row!important;gap:10px;justify-content:center;align-items:stretch;flex-wrap:nowrap}#start .btns button{flex:1 1 0;min-width:0;width:auto!important;max-width:200px;margin:0!important;padding:12px 10px!important;font-size:15px!important;line-height:1.15}#start .btns button[hidden]{display:none}#cont small{display:block;font:600 11.5px var(--bd);opacity:.8;margin-top:2px}
 #jinfo{width:min(360px,calc(100vw - 40px));color:#f7ead0;font:500 12.5px/1.35 var(--bd);text-align:left}#jinfo h4{margin:0 0 4px;font:800 14px var(--bd);color:#f2d16b}#jinfo ul{margin:0;padding-left:16px}#jinfo li{margin:2px 0}#jinfo small{display:block;margin-top:4px;opacity:.55;font-size:10px;text-align:right}#jinfo:empty{display:none}.jcard{gap:8px!important;padding:12px!important}
-#intro{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:min(440px,calc(100vw - 32px));padding:12px 16px 14px;border-radius:18px;background:rgba(20,10,4,.82);border:1px solid rgba(242,209,107,.45);color:#f7ead0;text-align:center;z-index:6;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}#intro.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#intro b{display:inline-block;padding:3px 12px;border-radius:99px;font:800 16px var(--hd);color:#fff}#intro small{display:block;margin-top:3px;font:600 11px var(--bd);letter-spacing:.1em;text-transform:uppercase;opacity:.7}#intro p{margin:8px 0 0;font:700 18px/1.25 var(--bd)}#intro em{display:block;margin-top:6px;font:600 12px var(--bd);opacity:.7;font-style:normal}#intro::after{content:'Touche pour passer';display:block;margin-top:8px;font:500 10px var(--bd);opacity:.45}body.intro .touch,body.intro #tags,body.intro #lights,body.intro .hud,body.intro #mini{visibility:hidden}
+#intro{position:fixed;left:50%;top:30%;transform:translate(-50%,-100%) scale(.85);z-index:6;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none;width:max-content;max-width:min(300px,calc(100vw - 24px))}#intro.on{opacity:1;transform:translate(-50%,-100%) scale(1);pointer-events:auto}#intro .bub{position:relative;background:#fffaf0;color:#2a1606;border-radius:20px;padding:10px 14px 11px;box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:left;margin-bottom:16px}#intro .bub::after{content:'';position:absolute;left:50%;bottom:-13px;margin-left:-11px;border:12px solid transparent;border-top-color:#fffaf0;border-bottom:0}#intro b{display:inline-block;padding:2px 10px;border-radius:99px;font:800 12px var(--bd);color:#fff;margin-bottom:5px}#intro p{margin:0;font:700 17px/1.25 var(--bd)}#intro em{display:block;margin-top:5px;font:600 11.5px var(--bd);opacity:.65;font-style:normal}#intro .bub::before{content:'touche pour passer ›';position:absolute;right:12px;top:9px;font:500 9.5px var(--bd);color:#2a1606;opacity:.4}body.intro .touch,body.intro #tags,body.intro #lights,body.intro .hud,body.intro #mini{visibility:hidden}
 .tile{display:flex!important;flex-direction:column;padding:0!important;overflow:hidden;gap:0}.tile .ph{height:84px;background-size:cover;background-position:center;position:relative}.tile .ph .k{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:rgba(20,10,4,.75);font:700 10px var(--bd)!important;letter-spacing:.08em;color:#f2d16b!important}.tile b{margin:8px 10px 0;font-size:14px!important}.tile p{margin:3px 10px 8px!important;font-size:12.5px!important;line-height:1.25}.tile button{margin:auto 10px 10px;min-height:40px!important;padding:8px!important}.tile.max .ph{filter:saturate(.6)}.simg{display:inline-block;width:46px;height:46px;border-radius:12px;background-size:cover;background-position:center;margin-right:10px;vertical-align:middle;flex:none}.sfish{display:flex;align-items:center}
 .tile .ph{height:64px!important}.tile b{margin-top:6px!important}.tile p{margin:2px 10px 6px!important}.tile button{margin:auto 10px 8px!important;min-height:36px!important;padding:6px!important}.simg{width:38px!important;height:38px!important}.sell{padding-top:8px!important;padding-bottom:8px!important}
 .shead>div:first-child{min-width:0;flex:1}.shead .wallet{flex:none;font-size:17px!important;padding:6px 12px!important;max-width:42%}.tile button{align-self:stretch!important;width:auto!important;margin:auto 10px 10px!important}.tile button:not(:disabled){background:linear-gradient(180deg,#4aa05a,#1f6a2e)!important;border:1px solid rgba(190,240,170,.55)!important;color:#fff!important;box-shadow:0 4px 12px rgba(20,80,30,.35)!important}
@@ -16054,19 +16054,36 @@ function parallelTraverse(a, b, callback) {
     el2.innerHTML = `<div class="jt">Voyage sur le fleuve \xB7 <b>\u2605 ${tot}</b></div><div class="jl">${dots}</div><div class="jn">\xC9tape ${n} \xB7 ${legName(n)}</div>
   <div class="bsel"><button class="bsa" data-d="-1" aria-label="Pirogue pr\xE9c\xE9dente">\u2039</button><div class="bsv${on ? " on" : ""}"><canvas id="bsCv"></canvas>${on ? '<i class="bsok">\u2713</i>' : ""}${ok ? "" : `<div class="bsl">\u{1F512} ${p2.need} \u2605${tot ? ` \xB7 encore ${p2.need - tot}` : ""}</div>`}</div><button class="bsa" data-d="1" aria-label="Pirogue suivante">\u203A</button></div>
   <div class="bsn"><b>${p2.n}</b><span>${p2.d}</span></div>
-  ${ok && !on ? '<button class="bsc">Choisir</button>' : '<div class="bsc0"></div>'}`;
-    el2.querySelectorAll(".bsa").forEach((b) => b.addEventListener("click", () => {
-      selK = PAINTS[(i + +b.dataset.d + PAINTS.length) % PAINTS.length].k;
+  `;
+    const go2 = (d2) => {
+      const q = PAINTS[(i + d2 + PAINTS.length) % PAINTS.length];
+      selK = q.k;
+      if (tot >= q.need && META.paint !== q.k) {
+        META.paint = q.k;
+        saveMeta();
+        refreshGear();
+        track("peinture/" + q.k);
+        try {
+          sfx.pick();
+        } catch (e) {
+        }
+      }
       renderJourney();
-    }));
-    el2.querySelector(".bsc")?.addEventListener("click", () => {
-      if (!ok) return;
-      META.paint = p2.k;
-      saveMeta();
-      refreshGear();
-      renderJourney();
-      track("peinture/" + META.paint);
-    });
+    };
+    el2.querySelectorAll(".bsa").forEach((b) => b.addEventListener("click", () => go2(+b.dataset.d)));
+    {
+      const v = el2.querySelector(".bsv");
+      let x0 = null;
+      v.addEventListener("touchstart", (e) => {
+        x0 = e.touches[0].clientX;
+      }, { passive: true });
+      v.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 35) go2(dx < 0 ? 1 : -1);
+      });
+    }
     requestAnimationFrame(() => boatPreview(p2.k));
   }, flashTag = function(t2) {
     const d2 = document.createElement("div");
@@ -16739,10 +16756,45 @@ function parallelTraverse(a, b, callback) {
     e.classList.add("on");
     clearTimeout(say.t);
     say.t = setTimeout(() => e.classList.remove("on"), extra ? 3600 : 2600);
+  }, introPose = function(r, focus) {
+    const u2 = r.h.userData, t2 = S.t + r.seed;
+    setAnim(r.h, "pose");
+    seat(r.h);
+    if (!u2.rig) return paddlePose(r.h, t2 * 2, 1, false);
+    const br2 = Math.sin(t2 * 2.2) * 0.04;
+    if (!focus) {
+      paddlePose(r.h, t2 * 2.4, Math.sin(t2 * 0.5) > 0 ? 1 : -1, !!r.b.userData.motor);
+      u2.sp.rotation.x += br2;
+      return;
+    }
+    const a = Math.min(1, (S.introU || 0) * 4);
+    if (r.role === "brute") {
+      const sh2 = Math.sin(t2 * 11) * 0.18;
+      u2.paddle.visible = true;
+      u2.la.rotation.set(-2.5 * a + sh2, 0, 0.35);
+      u2.ra.rotation.set(-2.5 * a - sh2, 0, -0.35);
+      u2.lf.rotation.x = -0.5;
+      u2.rf.rotation.x = -0.5;
+      u2.sp.rotation.set(0.25 + Math.sin(t2 * 5.5) * 0.08, Math.sin(t2 * 3) * 0.25, Math.sin(t2 * 6) * 0.06);
+    } else if (r.role === "champ") {
+      u2.paddle.visible = false;
+      u2.ra.rotation.set(-2.9 * a, 0, -0.25 + Math.sin(t2 * 4) * 0.15);
+      u2.rf.rotation.x = -0.3 - Math.max(0, Math.sin(t2 * 4)) * 0.4;
+      u2.la.rotation.set(-0.4, 0, 0.6);
+      u2.lf.rotation.x = -1.6;
+      u2.sp.rotation.set(-0.12 + br2, Math.sin(t2 * 1.2) * 0.35, 0);
+    } else {
+      u2.paddle.visible = false;
+      u2.ra.rotation.set(-2.6 * a, 0, -0.5);
+      u2.rf.rotation.x = -0.6 + Math.sin(t2 * 9) * 0.55;
+      u2.la.rotation.set(-0.6, 0, 0.3);
+      u2.lf.rotation.x = -1.2;
+      u2.sp.rotation.set(0.05 + br2, Math.sin(t2 * 1.6) * 0.3, Math.sin(t2 * 1.1) * 0.12);
+    }
   }, startIntro = function() {
     S.intro = 0;
     S.introDone = false;
-    if (!rivals.length || S.phase !== "river") return;
+    return;
     S.introL = rivals.map((r) => {
       const [y, t2] = record(r.name);
       const L2 = LINES[r.role].start;
@@ -16767,24 +16819,30 @@ function parallelTraverse(a, b, callback) {
     const tot = rivals.length * INTRO_SHOT + 0.2, el2 = tot - S.intro, i = Math.min(rivals.length - 1, Math.floor(el2 / INTRO_SHOT)), r = rivals[i], u2 = (el2 - i * INTRO_SHOT) / INTRO_SHOT;
     if (i !== S.introI) {
       S.introI = i;
-      const L2 = S.introL[i], e = $2("intro");
-      e.innerHTML = `<b style="background:${hex(r.shirt)}">${r.name}</b><small>${r.title}</small><p>\xAB ${L2.q} \xBB</p>${L2.bilan ? `<em>${L2.bilan}</em>` : ""}`;
-      e.classList.remove("on");
-      void e.offsetWidth;
-      e.classList.add("on");
+      const L2 = S.introL[i], e2 = $2("intro");
+      e2.innerHTML = `<div class="bub"><b style="background:${hex(r.shirt)}">${r.name} \xB7 ${r.title}</b><p>${L2.q}</p>${L2.bilan ? `<em>${L2.bilan}</em>` : ""}</div>`;
+      e2.classList.remove("on");
+      void e2.offsetWidth;
+      e2.classList.add("on");
       S.introSnap = 1;
+    }
+    S.introU = u2;
+    r.h.getWorldPosition(_ip);
+    _ip.y += 2.15;
+    _ip.project(camera);
+    const e = $2("intro");
+    if (_ip.z < 1) {
+      e.style.left = Math.max(150, Math.min(innerWidth - 150, (_ip.x * 0.5 + 0.5) * innerWidth)) + "px";
+      e.style.top = Math.max(150, (-_ip.y * 0.5 + 0.5) * innerHeight) + "px";
     }
     const h2 = r.h, w = Math.sin(u2 * Math.PI);
     if (r.role === "brute") {
-      h2.rotation.z = Math.sin(S.t * 9) * 0.12 * w;
-      h2.rotation.x = -0.18 * w;
-      h2.position.x = Math.sin(S.t * 18) * 0.03 * w;
+      h2.rotation.z = Math.sin(S.t * 7) * 0.06 * w;
+      h2.position.x = Math.sin(S.t * 14) * 0.02 * w;
     } else if (r.role === "champ") {
-      h2.rotation.x = 0.22 * w;
-      h2.rotation.z = 0;
+      h2.rotation.z = Math.sin(S.t * 1.5) * 0.04 * w;
     } else {
-      h2.rotation.z = Math.sin(S.t * 4) * 0.2 * w;
-      h2.rotation.x = -0.08 * w;
+      h2.rotation.z = Math.sin(S.t * 2.5) * 0.08 * w;
     }
     return r;
   }, rivalryLine = function() {
@@ -16982,7 +17040,8 @@ function parallelTraverse(a, b, callback) {
       const k = r.k, side = Math.sin(S.t * 0.45 + r.seed * 2) > 0 ? 1 : -1;
       const motorOn = !!r.b.userData.motor;
       if (motorOn) r.b.userData.motor.userData.prop.rotation.z += dt2 * 40;
-      paddlePose(r.h, k, side, motorOn);
+      if (S.intro > 0) introPose(r, rivals[S.introI] === r);
+      else paddlePose(r.h, k, side, motorOn);
       stepRig(r.h, dt2);
       gripPaddle(r.h);
       if (!motorOn && r.g.visible) paddleFx(r.h, TR.h(r.p) - hP + wr2);
@@ -20158,6 +20217,7 @@ vec2 waveG(float x, float s) {
     return SV.rv[name] || (SV.rv[name] = [0, 0]);
   };
   const INTRO_SHOT = 1.7;
+  const _ip = new Ui();
   let rivals = [];
   const tmpV = new Ui();
   const objectives = () => {
