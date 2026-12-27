@@ -15262,7 +15262,7 @@ function parallelTraverse(a, b, callback) {
     if (!wearMats) {
       wearMats = [];
       boat.traverse((o) => {
-        if (!o.isMesh || !o.material || o.material.visible === false) return;
+        if (!o.isMesh || o.isInstancedMesh || !o.material || o.material.visible === false) return;
         o.material = o.material.clone();
         wearMats.push({ m: o.material, c: o.material.color.clone(), r: o.material.roughness });
       });
@@ -15274,6 +15274,31 @@ function parallelTraverse(a, b, callback) {
       w.m.color.copy(w.c).lerp(WEAR_C, q * 0.65);
       w.m.roughness = Math.min(1, w.r + q * 0.3);
     }
+  }, stepPile = function(dt2) {
+    const want = Math.min(PILE_N, S.fish || 0);
+    if (want > PILE.n) for (let i = PILE.n; i < want; i++) PILE.slots[i].born = S.t + (i - PILE.n) * 0.12;
+    PILE.n = want;
+    PILE.body.count = PILE.tail.count = want;
+    if (!want) return;
+    const fl2 = pileFloor[SV.boat] ?? 0.16;
+    for (let i = 0; i < want; i++) {
+      const s = PILE.slots[i], a = Math.max(0, S.t - s.born), drop = a < 0.35 ? (1 - a / 0.35) ** 2 * 0.9 : 0, bounce = a >= 0.35 && a < 0.7 ? Math.sin((a - 0.35) / 0.35 * Math.PI) * 0.05 : 0;
+      const flop = a < 2.5 ? Math.sin(S.t * 22 + i) * 0.35 * (1 - a / 2.5) : 0;
+      _pe.set(0, s.yaw + flop * 0.4, Math.PI / 2 + flop);
+      _pq.setFromEuler(_pe);
+      _ps.set(0.15, 0.2, 0.55);
+      _pv.set(s.x, fl2 + s.y + drop + bounce, s.z);
+      _pm.compose(_pv, _pq, _ps);
+      PILE.body.setMatrixAt(i, _pm);
+      _po.set(0, 0, -0.27).applyQuaternion(_pq);
+      _pv.add(_po);
+      _pe.set(Math.PI / 2, s.yaw + flop * 0.4 + 0, Math.PI / 2 + flop, "YXZ");
+      _pq.setFromEuler(new xr(0, s.yaw + flop * 0.4, Math.PI / 2 + flop)).multiply(new Ii().setFromEuler(new xr(-Math.PI / 2, 0, 0)));
+      _ps.set(0.12, 0.4, 0.45);
+      _pm.compose(_pv, _pq, _ps);
+      PILE.tail.setMatrixAt(i, _pm);
+    }
+    PILE.body.instanceMatrix.needsUpdate = PILE.tail.instanceMatrix.needsUpdate = true;
   }, refreshGear = function() {
     wearMats = null;
     wearLast = -1;
@@ -15281,6 +15306,7 @@ function parallelTraverse(a, b, callback) {
     boat = boatModel(SV.boat);
     boat.position.y = 0.2;
     player.add(boat);
+    boat.add(PILE.body, PILE.tail);
     player.remove(bk);
     bk = bike(Math.max(1, SV.bike));
     player.add(bk);
@@ -16901,6 +16927,7 @@ function parallelTraverse(a, b, callback) {
       tj.style.setProperty("--st", pc2);
       tj.classList.toggle("low", S.stam / boatS().stam < 0.25);
     }
+    stepPile(dt2);
     hudT += dt2;
     if (hudT > 0.15 && active) {
       hudT = 0;
@@ -17428,6 +17455,22 @@ vec2 waveG(float x, float s) {
   player.add(hero);
   let wearMats = null, wearLast = -1;
   const WEAR_C = new Kr(2759184);
+  const PILE_N = 24, pileFloor = { 0: 0.16, 1: 0.16, 2: 0.2, 3: 0.24 };
+  const PILE = (() => {
+    const body = new jc(new Zu(0.4, 12, 8), new sd({ color: 9085864, metalness: 0.35, roughness: 0.38, emissive: 660502 }), PILE_N);
+    const tail = new jc(new au(0.3, 0.45, 3), new sd({ color: 5204594, metalness: 0.3, roughness: 0.45 }), PILE_N);
+    body.castShadow = tail.castShadow = true;
+    body.count = tail.count = 0;
+    body.frustumCulled = tail.frustumCulled = false;
+    const slots = [];
+    for (let layer = 0; layer < 3; layer++) for (const z of [0.85, 1.15, 1.45, 1.75, -0.85, -1.15, -1.45, -1.75]) {
+      if (slots.length >= PILE_N) break;
+      const lx = layer % 2 ? 0 : slots.length % 2 ? 0.1 : -0.1;
+      slots.push({ x: lx + rnd(-0.06, 0.06), z: z + rnd(-0.06, 0.06), y: layer * 0.085, yaw: rnd(-0.5, 0.5) + (layer % 2 ? Math.PI : 0), born: -9 });
+    }
+    return { body, tail, slots, n: 0 };
+  })();
+  const _pm = new cr(), _pq = new Ii(), _pe = new xr(), _pv = new Ui(), _ps = new Ui(), _po = new Ui();
   const S = { running: false, paused: false, shop: false, phase: "river", score: 0, lives: 3, fish: 0, x: 0, vx: 0, y: 0, vy: 0, inv: 0, nextSpawn: 40, trans: 0, shake: 0, t: 0, freed: 0, count: 0, countShown: "", cine: -1, boost: 0, slow: 0, stam: 2.5, sprint: false, finished: false, rank: 1, earned: 0 };
   let objs = [], props = [];
   const keys = { l: false, r: false, act: false };
