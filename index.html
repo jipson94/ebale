@@ -211,6 +211,14 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 @keyframes heal{0%{box-shadow:0 0 0 0 rgba(62,240,142,.9);transform:scale(1.08)}100%{box-shadow:0 0 0 14px rgba(62,240,142,0);transform:scale(1)}}.heal{animation:heal .8s ease-out}
 .touch .dg{font-size:11px;background:linear-gradient(180deg,#ffb347,#d9661a);border-color:#fff}body.river .touch .dg{display:none}
 #chaseW{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(200,40,20,.85);color:#fff;font:700 14px var(--hd,system-ui);padding:8px 16px;border-radius:99px;box-shadow:0 0 24px rgba(255,60,20,.6)}
+#lights{gap:12px}#lights .drum{background:none!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;align-items:center;gap:0;transition:transform .12s}
+#lights .drum i{display:block;width:44px;height:14px;border-radius:50%;background:#cbb48a;border:3px solid #5a2a10;z-index:1;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
+#lights .drum b{display:block;width:44px;height:50px;margin-top:-7px;clip-path:polygon(0 0,100% 0,72% 58%,80% 100%,20% 100%,28% 58%);background:repeating-linear-gradient(135deg,#7a3a14 0 6px,#a8561e 6px 12px),#7a3a14;background-blend-mode:normal;position:relative}
+#lights .drum b::after{content:'';position:absolute;left:0;right:0;top:6px;height:10px;background:repeating-linear-gradient(90deg,#f2d16b 0 3px,transparent 3px 8px)}
+#lights .drum.lit{animation:drumhit .35s ease-out}#lights .drum.lit i{background:radial-gradient(circle,#fff3c8,#ffb030 70%);box-shadow:0 0 22px #ff9a20,0 0 44px rgba(255,140,20,.6)}
+@keyframes drumhit{0%{transform:translateY(0) scale(1)}30%{transform:translateY(4px) scale(1.12,.9)}100%{transform:translateY(0) scale(1)}}
+@media (pointer:coarse) and (max-width:700px){#lights .drum i,#lights .drum b{width:34px}#lights .drum b{height:40px}#lights .drum i{height:11px}}
+@media (pointer:fine){#map{width:132px;height:108px}#mapBox{padding:6px 6px 4px;max-width:150px}#mapBox .small{flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;font-size:9.5px}.prog{width:min(280px,28vw);padding:5px 16px 6px}.prog .small{font-size:10.5px;letter-spacing:.04em}.prog .bar{height:4px}#obj{top:auto;bottom:96px}#lights{top:max(26%,270px)}}
 </style>
 </head>
 <body class="river">
@@ -236,7 +244,7 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 <div class="prog pill"><div class="small" id="phase">Étape 1</div><div class="bar" id="pbar"><i id="bar"></i></div></div>
 <div id="stam" class="pill"><div class="small">Endurance · Sprint</div><div class="bar"><i id="stambar" style="width:100%"></i></div></div>
 <div id="spd">0<small>KM/H</small></div>
-<div id="lights" aria-hidden="true"><div><span></span><span></span></div><div><span></span><span></span></div><div><span></span><span></span></div><div><span></span><span></span></div><div><span></span><span></span></div></div>
+<div id="lights" aria-hidden="true"><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div></div>
 <div id="tags" aria-hidden="true"></div>
 <div id="say" aria-live="polite"><b></b><span></span></div>
 <div class="banner" id="banner"></div>
@@ -14515,6 +14523,30 @@ function parallelTraverse(a, b, callback) {
           t2.rotation.z = -0.25;
           jl2.add(t2);
         }
+        const mo2 = new Wl();
+        mo2.position.set(JAW.x0, JAW.y0, 0);
+        o.add(mo2);
+        g2.userData.mo = mo2;
+        const throat = new Xs(new Zu(1, 18, 12), new sd({ color: 3803662, roughness: 0.9, side: p }));
+        throat.scale.set(0.12, 0.07, 0.085);
+        throat.position.set(0.06, 5e-3, 0);
+        mo2.add(throat);
+        const pal = new Xs(new Zu(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new sd({ color: 11030618, roughness: 0.6, side: p }));
+        pal.scale.set(0.11, 0.035, 0.08);
+        pal.rotation.x = Math.PI;
+        pal.position.set(0.09, 0.012, 0);
+        mo2.add(pal);
+        g2.userData.pal = pal;
+        const tg = new Xs(new Zu(1, 16, 10), new sd({ color: 13660288, roughness: 0.5 }));
+        tg.scale.set(0.09, 0.02, 0.06);
+        tg.position.set(0.09, 0, 0);
+        jl2.add(tg);
+        for (const z of [-0.06, -0.02, 0.02, 0.06]) {
+          const t2 = new Xs(new au(8e-3, 0.03, 5), mat(15919832, { roughness: 0.4 }));
+          t2.position.set(0.16, 0.012, z);
+          t2.rotation.z = Math.PI + 0.2;
+          mo2.add(t2);
+        }
       });
       const ripple2 = new Xs(new qu(1.8, 2.4, 40), new es({ color: 16777215, transparent: true, opacity: 0.25, depthWrite: false }));
       ripple2.rotation.x = -Math.PI / 2;
@@ -15465,6 +15497,33 @@ function parallelTraverse(a, b, callback) {
     }
     g.scale.setScalar(rnd(0.9, 1.3));
     return g;
+  }, stepDay = function(dt2, playing) {
+    if (S.phase !== "river" || !WX.base0) {
+      stars.material.opacity = 0;
+      moon.material.opacity = 0;
+      lantern.intensity = 0;
+      return;
+    }
+    if (playing) DAY.tod = (DAY.tod + dt2 * DAY.rate) % 24;
+    const t2 = THEME, e = Math.sin((DAY.tod - 6) / 12 * Math.PI) * 72;
+    const dF = sstep((e - 8) / 22), nF = sstep((-e - 1) / 8);
+    su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(90 - Math.max(e, -10)), Math.PI + 0.3 + (DAY.tod < 12 ? -0.6 : 0.6));
+    const fogC = mixC(13666904, t2.fog[0], 792102, dF, nF);
+    const B = WX.base0;
+    WX.base = { h: (0.36 + (t2.hemi[2] - 0.36) * dF) * (1 - nF) + 0.2 * nF, s: (2.6 + (t2.sun[1] - 2.6) * dF) * (1 - nF) + 0.45 * nF, e: t2.exp * (1 - 0.3 * nF), c: fogC, f: B.f * (1 - 0.25 * nF), n: B.n };
+    hemi.color.copy(mixC(16763030, t2.hemi[0], 7372984, dF, nF));
+    sun.color.copy(mixC(16751184, t2.sun[0], 11057407, dF, nF));
+    stars.material.opacity = nF * 0.95;
+    moon.material.opacity = nF;
+    stars.position.copy(camera.position);
+    moon.position.copy(camera.position).add(MOON_OFF);
+    lantern.intensity = nF * 3.2;
+    const ph2 = DAY.tod >= 5 && DAY.tod < 7 ? "aube" : DAY.tod >= 17 && DAY.tod < 19 ? "couchant" : DAY.tod >= 19.5 || DAY.tod < 4.5 ? "nuit" : "jour";
+    if (ph2 !== DAY.ph) {
+      if (DAY.ph && playing && (ph2 === "aube" || ph2 === "couchant") && MIST.target === 0 && Math.random() < 0.55) MIST.start = S.t + rnd(2, 6);
+      if (DAY.ph && playing) toast(ph2 === "aube" ? "Le soleil se l\xE8ve sur le fleuve" : ph2 === "couchant" ? "Le soleil se couche\u2026" : ph2 === "nuit" ? "La nuit tombe : la lanterne s\u2019allume" : "Grand jour sur le fleuve");
+      DAY.ph = ph2;
+    }
   }, applyTheme = function(t2) {
     THEME = t2;
     for (const d2 of worlds.river.list) d2.m.visible = !d2.th || d2.th === t2.k;
@@ -15481,6 +15540,9 @@ function parallelTraverse(a, b, callback) {
     grassM.color.set(t2.grass);
     mudM.color.set(t2.mud);
     WX.base = null;
+    WX.base0 = { f: t2.fog[2], n: t2.fog[1] };
+    DAY.tod = pick([5.4, 8, 12, 15.5, 16.8, 17.6, 19.8]);
+    DAY.ph = null;
   }, deco = function(list, group, make, lMin, lMax, y, count, th2) {
     if (low) count = Math.ceil(count * 0.6);
     for (let i = 0; i < count; i++) {
@@ -16284,6 +16346,7 @@ function parallelTraverse(a, b, callback) {
   }, applyWorld = function(p2) {
     S.phase = p2;
     const w = worlds[p2];
+    WX.base0 = null;
     worlds.river.group.visible = p2 === "river";
     worlds.forest.group.visible = p2 === "forest";
     sky.visible = !!w.sky;
@@ -16477,14 +16540,14 @@ function parallelTraverse(a, b, callback) {
       }
     }
     const prize = Math.round([0, 3e3, 1500, 700, 0][pos] * mult / 50) * 50, pts = [0, 500, 250, 100, 0][pos];
-    const stars = objectives().filter((o) => o.ok).length, bonus = stars * 300 * SV.stage;
-    SV.stars = (SV.stars || 0) + stars;
-    S.score += pts + stars * 100;
+    const stars2 = objectives().filter((o) => o.ok).length, bonus = stars2 * 300 * SV.stage;
+    SV.stars = (SV.stars || 0) + stars2;
+    S.score += pts + stars2 * 100;
     SV.money += prize + bonus;
     persist();
     sfx.coin();
     hud();
-    banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars)}${"\u2606".repeat(3 - stars)}  \xB7  ${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}`, 3200);
+    banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars2)}${"\u2606".repeat(3 - stars2)}  \xB7  ${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}`, 3200);
     objs.forEach((o) => scene.remove(o.mesh));
     objs = [];
     S.cine = 0;
@@ -17021,7 +17084,44 @@ function parallelTraverse(a, b, callback) {
         emitSplash(_bw.x, _bw.y + 0.1, _bw.z, 16, 2, 2.4);
       }
     }
+  }, stepMist = function(dt2, mv, active) {
+    if (active && MIST.target === 0 && S.t > MIST.start) {
+      MIST.target = rnd(0.75, 1);
+      MIST.end = S.t + rnd(14, 24);
+      toast("Brouillard sur le fleuve : visibilit\xE9 r\xE9duite");
+    }
+    if (MIST.target > 0 && S.t > MIST.end) {
+      MIST.target = 0;
+      MIST.start = Math.random() < 0.3 ? S.t + rnd(30, 60) : 1e9;
+      if (active) toast("Le brouillard se dissipe");
+    }
+    MIST.r += (MIST.target - MIST.r) * Math.min(1, dt2 * 0.6);
+    const r = MIST.r;
+    const on = r > 0.02 && S.phase === "river";
+    mists.forEach((m) => {
+      m.visible = on;
+    });
+    if (!on || !scene.fog) return;
+    const night = 1 - Math.min(1, hemi.intensity / 0.35);
+    _mistC.set(13950172).lerp(_stormC.set(2765376), night * 0.8);
+    mistM.color.copy(_mistC);
+    _stormC.set(4871520);
+    scene.fog.color.lerp(_mistC, r * 0.85);
+    scene.fog.far += (40 - scene.fog.far) * r;
+    scene.fog.near += (3 - scene.fog.near) * r;
+    mistM.opacity = 0.7 * r;
+    for (const m of mists) {
+      m.position.z += mv * 0.95 + dt2 * 0.6;
+      m.position.x += Math.sin(S.t * 0.2 + m.scale.x) * dt2 * 0.4;
+      if (m.position.z > 10) {
+        m.position.z -= rnd(90, 100);
+        m.position.x = rnd(-14, 14) + S.x * 0.5;
+      }
+    }
   }, planWeather = function() {
+    MIST.target = 0;
+    MIST.r = 0;
+    MIST.start = Math.random() < 0.4 ? S.t + rnd(12, 45) : 1e9;
     WX.base = null;
     WX.target = 0;
     WX.start = Math.random() < 0.55 ? S.t + rnd(6, 22) : 1e9;
@@ -17068,6 +17168,7 @@ function parallelTraverse(a, b, callback) {
         scene.fog.near = B.n * (1 - 0.3 * r);
       }
     }
+    stepMist(dt2, mv, active);
     $2("flash").style.opacity = (fl2 * 0.28).toFixed(3);
     if (rainSnd) rainSnd.gain.setTargetAtTime(r * 0.32, ac2.currentTime, 0.4);
     rainMesh.visible = r > 0.02;
@@ -17122,7 +17223,7 @@ function parallelTraverse(a, b, callback) {
         if (lit) sfx.beep(false);
         else {
           sfx.beep(true);
-          banner("C\u2019est parti !", "", 900);
+          banner("Pagayez !", "", 900);
         }
       }
     }
@@ -17267,6 +17368,7 @@ function parallelTraverse(a, b, callback) {
     WU.uP.value = P2;
     WU.uCx.value = cxP;
     WU.uAmp.value += ((S.phase === "river" && inRapids(P2) ? 2.1 : 1) * (1 + WX.r * 0.5) - WU.uAmp.value) * Math.min(1, dt2);
+    stepDay(dt2, playing);
     stepWeather(dt2, active || !S.running ? mv : 0, playing);
     if (S.phase === "forest") stepChase(dt2, playing);
     else if (S.chase) {
@@ -17384,10 +17486,41 @@ function parallelTraverse(a, b, callback) {
             ud.jl.rotation.z = -op * 0.6;
             ud.jl.visible = op > 0.05;
           }
+          if (ud.mo) {
+            ud.mo.visible = op > 0.05;
+            ud.mo.rotation.z = op * 0.1;
+            ud.pal.position.y = 0.012 + op * 0.02;
+          }
+          o.lift = op;
         }
         y = -0.1 + c2 * 1.55 - 1.4 - o.y0 - 1.4 + 1.4;
-        y = -1.5 + c2 * 1.55 - o.y0;
+        y = -1.5 + c2 * 1.55 - o.y0 + (o.lift || 0) * 0.45;
         o.up = y + o.y0 > -0.55;
+        if (o.tl === void 0) {
+          o.tl = o.l;
+          o.next = o.t + rnd(1.5, 4);
+          o.rot0 = m.rotation.y;
+          o.hd = 0;
+        }
+        if (o.t > o.next) {
+          o.next = o.t + rnd(3, 6);
+          const h2 = worlds.river.half - 1;
+          o.tl = Math.max(-h2, Math.min(h2, o.l + rnd(-4.5, 4.5)));
+          o.ts = Math.random() < 0.35 ? rnd(-6, 6) : 0;
+        }
+        {
+          const dl2 = o.tl - o.l, sp2 = Math.min(Math.abs(dl2), dt2 * 1.6) * Math.sign(dl2);
+          o.l += sp2;
+          if (o.ts) {
+            const ds = Math.sign(o.ts) * Math.min(Math.abs(o.ts), dt2 * 1.4);
+            o.s += ds;
+            o.ts -= ds;
+          }
+          const hd = Math.abs(dl2) > 0.2 ? Math.sign(dl2) * 0.55 : 0;
+          o.hd += (hd - o.hd) * Math.min(1, dt2 * 2);
+          m.rotation.y = o.rot0 + o.hd;
+          m.rotation.z = Math.sin(o.t * 2.2) * 0.04 * (Math.abs(dl2) > 0.2 ? 1 : 0.3);
+        }
         const rp2 = m.userData.ripple;
         rp2.position.y = -(y + o.y0) + 0.03;
         rp2.scale.setScalar(1 + o.t * 0.8 % 1 * 0.6);
@@ -18159,6 +18292,23 @@ vec2 waveG(float x, float s) {
     { k: "baobab", name: "Savane des baobabs", el: 62, turb: 14, ray: 2, fog: [14203016, 80, 300], hemi: [16773328, 5917226, 0.5], sun: [16769184, 3.3], exp: 0.52, grass: 12101736, mud: 10123864 }
   ];
   let THEME = THEMES[0];
+  const STAR_N = 1400, starPos = new Float32Array(STAR_N * 3);
+  for (let i = 0; i < STAR_N; i++) {
+    const v = new Ui().setFromSphericalCoords(1500, Math.acos(rnd(0.05, 1)), rnd(0, Math.PI * 2));
+    starPos.set([v.x, v.y, v.z], i * 3);
+  }
+  const starGeo = new As();
+  starGeo.setAttribute("position", new cs(starPos, 3));
+  const stars = new wh(starGeo, new Mh({ color: 16777215, size: 1.8, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  const moon = new Xs(new Zu(28, 20, 14), new es({ color: 16183516, fog: false, transparent: true, opacity: 0 }));
+  stars.renderOrder = moon.renderOrder = -1;
+  stars.frustumCulled = moon.frustumCulled = false;
+  scene.add(stars, moon);
+  const lantern = new rp(16756832, 0, 22, 1.6);
+  lantern.position.set(0, 1.8, 1);
+  const DAY = { tod: 17, rate: 0.05 }, MOON_OFF = new Ui(-500, 800, -1100);
+  const _c1 = new Kr(), _c2 = new Kr(), _c3 = new Kr();
+  const mixC = (gold, day, night, dF, nF) => _c1.set(gold).lerp(_c2.set(day), dF).lerp(_c3.set(night), nF).clone();
   worlds.river = buildRiver();
   worlds.forest = buildForest();
   scene.add(worlds.river.group, worlds.forest.group, sky);
@@ -18167,6 +18317,7 @@ vec2 waveG(float x, float s) {
   RIP.forEach((R) => scene.add(R.m));
   const player = new Wl();
   scene.add(player);
+  player.add(lantern);
   let boat = boatModel(SV.boat);
   boat.position.y = 0.2;
   player.add(boat);
@@ -18221,7 +18372,29 @@ vec2 waveG(float x, float s) {
   const sfx = { pick: () => {
     tone(880, 0.08);
     setTimeout(() => tone(1320, 0.1), 60);
-  }, hit: () => tone(120, 0.3, "sawtooth", 0.2), free: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.14, "triangle"), i * 70)), jump: () => tone(440, 0.1, "triangle", 0.1), beep: (hi2) => tone(hi2 ? 988 : 494, hi2 ? 0.4 : 0.18, "square", 0.08), coin: () => [1046, 1318, 1568].forEach((f, i) => setTimeout(() => tone(f, 0.09, "square", 0.06), i * 60)), knock: () => {
+  }, hit: () => tone(120, 0.3, "sawtooth", 0.2), free: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.14, "triangle"), i * 70)), jump: () => tone(440, 0.1, "triangle", 0.1), beep: (hi2) => {
+    const dr2 = (f0, f1, v, at2) => {
+      if (!ac2 || muted) return;
+      const t2 = ac2.currentTime + at2, o = ac2.createOscillator(), gn = ac2.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f0, t2);
+      o.frequency.exponentialRampToValueAtTime(f1, t2 + 0.25);
+      gn.gain.setValueAtTime(v, t2);
+      gn.gain.exponentialRampToValueAtTime(1e-3, t2 + 0.4);
+      o.connect(gn).connect(master || ac2.destination);
+      o.start(t2);
+      o.stop(t2 + 0.45);
+    };
+    if (hi2) {
+      dr2(220, 70, 0.6, 0);
+      dr2(330, 110, 0.35, 0.12);
+      dr2(200, 60, 0.6, 0.24);
+      play("knock", 0.6, 0.8);
+    } else {
+      dr2(170, 60, 0.55, 0);
+      play("knock", 0.4, 0.7);
+    }
+  }, coin: () => [1046, 1318, 1568].forEach((f, i) => setTimeout(() => tone(f, 0.09, "square", 0.06), i * 60)), knock: () => {
     if (!play("knock", 0.9, rnd(0.9, 1.1))) {
       tone(160, 0.12, "triangle", 0.25);
       tone(95, 0.18, "sine", 0.25);
@@ -18369,6 +18542,32 @@ vec2 waveG(float x, float s) {
   scene.add(rainMesh);
   const WX = { r: 0, target: 0, start: 1e9, next: 1e9, flash: 0, base: null };
   const _fogC = new Kr(), _stormC = new Kr(4871520);
+  const MIST_N = low ? 8 : 16, mistTex = (() => {
+    const c2 = document.createElement("canvas");
+    c2.width = c2.height = 128;
+    const x = c2.getContext("2d");
+    const gr2 = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr2.addColorStop(0, "rgba(255,255,255,.85)");
+    gr2.addColorStop(0.5, "rgba(255,255,255,.35)");
+    gr2.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = gr2;
+    x.fillRect(0, 0, 128, 128);
+    const t2 = new Uh(c2);
+    return t2;
+  })();
+  const mistM = new es({ map: mistTex, color: 14542052, transparent: true, opacity: 0, depthWrite: false, fog: false, side: p });
+  const mists = Array.from({ length: MIST_N }, () => {
+    const m = new Xs(new ma(1, 1), mistM);
+    m.rotation.x = -Math.PI / 2;
+    m.scale.set(rnd(18, 32), rnd(10, 18), 1);
+    m.position.set(rnd(-14, 14), rnd(0.4, 1.4), rnd(-90, 8));
+    m.renderOrder = 3;
+    m.visible = false;
+    scene.add(m);
+    return m;
+  });
+  const MIST = { r: 0, target: 0, start: 1e9, end: 1e9 };
+  const _mistC = new Kr();
   const tagV = new Ui();
   let fpsT = 0, fpsN = 0;
   const dodge = () => {
