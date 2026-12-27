@@ -18206,7 +18206,9 @@ function parallelTraverse(a, b, callback) {
       if (!cine) {
         hero.position.set(0, seatY(hero) + wh2, 0);
         hero.rotation.set(0, Math.PI, 0);
-        const pr2 = S.count > 0 ? 2.5 : (S.sprint || S.boost > 0 ? 8.2 : 5.8) * (1 + Math.abs(S.lean || 0) * 0.25);
+        const prT = S.count > 0 ? 2.5 : (S.sprint ? 12.5 : S.boost > 0 ? 9.5 : 5.8) * (1 + Math.abs(S.lean || 0) * 0.25) * (S.stk > 0.5 ? 0.5 : 1);
+        S.prS = (S.prS || prT) + (prT - (S.prS || prT)) * Math.min(1, dt2 * 6);
+        const pr2 = S.prS;
         S.pk = (S.pk || 0) + dt2 * pr2;
         const turn = Math.abs(S.lean || 0) > 0.3 ? -Math.sign(S.lean) : 0;
         const side = turn || (Math.sin(S.t * 0.42) > 0 ? 1 : -1);
