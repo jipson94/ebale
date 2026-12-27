@@ -23,8 +23,8 @@ canvas{display:block}
 .small{font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
 .money{display:flex;gap:14px;font:17px/1 var(--hd)}
 .coin{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,var(--yel) 55%,#a07800);margin-right:6px;vertical-align:-1px}
-.fishi{display:inline-block;width:17px;height:9px;border-radius:50% 40% 40% 50%;background:var(--cy);margin-right:7px;position:relative;vertical-align:1px}
-.fishi::after{content:'';position:absolute;right:-6px;top:1px;border-left:7px solid var(--cy);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.fishi{display:inline-block;width:26px;height:15px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 28'><path d='M18 6 Q24 0 31 5 L27 8Z' fill='%234f8fa8'/><path d='M8 14 L1 5 Q3 14 1 23Z' fill='%234f8fa8'/><path d='M7 14 Q17 4 32 6 Q44 8 47 14 Q44 20 32 22 Q17 24 7 14Z' fill='%237cc6e0'/><path d='M9 14 Q20 9 33 9 Q44 10 46 14Q40 13 33 13 Q20 13 9 14Z' fill='%23bfe9f5' opacity='.8'/><path d='M7 14 Q17 24 32 22 Q44 20 47 14 Q40 18 32 18 Q20 19 7 14Z' fill='%23e8f7fb'/><path d='M34 8 Q31 14 34 20' stroke='%233a7088' stroke-width='1.4' fill='none'/><circle cx='40' cy='12' r='2.4' fill='%23102028'/><circle cx='40.7' cy='11.3' r='.8' fill='%23fff'/><path d='M24 20 L21 25 L29 21Z' fill='%234f8fa8'/></svg>") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.fishi::after{content:none}
 .hearts{font-size:20px;letter-spacing:2px;color:var(--red);display:flex;align-items:center;border-left-color:var(--yel)}
 #rank{font:24px/1 var(--hd);display:flex;align-items:center;gap:4px;border-left-color:var(--yel)}
 #rank sup{font-size:.5em}
@@ -209,7 +209,7 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 @media (pointer:coarse) and (max-width:700px){#obj{top:auto;bottom:96px;min-width:min(300px,84vw);font-size:13px}#say{top:auto;bottom:232px}#lights{top:276px!important;transform:translateX(-50%) scale(.85)!important;transform-origin:top center}#toast{top:auto;bottom:300px;max-width:88vw;white-space:normal;text-align:center;font-size:13px}}
 #towerL li em{white-space:nowrap}
 @keyframes heal{0%{box-shadow:0 0 0 0 rgba(62,240,142,.9);transform:scale(1.08)}100%{box-shadow:0 0 0 14px rgba(62,240,142,0);transform:scale(1)}}.heal{animation:heal .8s ease-out}
-.touch .dg{font-size:11px;background:linear-gradient(180deg,#ffb347,#d9661a);border-color:#fff}body.river .touch .dg{display:none}
+.touch .dg{font-size:11px;background:linear-gradient(180deg,#ffb347,#d9661a);border-color:#fff}
 #chaseW{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(200,40,20,.85);color:#fff;font:700 14px var(--hd,system-ui);padding:8px 16px;border-radius:99px;box-shadow:0 0 24px rgba(255,60,20,.6)}
 #lights{gap:12px}#lights .drum{background:none!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;align-items:center;gap:0;transition:transform .12s}
 #lights .drum i{display:block;width:44px;height:14px;border-radius:50%;background:#cbb48a;border:3px solid #5a2a10;z-index:1;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
@@ -294,7 +294,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 /* vitesse sous la carte */
 .col.r #spd{position:static!important;margin:0 0 0 auto;font-size:30px;text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 14px 5px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:96px;box-sizing:border-box}
 @media (pointer:coarse) and (max-width:700px){.col.r #spd{font-size:24px;padding:5px 10px 4px;min-width:84px}.col.r #spd small{font-size:10px}}
-.popb{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#2a1405;background:linear-gradient(#f2d16b,#e8a317);padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:popb 1.6s ease-out forwards;white-space:nowrap}@keyframes popb{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}@media (pointer:coarse) and (max-width:700px){.popb{top:150px;font-size:13px}}
+.popb{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#2a1405;background:linear-gradient(#f2d16b,#e8a317);padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:popb 1.6s ease-out forwards;white-space:nowrap}@keyframes popb{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}@media (pointer:coarse) and (max-width:700px){.popb{top:auto;bottom:150px;font-size:13px}}
 </style>
 </head>
 <body class="river">
@@ -340,7 +340,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
   <div class="card">
     <h1>EBALE</h1>
     <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p>
-    <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive · P : pause</p>
+    <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive / coup de pagaie · P : pause</p>
     <p class="small" id="load">Chargement du jeu…</p>
     <div id="journey"></div>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
@@ -15657,16 +15657,21 @@ function parallelTraverse(a, b, callback) {
     return g;
   }, stepDay = function(dt2, playing) {
     if (S.phase !== "river" || !WX.base0) {
+      sunDisc.material.opacity = sunRays.material.opacity = 0;
       stars.material.opacity = 0;
       moon.material.opacity = 0;
       lantern.intensity = 0;
       return;
     }
-    if (playing) DAY.tod = (DAY.tod + dt2 * DAY.rate) % 24;
+    if (playing) {
+      const h2 = DAY.tod, k = h2 >= 7.5 && h2 < 16.5 ? 1 : h2 >= 19.5 || h2 < 4.5 ? 5 : 2;
+      DAY.tod = (h2 + dt2 * DAY.rate * k) % 24;
+    }
     const t2 = THEME, e = Math.sin((DAY.tod - 6) / 12 * Math.PI) * 72;
     const dF = sstep((e - 8) / 22), nF = sstep((-e - 1) / 8);
-    const az = Math.PI + 0.3 + (DAY.tod - 12) / 6 * 0.8;
-    su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(90 - Math.max(e, -10)), az);
+    const az = Math.PI + 0.25 + (DAY.tod - 12) / 6 * 0.45;
+    const eS = e > 0 ? Math.min(e, 5 + e * 0.13) : e;
+    su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(90 - Math.max(eS, -10)), az);
     DAY.light.setFromSphericalCoords(60, Qn.degToRad(90 - (nF > 0.5 ? 45 : Math.max(e, 10))), nF > 0.5 ? az + Math.PI : az);
     waterM.envMapIntensity = 1.5 - 1.15 * nF;
     const fogC = mixC(13666904, t2.fog[0], 792102, dF, nF).multiplyScalar(1 - 0.18 * dF * (1 - nF));
@@ -15674,13 +15679,21 @@ function parallelTraverse(a, b, callback) {
     su2.rayleigh.value = t2.ray * (1 - 0.55 * dF);
     su2.mieCoefficient.value = 8e-3 - 5e-3 * dF;
     const B = WX.base0;
-    WX.base = { h: (0.36 + (t2.hemi[2] - 0.36) * dF) * (1 - nF) + 0.2 * nF, s: (2.6 + (t2.sun[1] * 0.88 - 2.6) * dF) * (1 - nF) + 0.45 * nF, e: t2.exp * (1 - 0.3 * nF) * (1 - 0.1 * dF), c: fogC, f: B.f * (1 + 0.45 * dF) * (1 - 0.25 * nF), n: B.n * (1 + 0.8 * dF) };
+    WX.base = { h: (0.42 + (t2.hemi[2] * 1.1 - 0.42) * dF) * (1 - nF) + 0.32 * nF, s: (2.6 + (t2.sun[1] - 2.6) * dF) * (1 - nF) + 0.6 * nF, e: t2.exp * (1 - 0.2 * nF) * (1 + 0.08 * dF), c: fogC, f: B.f * (1 + 0.45 * dF) * (1 - 0.25 * nF), n: B.n * (1 + 0.8 * dF) };
     hemi.color.copy(mixC(16763030, t2.hemi[0], 7372984, dF, nF));
     sun.color.copy(mixC(16751184, t2.sun[0], 11057407, dF, nF));
     stars.material.opacity = nF * 0.95;
     moon.material.opacity = nF;
     stars.position.copy(camera.position);
     moon.position.copy(camera.position).add(MOON_OFF);
+    _sd.copy(su2.sunPosition.value).normalize();
+    sunDisc.position.copy(camera.position).addScaledVector(_sd, 1800);
+    sunDisc.material.opacity = (1 - nF) * sstep((eS + 3) / 6) * (1 - Math.min(1, WX.r || 0) * 0.9);
+    sunDisc.material.color.set(16777215).lerp(_c1.set(16751184), 1 - dF);
+    sunRays.position.copy(sunDisc.position);
+    sunRays.material.opacity = sunDisc.material.opacity * (0.55 + 0.12 * Math.sin(S.t * 0.9));
+    sunRays.material.rotation = S.t * 0.015;
+    sunRays.material.color.copy(sunDisc.material.color);
     lantern.intensity = nF * (3 + Math.sin(S.t * 17) * 0.4 + Math.sin(S.t * 7.3) * 0.3);
     TORCHES.forEach((t3, i) => {
       t3.visible = nF > 0.05;
@@ -15714,9 +15727,9 @@ function parallelTraverse(a, b, callback) {
     tuftM.color.set(t2.k === "baobab" ? 14731408 : t2.k === "falaise" ? 14212280 : 16777215);
     WX.base = null;
     WX.base0 = { f: t2.fog[2], n: t2.fog[1] };
-    if (DAILY) DAY.tod = [6, 9, 13, 17.2, 20.5][DAILY.seed % 5];
+    if (DAILY) DAY.tod = [8, 10, 13, 15.5, 17.5][DAILY.seed % 5];
     else if (DAY.fresh !== false) {
-      DAY.tod = 7;
+      DAY.tod = 9;
       DAY.fresh = false;
     }
     DAY.ph = null;
@@ -16733,6 +16746,7 @@ function parallelTraverse(a, b, callback) {
     planWeather();
     document.body.classList.toggle("river", p2 === "river");
     $2("tj").textContent = p2 === "river" ? "Sprint" : "Saut";
+    $2("td").textContent = p2 === "river" ? "Frapper" : "Esquive";
     refreshGear();
     setAnim(hero, "pose");
     hero.position.set(0, 0, 0);
@@ -17833,6 +17847,8 @@ function parallelTraverse(a, b, callback) {
       }
       if (heavy < 0.2) S.heavyWarn = 0;
     }
+    S.strike = Math.max(0, (S.strike || 0) - dt2);
+    S.strCd = Math.max(0, (S.strCd || 0) - dt2);
     S.sprint = playing && S.phase === "river" && keys.act && S.stam > 0.05;
     if (S.sprint) S.stam = Math.max(0, S.stam - dt2 * (1 + heavy * 0.6));
     else S.stam = Math.min(boatS().stam, S.stam + dt2 * 0.35);
@@ -18140,7 +18156,13 @@ function parallelTraverse(a, b, callback) {
         }
         y = -0.1 + c2 * 1.55 - 1.4 - o.y0 - 1.4 + 1.4;
         y = -1.5 + c2 * 1.55 - o.y0 + (o.lift || 0) * 0.45;
-        o.up = y + o.y0 > -0.55;
+        const hy = y + o.y0;
+        o.upT = hy > -0.25 ? (o.upT || 0) + dt2 : 0;
+        o.up = o.upT > 0.3;
+        if (hy < -0.6 && Math.abs(o.s - P2) < 55 && Math.random() < dt2 * 5) {
+          W(_bw, o.s + rnd(-1, 1), o.l + rnd(-0.6, 0.6), 0);
+          emitSplash(_bw.x, _bw.y + 0.05, _bw.z, 2, 0.4, 1);
+        }
         if (o.food && (o.food.gone || !objs.includes(o.food))) o.food = null;
         if (!o.food) {
           o.food = objs.find((a) => a.kind === "apple" && a.water && !a.gone && !a.hip && Math.abs(a.s - o.s) < 11 && Math.abs(a.l - o.l) < 8) || null;
@@ -18188,7 +18210,7 @@ function parallelTraverse(a, b, callback) {
         const rp2 = m.userData.ripple;
         rp2.position.y = -(y + o.y0) + 0.03;
         rp2.scale.setScalar(1 + o.t * 0.8 % 1 * 0.6);
-        rp2.material.opacity = 0.3 * (1 - o.t * 0.8 % 1);
+        rp2.material.opacity = 0.55 * (1 - o.t * 0.8 % 1);
       }
       if (o.kind === "croc") {
         stepCroc(o, m, dt2, playing);
@@ -18379,6 +18401,15 @@ function parallelTraverse(a, b, callback) {
         paddlePose(hero, S.pk, side, motorOn);
         hero.rotation.z = -(S.lean || 0) * 0.22;
         hero.rotation.y = Math.PI - (S.lean || 0) * 0.18;
+        if (S.strike > 0) {
+          const k = 1 - S.strike / 0.45, sw = Math.sin(k * Math.PI);
+          hero.rotation.y -= (S.strSide || 1) * sw * 0.7;
+          hero.rotation.z += (S.strSide || 1) * sw * 0.25;
+          if (u2.paddle) {
+            u2.paddle.rotation.x -= Math.sin(Math.min(1, k * 1.6) * Math.PI) * 1.4;
+            u2.paddle.rotation.z += (S.strSide || 1) * sw * 1.1;
+          }
+        }
       }
     } else if (SV.bike > 0) {
       u2.paddle.visible = false;
@@ -18513,6 +18544,73 @@ function parallelTraverse(a, b, callback) {
     renderer.render(scene, camera);
     adapt(raw);
     requestAnimationFrame(loop);
+  }, strike = function() {
+    if (!S.running || S.paused || S.shop || S.phase !== "river" || S.cine >= 0 || S.count > 0 || S.sink >= 0 || (S.strCd || 0) > 0) return;
+    if (S.stam < 0.35) {
+      sfx.knock();
+      return;
+    }
+    S.stam -= 0.35;
+    S.strike = 0.45;
+    S.strCd = 0.55;
+    sfx.whoosh();
+    let best = null, bd2 = 9;
+    const near = (s, l2, rs, rl2) => Math.abs(s - P2) < rs && Math.abs(l2 - S.x) < rl2;
+    for (const o of objs) {
+      if (o.done) continue;
+      if (o.kind === "croc" && o.st !== "dive" && near(o.s + 3, o.l, 5.4, 3.4) && Math.abs(o.l - S.x) < bd2) {
+        best = { o };
+        bd2 = Math.abs(o.l - S.x);
+      }
+      if (o.kind === "hippo" && o.up && near(o.s, o.l, 5, 3.6) && Math.abs(o.l - S.x) < bd2) {
+        best = { o };
+        bd2 = Math.abs(o.l - S.x);
+      }
+    }
+    for (const r of rivals) if (!r.dead && near(r.p, r.x, 4.5, 3) && Math.abs(r.x - S.x) < bd2) {
+      best = { r };
+      bd2 = Math.abs(r.x - S.x);
+    }
+    if (!best) {
+      S.strSide = S.lean ? Math.sign(S.lean) : 1;
+      return;
+    }
+    const tl2 = best.o ? best.o.l : best.r.x, sd2 = Math.sign(tl2 - S.x) || 1;
+    S.strSide = sd2;
+    setTimeout(() => {
+      if (!S.running) return;
+      sfx.knock();
+      S.shake = Math.max(S.shake, 0.2);
+      W(_bw, best.o ? best.o.s : best.r.p, tl2, 0);
+      emitSplash(_bw.x, _bw.y + 0.2, _bw.z, 20, 2, 2.6);
+      if (best.o && best.o.kind === "croc") {
+        const o = best.o;
+        o.st = "dive";
+        o.ct = 0;
+        o.whip = 0;
+        o.l += sd2 * 1.2;
+        S.score += 60;
+        flashTag("Crocodile repouss\xE9 ! +60");
+      } else if (best.o) {
+        const o = best.o;
+        o.done = true;
+        o.tl = Math.max(-8, Math.min(8, o.l + sd2 * 4));
+        o.next = o.t + 4;
+        sfx.hippo(4);
+        S.score += 80;
+        flashTag("Hippo repouss\xE9 ! +80");
+      } else {
+        const r = best.r;
+        r.slow = 1.2;
+        r.bvx = sd2 * 6;
+        r.roll = sd2 * 0.2;
+        say(r, "hit");
+        S.score += 30;
+        flashTag("Coup de pagaie ! +30");
+      }
+      track("pagaie");
+      hud();
+    }, 160);
   };
   const $2 = (id) => document.getElementById(id);
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -19076,6 +19174,39 @@ vec2 waveG(float x, float s) {
   const starGeo = new As();
   starGeo.setAttribute("position", new cs(starPos, 3));
   const stars = new wh(starGeo, new Mh({ color: 16777215, size: 1.8, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  const sunDisc = new vc(new rc({ map: canvasTex0(256, 256, (x, w, h2) => {
+    const g = x.createRadialGradient(w / 2, h2 / 2, 0, w / 2, h2 / 2, w / 2);
+    g.addColorStop(0, "rgba(255,255,245,1)");
+    g.addColorStop(0.11, "rgba(255,250,225,1)");
+    g.addColorStop(0.15, "rgba(255,225,160,.55)");
+    g.addColorStop(0.4, "rgba(255,190,110,.16)");
+    g.addColorStop(1, "rgba(255,170,90,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h2);
+  }), fog: false, transparent: true, depthWrite: false, blending: _, opacity: 0 }));
+  const sunRays = new vc(new rc({ map: canvasTex0(512, 512, (x, w, h2) => {
+    x.translate(w / 2, h2 / 2);
+    for (let i = 0; i < 26; i++) {
+      const a = i / 26 * Math.PI * 2 + rnd(-0.05, 0.05), L2 = rnd(0.25, 0.5) * w, wd2 = rnd(0.012, 0.035);
+      const g = x.createLinearGradient(0, 0, Math.cos(a) * L2, Math.sin(a) * L2);
+      g.addColorStop(0, "rgba(255,240,200,.55)");
+      g.addColorStop(1, "rgba(255,210,140,0)");
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(0, 0);
+      x.lineTo(Math.cos(a - wd2) * L2, Math.sin(a - wd2) * L2);
+      x.lineTo(Math.cos(a + wd2) * L2, Math.sin(a + wd2) * L2);
+      x.closePath();
+      x.fill();
+    }
+  }), fog: false, transparent: true, depthWrite: false, blending: _, opacity: 0 }));
+  sunRays.scale.setScalar(1500);
+  sunRays.renderOrder = -1;
+  scene.add(sunRays);
+  sunDisc.scale.setScalar(420);
+  sunDisc.renderOrder = -1;
+  scene.add(sunDisc);
+  const _sd = new Ui();
   const moon = new Xs(new Zu(28, 20, 14), new es({ color: 16183516, fog: false, transparent: true, opacity: 0 }));
   stars.renderOrder = moon.renderOrder = -1;
   stars.frustumCulled = moon.frustumCulled = false;
@@ -19095,7 +19226,7 @@ vec2 waveG(float x, float s) {
     x.fillRect(0, 0, 64, 64);
     return new Uh(c2);
   })();
-  const DAY = { tod: 7, rate: 0.022, light: new Ui() }, MOON_OFF = new Ui(-500, 800, -1100);
+  const DAY = { tod: 9, rate: 0.03, light: new Ui() }, MOON_OFF = new Ui(-500, 800, -1100);
   const _c1 = new Kr(), _c2 = new Kr(), _c3 = new Kr();
   const mixC = (gold, day, night, dF, nF) => _c1.set(gold).lerp(_c2.set(day), dF).lerp(_c3.set(night), nF).clone();
   worlds.river = buildRiver();
@@ -19528,6 +19659,7 @@ vec2 waveG(float x, float s) {
   const tagV = new Ui();
   let fpsT = 0, fpsN = 0;
   const dodge = () => {
+    if (S.phase === "river") return strike();
     if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.cine >= 0 || S.dodge > 0 || (S.dodgeCd || 0) > 0) return;
     S.dodge = 0.65;
     S.dodgeCd = 0.95;
