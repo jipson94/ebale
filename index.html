@@ -13214,14 +13214,14 @@ var GLTFParser = class {
       return this.sourceCache[sourceIndex].then((texture) => texture.clone());
     }
     const sourceDef = json.images[sourceIndex];
-    const URL = self.URL || self.webkitURL;
+    const URL2 = self.URL || self.webkitURL;
     let sourceURI = sourceDef.uri || "";
     let isObjectURL = false;
     if (sourceDef.bufferView !== void 0) {
       sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
         isObjectURL = true;
         const blob = new Blob([bufferView], { type: sourceDef.mimeType });
-        sourceURI = URL.createObjectURL(blob);
+        sourceURI = URL2.createObjectURL(blob);
         return sourceURI;
       });
     } else if (sourceDef.uri === void 0) {
@@ -13241,7 +13241,7 @@ var GLTFParser = class {
       });
     }).then(function(texture) {
       if (isObjectURL === true) {
-        URL.revokeObjectURL(sourceURI);
+        URL2.revokeObjectURL(sourceURI);
       }
       texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
       return texture;
@@ -15976,6 +15976,7 @@ function parallelTraverse(a, b, callback) {
     $2("muteBtn").textContent = v ? "SON OFF" : "SON ON";
     $2("muteBtn").setAttribute("aria-pressed", String(!v));
   }, banner = function(t2, s, ms2 = 1800) {
+    if (typeof t2 === "string" && /^(Crocodile|Cascade|Rapides|Raccourci|En route|Port de|Un buffle)/.test(t2)) return;
     const b = $2("banner");
     b.innerHTML = "";
     b.append(t2);
@@ -15988,6 +15989,7 @@ function parallelTraverse(a, b, callback) {
     clearTimeout(bannerT);
     bannerT = setTimeout(() => b.classList.remove("on"), ms2);
   }, toast = function(t2) {
+    if (S.running && !S.shop) return;
     const e = $2("toast");
     e.textContent = t2;
     e.classList.add("on");
@@ -16194,7 +16196,7 @@ function parallelTraverse(a, b, callback) {
       const ds = j / (rows - 1) * len, G = scGeo(e, s + ds), a = Math.max(G.inner - 0.4, 8.2), b = G.outer + 0.4;
       for (let i = 0; i < cols; i++) {
         const l2 = e.side * (a + (b - a) * (i / (cols - 1)));
-        pos.push(l2, wLift(l2) + 0.035, -ds);
+        pos.push(l2, wLift(l2) - 0.03, -ds);
         uv.push(l2 / 4, (s + ds) / 4);
       }
     }
@@ -16210,6 +16212,7 @@ function parallelTraverse(a, b, callback) {
     geo.computeVertexNormals();
     const w = new Xs(geo, scWaterM);
     w.receiveShadow = true;
+    w.renderOrder = 3;
     g.add(w);
     for (const ed2 of ["inner", "outer"]) {
       const G0 = scGeo(e, s)[ed2], G1 = scGeo(e, s + len)[ed2];
@@ -16528,7 +16531,7 @@ function parallelTraverse(a, b, callback) {
       r.prevAhead = ahead;
       W(r.g.position, r.p, r.x, 0);
       r.g.visible = r.p > P2 - 16 && r.p < P2 + 200;
-      const wr2 = waveH(r.x, r.p) + wLift(r.x);
+      const wr2 = waveH(r.x, r.p) * (1 - 0.85 * wLift(r.x) / 0.5) + wLift(r.x);
       r.g.position.y += wr2;
       r.g.rotation.set(Math.atan(dhs(r.p)) * 1.2 + (waveH(r.x, r.p + 2) - waveH(r.x, r.p - 2)) * 0.25, yaw(r.p) - (r.tx - r.x) * 0.04, (waveH(r.x - 0.6, r.p) - waveH(r.x + 0.6, r.p)) * 0.5 + r.roll, "YXZ");
       const u2 = r.h.userData;
@@ -16868,7 +16871,57 @@ function parallelTraverse(a, b, callback) {
       S.x = v.side * 3.5;
       banner("En route !", "", 900);
     } });
+  }, unlockAudio = function() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {
+    }
+    if (!ac2) {
+      try {
+        ac2 = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+      }
+    }
+    if (ac2) {
+      try {
+        if (ac2.state !== "running") ac2.resume();
+        const b = ac2.createBuffer(1, 1, 22050), s = ac2.createBufferSource();
+        s.buffer = b;
+        s.connect(ac2.destination);
+        s.start(0);
+      } catch (e) {
+      }
+    }
+    if (!silentEl) {
+      try {
+        const n = 2205, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+        const w = (o, s) => {
+          for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i));
+        };
+        w(0, "RIFF");
+        v.setUint32(4, 36 + n * 2, true);
+        w(8, "WAVE");
+        w(12, "fmt ");
+        v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true);
+        v.setUint32(24, 22050, true);
+        v.setUint32(28, 44100, true);
+        v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true);
+        w(36, "data");
+        v.setUint32(40, n * 2, true);
+        silentEl = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+        silentEl.loop = true;
+        silentEl.setAttribute("playsinline", "");
+        silentEl.volume = 0.01;
+      } catch (e) {
+      }
+    }
+    if (silentEl && silentEl.paused) silentEl.play().catch(() => {
+    });
   }, start = function(cont, daily) {
+    unlockAudio();
     if (!daily && DAILY) {
       const rv = SV.rv;
       DAILY = null;
@@ -17587,6 +17640,8 @@ function parallelTraverse(a, b, callback) {
     }
     cxP = TR.cx(P2);
     hP = TR.h(P2);
+    scN.offset.y = -S.t * 0.12;
+    scN.offset.x = Math.sin(S.t * 0.3) * 0.05;
     WU.uT.value = S.t;
     WU.uP.value = P2;
     WU.uCx.value = cxP;
@@ -17895,7 +17950,7 @@ function parallelTraverse(a, b, callback) {
     player.visible = true;
     const u2 = hero.userData;
     if (S.phase === "river") {
-      const wh2 = waveH(S.x, P2), sk = hero.userData.stroke, dmg = 1 - S.hull / 100;
+      const wh2 = S.phase === "river" ? waveH(S.x, P2) * (1 - 0.85 * wLift(S.x) / 0.5) : waveH(S.x, P2), sk = hero.userData.stroke, dmg = 1 - S.hull / 100;
       boatWear(dmg);
       boat.position.y = 0.2 + wh2 - dmg * 0.14 - Math.min(1, (S.fish || 0) / boatS().cargo) * 0.13;
       boat.rotation.z = (waveH(S.x - 0.6, P2) - waveH(S.x + 0.6, P2)) * 0.5 + (S.roll || 0) + dmg * 0.09;
@@ -18721,7 +18776,10 @@ vec2 waveG(float x, float s) {
   const scAt = (s, pad = 0) => TR.events.find((e) => e.type === "shortcut" && s > e.s0 - pad && s < e.s1);
   const _scG = { inner: 0, outer: 0, c: 0 };
   const wLift = (l2) => 0.5 * sstep((Math.abs(l2) - 9.2) / 2.2);
-  const scWaterM = new sd({ color: 3824204, roughness: 0.14, metalness: 0.25, normalMap: T.waterN, normalScale: new ti(0.6, 0.6), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const scN = T.waterN.clone();
+  scN.needsUpdate = true;
+  scN.wrapS = scN.wrapT = pt;
+  const scWaterM = new sd({ color: 1976858, roughness: 0.07, metalness: 0.05, normalMap: scN, normalScale: new ti(0.5, 0.5), envMapIntensity: 1.5, transparent: true, opacity: 0.93, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -0.5 });
   const scMudM = mat(5127722, { roughness: 1 });
   const scBlock = (s, l2) => TR.events.some((e) => e.type === "shortcut" && s > e.s0 - 3 && s < e.s1 + 3 && l2 * e.side > 0 && (() => {
     const G = scGeo(e, s);
@@ -18795,6 +18853,18 @@ vec2 waveG(float x, float s) {
     const f = shopCtx?.onLeave;
     shopCtx = null;
     f && f();
+  });
+  let silentEl = null;
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => addEventListener(ev, unlockAudio, { passive: true }));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && ac2 && S.running && !S.paused) {
+      try {
+        ac2.resume();
+      } catch (e) {
+      }
+      if (silentEl) silentEl.play().catch(() => {
+      });
+    }
   });
   const hullDmg = () => 100 / boatS().lives + 1;
   let MAP = null;
