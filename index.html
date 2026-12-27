@@ -301,6 +301,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 #journey .bsel{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}#journey .bsv{position:relative;width:min(270px,64vw);height:128px;border-radius:18px;background:radial-gradient(ellipse at 50% 70%,rgba(80,140,150,.35),rgba(20,30,30,.15) 70%);border:1px solid rgba(242,209,107,.3);overflow:hidden}#bsCv{width:100%;height:100%;display:block}#journey .bsl{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:99px;background:rgba(20,10,4,.75);font:700 11.5px var(--bd);color:#f7ead0}#journey .bsl small{font-weight:500;opacity:.8}#journey .bsa{min-width:0!important;width:40px!important;height:40px!important;min-height:0!important;flex:none;padding:0;border-radius:50%;font:700 26px/1 system-ui;background:rgba(247,234,208,.1);border:1px solid rgba(242,209,107,.45);color:#f7ead0;box-shadow:none}#journey .bsn{text-align:center;margin-top:6px}#journey .bsn b{display:block;font:800 16px var(--bd);color:#f2d16b}#journey .bsn span{font-size:12px;opacity:.8}#journey .bsd{display:flex;gap:6px;justify-content:center;margin:7px 0 4px}#journey .bsd i{width:10px;height:10px;border-radius:50%;background:var(--pc);opacity:.9;border:1.5px solid transparent}#journey .bsd i.lk{opacity:.3}#journey .bsd i.cur{border-color:#f7ead0;transform:scale(1.3)}#journey .bsc{display:block;margin:4px auto 0;min-height:0;padding:7px 16px;font:700 13px var(--bd);border-radius:99px;background:linear-gradient(180deg,#4aa05a,#1f5a2a);border:1px solid rgba(242,209,107,.5);box-shadow:none}#journey .bsc.on,#journey .bsc:disabled{background:rgba(247,234,208,.08);opacity:.85}
 #journey .bsv.on{border:2px solid #f2d16b;box-shadow:0 0 16px rgba(242,209,107,.35)}#journey .bsok{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#f2d16b;color:#2a1606;font:900 16px/26px system-ui;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.5)}#journey .bsd i.on{box-shadow:0 0 0 2px #f2d16b}#journey .bsc0{height:6px}
 .touch .dg{width:70px!important;height:70px!important;font-size:12px!important;font-weight:800}.touch #tl{margin-right:22px}.touch #tr{margin-left:22px}
+body.river .touch .dg{display:none!important}
 </style>
 </head>
 <body class="river">
@@ -346,7 +347,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
   <div class="card">
     <h1>EBALE</h1>
     <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p>
-    <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive / coup de pagaie · P : pause</p>
+    <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive · P : pause</p>
     <p class="small" id="load">Chargement du jeu…</p>
     <div id="journey"></div>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
@@ -11119,6 +11120,33 @@ var $p = class extends Hn {
     null !== n && (this._deactivateAction(n), this._removeInactiveAction(n));
   }
 };
+var rm = class {
+  constructor(t2, e, n = 0, i = 1 / 0) {
+    this.ray = new lr(t2, e), this.near = n, this.far = i, this.camera = null, this.layers = new yr(), this.params = { Mesh: {}, Line: { threshold: 1 }, LOD: {}, Points: { threshold: 1 }, Sprite: {} };
+  }
+  set(t2, e) {
+    this.ray.set(t2, e);
+  }
+  setFromCamera(t2, e) {
+    e.isPerspectiveCamera ? (this.ray.origin.setFromMatrixPosition(e.matrixWorld), this.ray.direction.set(t2.x, t2.y, 0.5).unproject(e).sub(this.ray.origin).normalize(), this.camera = e) : e.isOrthographicCamera ? (this.ray.origin.set(t2.x, t2.y, (e.near + e.far) / (e.near - e.far)).unproject(e), this.ray.direction.set(0, 0, -1).transformDirection(e.matrixWorld), this.camera = e) : console.error("THREE.Raycaster: Unsupported camera type: " + e.type);
+  }
+  intersectObject(t2, e = true, n = []) {
+    return am(t2, this, n, e), n.sort(sm), n;
+  }
+  intersectObjects(t2, e = true, n = []) {
+    for (let i = 0, r = t2.length; i < r; i++) am(t2[i], this, n, e);
+    return n.sort(sm), n;
+  }
+};
+function sm(t2, e) {
+  return t2.distance - e.distance;
+}
+function am(t2, e, n, i) {
+  if (t2.layers.test(e.layers) && t2.raycast(e, n), true === i) {
+    const i2 = t2.children;
+    for (let t3 = 0, r = i2.length; t3 < r; t3++) am(i2[t3], e, n, true);
+  }
+}
 var cm = new ti();
 var um = new Ui();
 var dm = new Ui();
@@ -16211,6 +16239,20 @@ function parallelTraverse(a, b, callback) {
       sample();
       honks(2 + (Math.random() * 2 | 0));
     }
+  }, playlist = function(i) {
+    const names = ["m_river", "m_forest"].filter((n) => AUD[n]);
+    if (!names.length) return null;
+    const s = ac2.createBufferSource(), gn = ac2.createGain(), node = { s, gn };
+    s.buffer = AUD[names[i % names.length]];
+    s.playbackRate.value = [1, 0.93, 1.07][Math.floor(i / names.length) % 3];
+    gn.gain.value = 0;
+    gn.gain.linearRampToValueAtTime(0.32, ac2.currentTime + 1.2);
+    s.connect(gn).connect(master);
+    s.start();
+    s.onended = () => {
+      if (musicNode === node) musicNode = playlist(i + 1);
+    };
+    return node;
   }, loopNode = function(name, vol) {
     const s = ac2.createBufferSource(), gn = ac2.createGain();
     s.buffer = AUD[name];
@@ -16241,7 +16283,7 @@ function parallelTraverse(a, b, callback) {
     musicNode = ambNode = null;
     curTrack = want;
     if (!want) return;
-    if (AUD["m_" + want]) musicNode = loopNode("m_" + want, 0.32);
+    musicNode = playlist(want === "river" ? 0 : 1);
     if (AUD["a_" + want]) ambNode = loopNode("a_" + want, want === "river" ? 0.55 : 0.45);
   }, setMute = function(v) {
     muted = v;
@@ -16260,9 +16302,9 @@ function parallelTraverse(a, b, callback) {
     b.innerHTML = "";
     b.append(t2);
     if (s) {
-      const sm = document.createElement("small");
-      sm.textContent = s;
-      b.append(sm);
+      const sm2 = document.createElement("small");
+      sm2.textContent = s;
+      b.append(sm2);
     }
     b.classList.add("on");
     clearTimeout(bannerT);
@@ -16290,6 +16332,10 @@ function parallelTraverse(a, b, callback) {
   }, clearAll = function() {
     FLOATS.forEach((f) => scene.remove(f.c));
     FLOATS.length = 0;
+    AMBUSH.forEach((a) => scene.remove(a.g));
+    AMBUSH.length = 0;
+    STONES.forEach((k) => scene.remove(k.m));
+    STONES.length = 0;
     WRECKS.forEach((wk) => {
       wk.parts.forEach((p2) => scene.remove(p2.m));
       scene.remove(wk.blood);
@@ -16911,7 +16957,7 @@ function parallelTraverse(a, b, callback) {
     planWeather();
     document.body.classList.toggle("river", p2 === "river");
     $2("tj").textContent = p2 === "river" ? "Sprint" : "Saut";
-    $2("td").textContent = p2 === "river" ? "Frapper" : "Esquive";
+    $2("td").textContent = "Esquive";
     refreshGear();
     setAnim(hero, "pose");
     hero.position.set(0, 0, 0);
@@ -17421,6 +17467,92 @@ function parallelTraverse(a, b, callback) {
         wk.parts.forEach((p2) => scene.remove(p2.m));
         scene.remove(wk.blood);
         WRECKS.splice(i, 1);
+      }
+    }
+  }, groundY = function(s, l2) {
+    W(_bw, s, l2, 30);
+    _rc.set(_bw, _dn);
+    _rc.far = 40;
+    _rc.camera = camera;
+    let y = null;
+    for (const x of _rc.intersectObjects(scene.children, true)) if (x.object.isMesh && !x.object.isInstancedMesh && x.object.visible && x.point.y > -0.5 && x.point.y < 4 && !(x.object.material && x.object.material.transparent)) y = y === null ? x.point.y : Math.min(y, x.point.y);
+    return y === null ? 0.5 : y;
+  }, ambush = function(side) {
+    const half = worlds.river.half, s = P2 + rnd(15, 20), l2 = side * (half + rnd(0.6, 1.4)), g = new Wl(), b = person(void 0, void 0, Math.random() < 0.5 ? 9067066 : 4876858);
+    if (b.userData.paddle) b.userData.paddle.visible = false;
+    g.add(b);
+    for (let i = 0; i < 9; i++) {
+      const r = new Xs(reedGeo, ambReedM);
+      const a = i / 9 * 6.28;
+      r.position.set(Math.cos(a) * rnd(0.3, 0.6), 0.6, Math.sin(a) * rnd(0.3, 0.6));
+      r.rotation.set(rnd(-0.3, 0.3), 0, rnd(-0.3, 0.3));
+      r.scale.y = rnd(0.8, 1.3);
+      g.add(r);
+    }
+    W(_bw, s, l2, 0);
+    const gy = groundY(s, l2);
+    scene.add(g);
+    AMBUSH.push({ g, b, s, l: l2, side, gy, t: 0, thrown: 0 });
+  }, stepAmbush = function(dt2, playing) {
+    if (playing && S.phase === "river" && S.sink < 0) {
+      const half = worlds.river.half;
+      S.edgeT = Math.abs(S.x) > half - 3 ? (S.edgeT || 0) + dt2 : 0;
+      S.ambCd = Math.max(0, (S.ambCd || 0) - dt2);
+      if (S.edgeT > 0.7 && S.ambCd <= 0 && AMBUSH.length < 2) {
+        ambush(Math.sign(S.x));
+        S.ambCd = rnd(2.4, 3.6);
+      }
+    }
+    for (let i = AMBUSH.length - 1; i >= 0; i--) {
+      const a = AMBUSH[i];
+      a.t += dt2;
+      const t2 = a.t;
+      const up = t2 < 0.5 ? sstep(t2 / 0.5) : t2 < 2.2 ? 1 : 1 - sstep((t2 - 2.2) / 0.5);
+      place(a.g, a.s, a.l, 0, a.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      a.g.position.y = a.gy - 0.15;
+      a.b.position.y = -1.6 + up * 1.6;
+      a.b.rotation.x = t2 > 0.75 && t2 < 1.15 ? -Math.sin((t2 - 0.75) / 0.4 * Math.PI) * 0.6 : 0;
+      if (!a.thrown && t2 > 0.95 && playing) {
+        a.thrown = 1;
+        a.g.getWorldPosition(_bw);
+        const from = _bw.clone();
+        from.y = a.gy + 1.5;
+        const fl2 = 1, ts2 = P2 + (S.v || 10) * fl2 + rnd(-1.2, 1.6), tl2 = S.x + rnd(-0.6, 0.6);
+        const m = new Xs(stoneGeo, stoneM);
+        m.castShadow = true;
+        scene.add(m);
+        STONES.push({ m, from, ts: ts2, tl: tl2, t: 0, fl: fl2 });
+        sfx.whoosh();
+      }
+      if (t2 > 3 || a.s < P2 - 15) {
+        scene.remove(a.g);
+        AMBUSH.splice(i, 1);
+      }
+    }
+    for (let i = STONES.length - 1; i >= 0; i--) {
+      const k = STONES[i];
+      k.t += dt2;
+      const f = Math.min(1, k.t / k.fl);
+      W(_bw, k.ts, k.tl, 0.4);
+      k.m.position.lerpVectors(k.from, _bw, f);
+      k.m.position.y += Math.sin(f * Math.PI) * 2.6;
+      k.m.rotation.x += dt2 * 14;
+      k.m.rotation.z += dt2 * 9;
+      if (f >= 1) {
+        scene.remove(k.m);
+        STONES.splice(i, 1);
+        if (playing && S.inv <= 0 && Math.abs(k.tl - S.x) < 1.05 && Math.abs(k.ts - P2) < 2.8) {
+          S.hull = Math.max(0, S.hull - 6);
+          S.inv = 0.5;
+          S.shake = 0.25;
+          S.dmgFlash = 0.6;
+          sfx.knock();
+          flashTag("Caillou ! \u22126 % coque \xB7 \xE9loigne-toi de la berge");
+          if (S.hull <= 0) hurt();
+        } else {
+          emitSplash(_bw.x, _bw.y - 0.3, _bw.z, 12, 1.4, 2);
+          emitRipple(_bw.x, 0, _bw.z, 1);
+        }
       }
     }
   }, floater = function(s, l2, side, tint, delay) {
@@ -18423,6 +18555,7 @@ function parallelTraverse(a, b, callback) {
     WU.uAmp.value += ((S.phase === "river" && inRapids(P2) ? 2.1 : 1) * (1 + WX.r * 0.5) - WU.uAmp.value) * Math.min(1, dt2);
     stepWrecks(dt2);
     stepFloats(dt2);
+    stepAmbush(dt2, playing);
     stepDay(dt2, playing);
     stepWeather(dt2, active || !S.running ? mv : 0, playing);
     if (S.phase === "forest") stepChase(dt2, playing);
@@ -20007,6 +20140,9 @@ vec2 waveG(float x, float s) {
     }
   });
   const WRECKS = [], _wn = new Ui();
+  const AMBUSH = [], STONES = [], _rc = new rm(), _dn = new Ui(0, -1, 0);
+  const stoneGeo = new lu(0.13, 0), stoneM = new sd({ color: 7169370, roughness: 0.95 });
+  const reedGeo = new au(0.06, 1.5, 4), ambReedM = new sd({ color: 4155946, roughness: 0.9 });
   const FLOATS = [];
   let MAP = null;
   const pause = (v) => {
@@ -20074,7 +20210,7 @@ vec2 waveG(float x, float s) {
   const tagV = new Ui();
   let fpsT = 0, fpsN = 0;
   const dodge = () => {
-    if (S.phase === "river") return strike();
+    if (S.phase === "river") return;
     if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.cine >= 0 || S.dodge > 0 || (S.dodgeCd || 0) > 0) return;
     S.dodge = 0.65;
     S.dodgeCd = 0.95;
