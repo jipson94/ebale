@@ -244,7 +244,7 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 .ov{background:linear-gradient(180deg,rgba(14,8,3,.35) 0%,rgba(14,8,3,.55) 45%,rgba(10,5,2,.88) 100%);-webkit-backdrop-filter:blur(5px) saturate(1.1);backdrop-filter:blur(5px) saturate(1.1)}
 .ov .tag{background:rgba(232,163,23,.16);color:var(--gold);border:1px solid rgba(242,209,107,.5)}
 h1{background:linear-gradient(180deg,#fff6dc 0%,#f2d16b 45%,#e8a317 75%,#c4501e 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 20px rgba(196,80,30,.45))}
-h1::after{content:'';display:block;height:8px;width:62%;margin:10px auto 0;border-radius:99px;background:var(--kente);clip-path:inset(0 calc(100% - var(--lp,100%)) 0 0 round 99px);transition:clip-path .35s ease-out;box-shadow:0 0 0 1px rgba(242,209,107,.18)}html.ld h1::after{animation:ldp 1.2s ease-in-out infinite}@keyframes ldp{50%{filter:brightness(1.35)}}
+h1::after{content:'';display:block;height:8px;width:62%;margin:10px auto 0;border-radius:99px;background:var(--kente);clip-path:inset(0 calc(100% - var(--lp,100%)) 0 0 round 99px);transition:clip-path .35s ease-out;box-shadow:0 0 0 1px rgba(242,209,107,.18)}html.ld h1::after{animation:ldp 1.2s ease-in-out infinite}html.ldok h1::after{animation:ldok .7s ease-out}@keyframes ldok{30%{filter:brightness(1.8);transform:scaleY(1.6)}}#play:not(:disabled){animation:pready 1.6s ease-in-out .3s 2}@keyframes pready{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(242,209,107,.35)}}@keyframes ldp{50%{filter:brightness(1.35)}}
 .sub{color:rgba(247,234,208,.82)}
 button{background:linear-gradient(180deg,#f2b431,#d2691e);color:#fff;border:2px solid rgba(242,209,107,.75);text-shadow:0 1px 2px rgba(80,30,0,.5);box-shadow:0 10px 26px rgba(196,80,30,.4),inset 0 1px 0 rgba(255,255,255,.35)}
 button:hover:not(:disabled){box-shadow:0 14px 32px rgba(196,80,30,.5),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -296,7 +296,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 @media (pointer:coarse) and (max-width:700px){.col.r #spd{font-size:24px;padding:5px 10px 4px;min-width:84px}.col.r #spd small{font-size:10px}}
 .popb{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#2a1405;background:linear-gradient(#f2d16b,#e8a317);padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:popb 1.6s ease-out forwards;white-space:nowrap}@keyframes popb{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}@media (pointer:coarse) and (max-width:700px){.popb{top:auto;bottom:150px;font-size:13px}}
 .pbtns{display:flex;justify-content:center;gap:14px;margin-top:14px}.pic{width:58px;height:58px;min-width:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1.5px solid rgba(242,209,107,.55);color:#f7ead0;cursor:pointer}.pic.go{background:linear-gradient(180deg,#f2b632,#d98a12);color:#2a1405;border-color:#f7ead0}.pic:active{transform:scale(.94)}@media (max-width:700px){.pic{width:52px;height:52px}}
-#jmap{display:grid;place-items:center}#jmap[hidden]{display:none}.jcard{background:rgba(30,15,6,.94);border:1px solid rgba(242,209,107,.4);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:96vh}.jt{text-align:center;color:#f7ead0}.jt b{display:block;font-size:20px;color:#f2d16b}.jt span{font-size:13px;opacity:.85}#jcv{border-radius:14px;max-height:62vh;width:auto!important;aspect-ratio:4/5}
+#jmap{display:grid;place-items:center}#jmap[hidden]{display:none}.jcard{background:rgba(30,15,6,.94);border:1px solid rgba(242,209,107,.4);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:96vh}.jt{text-align:center;color:#f7ead0}.jt b{display:block;font-size:20px;color:#f2d16b}.jt span{font-size:13px;opacity:.85}#jcv{border-radius:14px;display:block;margin:0 auto}
 .jpl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:10px 0 4px;text-align:center}
 #journey .bsel{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}#journey .bsv{position:relative;width:min(270px,64vw);height:128px;border-radius:18px;background:radial-gradient(ellipse at 50% 70%,rgba(80,140,150,.35),rgba(20,30,30,.15) 70%);border:1px solid rgba(242,209,107,.3);overflow:hidden}#bsCv{width:100%;height:100%;display:block}#journey .bsl{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:99px;background:rgba(20,10,4,.75);font:700 11.5px var(--bd);color:#f7ead0}#journey .bsl small{font-weight:500;opacity:.8}#journey .bsa{min-width:0!important;width:40px!important;height:40px!important;min-height:0!important;flex:none;padding:0;border-radius:50%;font:700 26px/1 system-ui;background:rgba(247,234,208,.1);border:1px solid rgba(242,209,107,.45);color:#f7ead0;box-shadow:none}#journey .bsn{text-align:center;margin-top:6px}#journey .bsn b{display:block;font:800 16px var(--bd);color:#f2d16b}#journey .bsn span{font-size:12px;opacity:.8}#journey .bsd{display:flex;gap:6px;justify-content:center;margin:7px 0 4px}#journey .bsd i{width:10px;height:10px;border-radius:50%;background:var(--pc);opacity:.9;border:1.5px solid transparent}#journey .bsd i.lk{opacity:.3}#journey .bsd i.cur{border-color:#f7ead0;transform:scale(1.3)}#journey .bsc{display:block;margin:4px auto 0;min-height:0;padding:7px 16px;font:700 13px var(--bd);border-radius:99px;background:linear-gradient(180deg,#4aa05a,#1f5a2a);border:1px solid rgba(242,209,107,.5);box-shadow:none}#journey .bsc.on,#journey .bsc:disabled{background:rgba(247,234,208,.08);opacity:.85}
 #journey .bsv.on{border:2px solid #f2d16b;box-shadow:0 0 16px rgba(242,209,107,.35)}#journey .bsok{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#f2d16b;color:#2a1606;font:900 16px/26px system-ui;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.5)}#journey .bsd i.on{box-shadow:0 0 0 2px #f2d16b}#journey .bsc0{height:6px}
@@ -15580,7 +15580,23 @@ function parallelTraverse(a, b, callback) {
       }
     }
     const cas = ev.filter((e) => e.type === "cascade").sort((a, b) => a.s - b.s);
-    const amp = Math.min(20 + n * 3, 38), cx = makeCurve(amp, trnd(0, 6));
+    const amp = Math.min(14 + n * 2, 24), base = makeCurve(amp, trnd(0, 6));
+    const bends = [];
+    let bsd = tpick([-1, 1]);
+    for (let s0 = 260, tries = 0; s0 < len - 330 && tries < 40; tries++) {
+      const L2 = Math.round(trnd(115, 145));
+      if (s0 + L2 < len - 200 && ev.every((e) => e.type !== "village" && e.type !== "cascade" || s0 + L2 < e.s - 45 || s0 > e.s + (e.len || 0) + 45)) {
+        bends.push({ s0, L: L2, D: bsd * trnd(45, 65) });
+        bsd = -bsd;
+        s0 += L2 + Math.round(trnd(150, 260));
+      } else s0 += 40;
+    }
+    const cx = (s) => {
+      let x = base(s);
+      for (const b of bends) x += b.D * sstep((s - b.s0) / b.L);
+      return x;
+    };
+    TR.bends = bends;
     TR.cx = cx;
     TR.h = (s) => {
       let h2 = 0;
@@ -18038,7 +18054,7 @@ function parallelTraverse(a, b, callback) {
     const cx = (a + b) / 2, cy = (c2 + d2) / 2;
     return [cx - w / 2, cx + w / 2, cy - h2 / 2, cy + h2 / 2];
   }, showJourney = function(n, done) {
-    const ov = $2("jmap"), cv = $2("jcv"), dpr = Math.min(2, devicePixelRatio || 1), W0 = Math.min(360, innerWidth - 40), H0 = Math.round(Math.max(200, Math.min(W0 * 1.15, innerHeight - 360)));
+    const ov = $2("jmap"), cv = $2("jcv"), dpr = Math.min(2, devicePixelRatio || 1), W0 = Math.min(360, innerWidth - 40), H0 = Math.round(Math.max(220, Math.min(W0 * 1.1, innerHeight - 380)));
     const last = LEGS.length - 1, nn2 = Math.max(0, Math.min(n, last)), ti2 = (k) => GEO.tidx[Math.max(0, Math.min(last, k))];
     const LL = [];
     for (let i = 0; i < GEO.route.length; i += 2) LL.push([GEO.route[i] / GS, GEO.route[i + 1] / GS]);
@@ -18106,10 +18122,18 @@ function parallelTraverse(a, b, callback) {
         const [px, py] = R[ti2(t2)];
         if (px < -20 || px > W0 + 20 || py < -20 || py > H0 + 20) return;
         const got = t2 < nn2 || t2 === nn2 && k >= 1, isNew = t2 === dest, pul = isNew ? 2.5 + Math.sin(now / 160) * 1.8 : 0;
-        if (pul) {
+        if (isNew) {
+          for (const o of [0, 0.5]) {
+            const q = (now / 1100 + o) % 1;
+            x.beginPath();
+            x.arc(px, py, 6 + q * 22, 0, 7);
+            x.lineWidth = 2.5;
+            x.strokeStyle = `rgba(255,157,30,${(1 - q) * 0.9})`;
+            x.stroke();
+          }
           x.beginPath();
-          x.arc(px, py, 7 + pul, 0, 7);
-          x.fillStyle = "rgba(255,157,30,.3)";
+          x.arc(px, py, 9 + pul, 0, 7);
+          x.fillStyle = "rgba(255,157,30,.35)";
           x.fill();
         }
         x.beginPath();
@@ -18125,8 +18149,24 @@ function parallelTraverse(a, b, callback) {
         x.lineWidth = 3;
         x.strokeStyle = "rgba(15,10,5,.8)";
         const tx = px + (right ? -9 : 9);
+        if (isNew) {
+          const bl2 = 0.55 + 0.45 * Math.abs(Math.sin(now / 380)), tw = x.measureText(name).width, bx = right ? tx - tw - 7 : tx - 7;
+          x.globalAlpha = bl2;
+          x.fillStyle = "#e8820e";
+          x.beginPath();
+          x.roundRect(bx, py - 10, tw + 14, 20, 10);
+          x.fill();
+          x.globalAlpha = 1;
+          x.fillStyle = "#fff";
+          x.fillText(name, tx, py + 4.5);
+          x.font = "700 9px system-ui,sans-serif";
+          x.fillStyle = "#ffd38a";
+          x.strokeText("PROCHAINE ESCALE", tx, py - 14);
+          x.fillText("PROCHAINE ESCALE", tx, py - 14);
+          return;
+        }
         x.strokeText(name, tx, py + 4);
-        x.fillStyle = got || isNew ? "#fff4dc" : "rgba(255,244,220,.75)";
+        x.fillStyle = got ? "#fff4dc" : "rgba(255,244,220,.75)";
         x.fillText(name, tx, py + 4);
       });
       const bp2 = cur[cur.length - 1], bq = cur[Math.max(0, cur.length - 2)], ang = Math.atan2(bp2[1] - bq[1], bp2[0] - bq[0]);
@@ -18564,6 +18604,11 @@ function parallelTraverse(a, b, callback) {
       S.vx += (inp * 11 * hand - S.vx) * Math.min(1, dt2 * (S.phase === "river" ? (inp ? 4.2 : 3) * (1 - heavy * 0.45) : 7));
       S.lean = (S.lean || 0) + (S.vx / 11 - (S.lean || 0)) * Math.min(1, dt2 * 5);
       if (S.phase === "river" && inRapids(P2)) S.x += Math.sin(S.t * 1.7) * dt2 * 1.8;
+      if (S.phase === "river") {
+        const k = (slope(P2 + 6) - slope(P2 - 6)) / 12;
+        S.curv = (S.curv || 0) + (k - (S.curv || 0)) * Math.min(1, dt2 * 3);
+        S.x -= S.curv * 75 * dt2 * Math.min(1, v / 14);
+      } else S.curv = 0;
       {
         const ax = Math.abs(S.x);
         let nx = S.x + (S.vx + (S.bvx || 0)) * dt2;
@@ -18846,8 +18891,16 @@ function parallelTraverse(a, b, callback) {
         y = -0.1 + c2 * 1.55 - 1.4 - o.y0 - 1.4 + 1.4;
         y = -1.5 + c2 * 1.55 - o.y0 + (o.lift || 0) * 0.45;
         const hy = y + o.y0;
+        if (hy > 0 && !(o.upT > 0)) {
+          const ah2 = o.s - P2;
+          o.sneak = ah2 > -4 && ah2 < Math.max(10, (S.v || 0) * 1.4) && Math.abs(o.l - S.x) < 3;
+        }
+        if (hy < -0.3) {
+          o.sneak = false;
+          o.bumped = false;
+        }
         o.upT = hy > 0 ? (o.upT || 0) + dt2 : 0;
-        o.up = o.upT > 0.45 && (o.lift || 0) > 0.3;
+        o.up = o.upT > 0.45 && (o.lift || 0) > 0.3 && !o.sneak;
         if (hy < -0.6 && Math.abs(o.s - P2) < 55 && Math.random() < dt2 * 5) {
           W(_bw, o.s + rnd(-1, 1), o.l + rnd(-0.6, 0.6), 0);
           emitSplash(_bw.x, _bw.y + 0.05, _bw.z, 2, 0.4, 1);
@@ -19021,6 +19074,14 @@ function parallelTraverse(a, b, callback) {
           if (o.up && Math.abs(o.l - S.x) < 1.2 && Math.abs(o.s - P2) < 2.2) {
             o.done = true;
             devoured();
+          } else if (o.sneak && !o.bumped && o.upT > 0 && Math.abs(o.l - S.x) < 1.4 && Math.abs(o.s - P2) < 2.4) {
+            o.bumped = true;
+            S.hull = Math.max(0, S.hull - 8);
+            S.shake = 0.4;
+            S.dmgFlash = 0.6;
+            sfx.knock();
+            flashTag("Hippo sous la pirogue ! \u22128 % coque");
+            if (S.hull <= 0) hurt();
           }
         } else if (S.y < o.h) {
           o.done = true;
@@ -19167,7 +19228,7 @@ function parallelTraverse(a, b, callback) {
     }
     camLook.lerp(look, Math.min(1, dt2 * (cine ? 2.5 : 5)));
     camera.lookAt(camLook);
-    if (!cine) camera.rotateZ(-(S.lean || 0) * 0.035);
+    if (!cine) camera.rotateZ(-(S.lean || 0) * 0.035 + Math.max(-0.09, Math.min(0.09, (S.curv || 0) * 4)));
     {
       const fv = FOV0 + (S.sprint || S.boost > 0 ? 6 : 0) + Math.min(6, (S.v || 0) * 0.08);
       if (Math.abs(camera.fov - fv) > 0.05) {
@@ -20519,6 +20580,7 @@ vec2 waveG(float x, float s) {
     clearInterval(window.__ldI);
     document.documentElement.style.setProperty("--lp", "100%");
     document.documentElement.classList.remove("ld");
+    document.documentElement.classList.add("ldok");
     $2("play").disabled = false;
     $2("daily").disabled = false;
   };
