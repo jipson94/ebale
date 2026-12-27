@@ -308,6 +308,7 @@ body.river .touch .dg{display:none!important}
 .tile{display:flex!important;flex-direction:column;padding:0!important;overflow:hidden;gap:0}.tile .ph{height:84px;background-size:cover;background-position:center;position:relative}.tile .ph .k{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;background:rgba(20,10,4,.75);font:700 10px var(--bd)!important;letter-spacing:.08em;color:#f2d16b!important}.tile b{margin:8px 10px 0;font-size:14px!important}.tile p{margin:3px 10px 8px!important;font-size:12.5px!important;line-height:1.25}.tile button{margin:auto 10px 10px;min-height:40px!important;padding:8px!important}.tile.max .ph{filter:saturate(.6)}.simg{display:inline-block;width:46px;height:46px;border-radius:12px;background-size:cover;background-position:center;margin-right:10px;vertical-align:middle;flex:none}.sfish{display:flex;align-items:center}
 .tile .ph{height:64px!important}.tile b{margin-top:6px!important}.tile p{margin:2px 10px 6px!important}.tile button{margin:auto 10px 8px!important;min-height:36px!important;padding:6px!important}.simg{width:38px!important;height:38px!important}.sell{padding-top:8px!important;padding-bottom:8px!important}
 .shead>div:first-child{min-width:0;flex:1}.shead .wallet{flex:none;font-size:17px!important;padding:6px 12px!important;max-width:42%}.tile button{align-self:stretch!important;width:auto!important;margin:auto 10px 10px!important}.tile button:not(:disabled){background:linear-gradient(180deg,#4aa05a,#1f6a2e)!important;border:1px solid rgba(190,240,170,.55)!important;color:#fff!important;box-shadow:0 4px 12px rgba(20,80,30,.35)!important}
+.lv{color:#ff4d5e;letter-spacing:1px;font-size:.95em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -317,7 +318,7 @@ body.river .touch .dg{display:none!important}
 <div class="hud">
   <div class="col">
     <div class="pill"><div class="score" id="score">0</div><div class="small" id="best">Record : 0</div></div>
-    <div class="pill money"><span><i class="coin"></i><span id="money">0</span> F</span><span><i class="fishi"></i><span id="fish">0/6</span></span></div>
+    <div class="pill money"><span id="lives" class="lv" aria-label="Vies">♥♥♥</span><span><i class="coin"></i><span id="money">0</span> F</span><span><i class="fishi"></i><span id="fish">0/6</span></span></div>
     <div class="pill" id="tower"><div class="th"><span id="towerT">ÉTAPE 1</span><span>ÉCART</span></div><ol id="towerL"></ol></div>
   </div>
   <div class="col r">
@@ -16722,12 +16723,15 @@ function parallelTraverse(a, b, callback) {
       }
     } else if (r < 0.76) {
       const l2 = trnd(-half, half);
-      for (let i = 0; i < 4; i++) add(mango(), { kind: "good", pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 0.7, spin: 1 });
+      {
+        const row = ++ROWID;
+        for (let i = 0; i < 4; i++) add(mango(), { kind: "good", row, pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 0.7, spin: 1 });
+      }
     } else if (r < 0.88) add(fish(), { kind: "fish", n: 1, s, l: trnd(-half, half), w: 0.75, d: 0.85, y0: 0, jumpFish: 1 });
     else add(shoal(), { kind: "fish", n: 2 + (trng() < 0.4), s, l: trnd(-half + 1, half - 1), w: 1.4, d: 1.4, y0: 0, shoal: 1 });
     {
       const ap2 = trng(), al2 = trnd(-half, half);
-      if (S.hull < 100 && ap2 < (S.hull < 50 ? 0.22 : 0.15)) add(apple(), { kind: "apple", s: s + 5, l: al2, w: 0.7, d: 0.7, y0: 1, spin: 1 });
+      if ((S.hull < 100 || !DAILY && lives() < LIVES) && ap2 < (S.hull < 50 || lives() < 2 ? 0.22 : 0.15)) add(apple(), { kind: "apple", s: s + 5, l: al2, w: 0.7, d: 0.7, y0: 1, spin: 1 });
     }
     if (SV.stage === 1 && !DAILY && !S.showCroc && s > 560 && s < 660) {
       S.showCroc = 1;
@@ -16757,7 +16761,10 @@ function parallelTraverse(a, b, callback) {
     } else if (r < 0.78) add(cage(), { kind: "cage", pts: 150, s, l: rnd(-half + 0.5, half - 0.5), w: 1, d: 1, y0: 0 });
     else {
       const l2 = rnd(-half, half);
-      for (let i = 0; i < 4; i++) add(mango(), { kind: "good", pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 1.2, spin: 1 });
+      {
+        const row = ++ROWID;
+        for (let i = 0; i < 4; i++) add(mango(), { kind: "good", row, pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 1.2, spin: 1 });
+      }
     }
     if (S.lives < maxLives() && Math.random() < 0.06) add(apple(), { kind: "apple", s: s + 6, l: rnd(-half, half), w: 0.7, d: 0.7, y0: 1.4, spin: 1 });
   }, say = function(r, kind, extra) {
@@ -16911,7 +16918,7 @@ function parallelTraverse(a, b, callback) {
     rivals = [];
     $2("tags").innerHTML = "";
   }, stepRivals = function(dt2, racing) {
-    const half = worlds.river.half, sp2 = Math.min(19 + (SV.stage - 1) * 1.2, 30);
+    const half = worlds.river.half, sp2 = riverSp(), calm = P2 < 140;
     for (const r of rivals) {
       if (r.dead) {
         r.deadT += dt2;
@@ -17021,7 +17028,14 @@ function parallelTraverse(a, b, callback) {
         const G = scGeo(sc2, Math.max(r.p + 6, sc2.s0 + 8));
         target = sc2.side * (danger && danger.sc ? Math.abs(danger.l) > G.c ? G.c - 1.4 : G.c + 1.4 : r.p < sc2.s0 + 20 ? Math.max(G.c, 9) : G.c);
       }
-      if (target === null && racing && r.role === "brute" && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
+      if (racing) {
+        r.moodT = (r.moodT ?? rnd(2, 8)) - dt2;
+        if (r.moodT <= 0) {
+          r.moodT = rnd(4, 10);
+          r.wantRam = Math.random() < (r.role === "brute" ? 0.5 : r.role === "champ" ? 0.15 : 0.1);
+        }
+      }
+      if (target === null && racing && r.wantRam && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
       if (target === null && goodie && !danger) target = Math.max(-half, Math.min(half, goodie.l));
       if (target !== null) r.tx = target;
       else if (danger) {
@@ -17029,7 +17043,11 @@ function parallelTraverse(a, b, callback) {
         let t2 = danger.l + side2 * (danger.w + 1.9);
         if (Math.abs(t2) > half) t2 = danger.l - side2 * (danger.w + 1.9);
         r.tx = Math.max(-half, Math.min(half, t2));
-      } else if (racing && Math.random() < dt2 * 0.3) r.tx = rnd(-half * 0.8, half * 0.8);
+      } else if (calm) r.tx = r.x0 ?? (r.x0 = r.x);
+      else if (racing && Math.random() < dt2 * 0.3) {
+        const t2 = rnd(-half * 0.8, half * 0.8);
+        if (Math.abs(gap) > BOAT_L + 3 || Math.sign(t2 - S.x) === Math.sign(r.x - S.x)) r.tx = t2;
+      }
       r.x += Math.max(-1, Math.min(1, r.tx - r.x)) * dt2 * 6.5 + (r.bvx || 0) * dt2;
       r.bvx = (r.bvx || 0) * Math.exp(-dt2 * 3.5);
       r.roll = (r.roll || 0) * Math.exp(-dt2 * 3);
@@ -17534,8 +17552,34 @@ function parallelTraverse(a, b, callback) {
     c2.style.transition = "none";
     c2.style.filter = "";
     $2("wasted").classList.remove("on");
+  }, respawn = function() {
+    SV.lives = lives() - 1;
+    persist();
+    unwasted();
+    track("vie/perdue/etape" + SV.stage);
+    S.sink = -1;
+    S.bodyOut = 0;
+    S.eaten = false;
+    S.hull = Math.max(S.hull, 60);
+    S.inv = 2.5;
+    S.slow = 0;
+    S.x *= 0.4;
+    boat.visible = hero.visible = true;
+    for (let i = objs.length - 1; i >= 0; i--) {
+      const o = objs[i];
+      if ((o.kind === "hippo" || o.kind === "croc" || o.kind === "bad") && o.s > P2 - 8 && o.s < P2 + 45) {
+        scene.remove(o.mesh);
+        objs.splice(i, 1);
+      }
+    }
+    flashTag(SV.lives > 1 ? `Vie perdue \xB7 encore ${SV.lives} \u2665` : "Derni\xE8re vie \u2665 \xB7 attrape des pommes !");
+    sfx.pick();
+    hud();
   }, gameOver = function() {
     $2("wasted").classList.remove("on");
+    if (!DAILY) {
+      SV.lives = LIVES;
+    }
     S.running = false;
     sfx.hit();
     const rec = !DAILY && S.score > SV.best;
@@ -17893,6 +17937,11 @@ function parallelTraverse(a, b, callback) {
     $2("hullbar").style.background = hu2 > 60 ? "#2bd46b" : hu2 > 30 ? "#ffd200" : "#e10600";
     $2("hullpc").textContent = hu2 + " %";
     $2("hull").classList.toggle("crit", hu2 <= 30);
+    {
+      const L2 = lives();
+      $2("lives").textContent = "\u2665".repeat(Math.max(0, L2)) + "\u2661".repeat(Math.max(0, LIVES - L2));
+      $2("lives").hidden = !!DAILY;
+    }
     const ml2 = maxLives();
     $2("hearts").textContent = "\u2665".repeat(Math.max(0, S.lives)) + "\u2661".repeat(Math.max(0, ml2 - S.lives));
     $2("rank").innerHTML = `${ord(S.rank)} / ${rivals.length + 1}`;
@@ -18411,7 +18460,8 @@ function parallelTraverse(a, b, callback) {
           const o = a.me ? b.r : a.r;
           if (o) {
             say(o, "ram");
-            if (o.role === "brute") o.ramCd = 4;
+            o.ramCd = rnd(3, 7);
+            o.wantRam = Math.random() < 0.3;
           }
         }
         W(_bw, (a.p + b.p) / 2, (a.x + b.x) / 2, 0);
@@ -18588,7 +18638,10 @@ function parallelTraverse(a, b, callback) {
     if (sinking) {
       S.sink += dt2;
       v = S.eaten ? 0 : baseSpeed() * Math.max(0, 0.5 - S.sink * 0.4);
-      if (S.sink > 3.4 && S.running) gameOver();
+      if (S.sink > 3.4 && S.running) {
+        if (!DAILY && S.phase === "river" && lives() > 1) respawn();
+        else gameOver();
+      }
     }
     if (!active && S.running) v = 0;
     const mv = v * dt2;
@@ -18907,7 +18960,7 @@ function parallelTraverse(a, b, callback) {
         }
         if (o.food && (o.food.gone || !objs.includes(o.food))) o.food = null;
         if (!o.food) {
-          o.food = objs.find((a) => a.kind === "apple" && a.water && !a.gone && !a.hip && Math.abs(a.s - o.s) < 11 && Math.abs(a.l - o.l) < 8) || null;
+          o.food = objs.find((a) => a.kind === "apple" && !a.gone && !a.hip && Math.abs(a.s - o.s) < 16 && Math.abs(a.l - o.l) < 10) || null;
           if (o.food) o.food.hip = o;
         }
         if (o.food) {
@@ -18937,10 +18990,10 @@ function parallelTraverse(a, b, callback) {
           o.ts = Math.random() < 0.35 ? rnd(-6, 6) : 0;
         }
         {
-          const dl2 = o.tl - o.l, sp2 = Math.min(Math.abs(dl2), dt2 * (o.food ? 2.6 : 1.6)) * Math.sign(dl2);
+          const dl2 = o.tl - o.l, sp2 = Math.min(Math.abs(dl2), dt2 * (o.food ? 5 : 1.6)) * Math.sign(dl2);
           o.l += sp2;
           if (o.ts) {
-            const ds = Math.sign(o.ts) * Math.min(Math.abs(o.ts), dt2 * (o.food ? 2.4 : 1.4));
+            const ds = Math.sign(o.ts) * Math.min(Math.abs(o.ts), dt2 * (o.food ? 5 : 1.4));
             o.s += ds;
             o.ts -= ds;
           }
@@ -19003,6 +19056,20 @@ function parallelTraverse(a, b, callback) {
       if (Math.abs(o.s - P2) < o.d + 0.7 && Math.abs(o.l - S.x) < o.w + 0.55) {
         if (o.kind === "good") {
           S.score += o.pts;
+          if (o.row) {
+            if (S.comboRow === o.row) S.combo++;
+            else {
+              S.comboRow = o.row;
+              S.combo = 1;
+            }
+            if (S.combo === 4) {
+              S.boost = 3;
+              S.score += 100;
+              flashTag("Combo mangues ! Turbo +100");
+              sfx.coin();
+              track("combo/mangues");
+            }
+          }
           if (S.phase === "river") S.boost = 0.9;
           sfx.pick();
           scene.remove(o.mesh);
@@ -19035,7 +19102,13 @@ function parallelTraverse(a, b, callback) {
             flashTag("Vol\xE9e \xE0 l\u2019hippo ! +150 \xB7 turbo");
             track("pomme/volee");
           }
-          if (S.phase === "river" && S.hull < 100) {
+          if (S.phase === "river" && !DAILY && lives() < LIVES) {
+            SV.lives = lives() + 1;
+            persist();
+            flashTag("Pomme : +1 vie \u2665");
+            sfx.coin();
+            hud();
+          } else if (S.phase === "river" && S.hull < 100) {
             const gain = Math.min(100 - S.hull, 30);
             S.hull += gain;
             toast(`Fruit : pirogue r\xE9par\xE9e +${Math.round(gain)} % \u2192 ${Math.round(S.hull)} %`);
@@ -19840,7 +19913,8 @@ function parallelTraverse(a, b, callback) {
   ];
   const VILLAGES = ["Bokanda", "Liboko", "Ikonga", "Mbeti", "Lossaka", "Ndoumbou", "Kib\xE9la", "Otsend\xE9", "Mabiala", "Ngandzi", "Yoro", "Bwamba"];
   const SAVE_KEY = "ebale-save-v1";
-  const fresh = () => ({ money: 0, boat: 0, bike: 0, net: false, cooler: false, stage: 1, best: 0 });
+  const fresh = () => ({ money: 0, boat: 0, bike: 0, net: false, cooler: false, stage: 1, best: 0, lives: 3 });
+  const LIVES = 3, lives = () => SV.lives ?? LIVES;
   let SV = fresh();
   try {
     const d2 = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
@@ -20120,11 +20194,12 @@ vec2 waveG(float x, float s) {
   })();
   const _pm = new cr(), _pq = new Ii(), _pe = new xr(), _pv = new Ui(), _ps = new Ui();
   const S = { running: false, paused: false, shop: false, phase: "river", score: 0, lives: 3, fish: 0, x: 0, vx: 0, y: 0, vy: 0, inv: 0, nextSpawn: 40, trans: 0, shake: 0, t: 0, freed: 0, count: 0, countShown: "", cine: -1, boost: 0, slow: 0, stam: 2.5, sprint: false, finished: false, rank: 1, earned: 0 };
-  let objs = [], props = [];
+  let objs = [], props = [], ROWID = 0;
   const keys = { l: false, r: false, act: false };
   const boatS = () => BOATS[SV.boat], bikeS = () => BIKES[SV.bike];
   const maxLives = () => boatS().lives;
-  const baseSpeed = () => S.phase === "river" ? Math.min(19 + (SV.stage - 1) * 1.2, 30) * boatS().speed : Math.min(18 + (SV.stage - 1), 26) * bikeS().speed;
+  const riverSp = () => Math.min(15.5 + (SV.stage - 1) * 1, 25);
+  const baseSpeed = () => S.phase === "river" ? riverSp() * boatS().speed : Math.min(18 + (SV.stage - 1), 26) * bikeS().speed;
   let ac2, AUD = {}, audioLoading = false, musicNode = null, ambNode = null, curTrack = "", master = null;
   let muted = false;
   try {
