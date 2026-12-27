@@ -219,6 +219,47 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 @keyframes drumhit{0%{transform:translateY(0) scale(1)}30%{transform:translateY(4px) scale(1.12,.9)}100%{transform:translateY(0) scale(1)}}
 @media (pointer:coarse) and (max-width:700px){#lights .drum i,#lights .drum b{width:34px}#lights .drum b{height:40px}#lights .drum i{height:11px}}
 @media (pointer:fine){#map{width:132px;height:108px}#mapBox{padding:6px 6px 4px;max-width:150px}#mapBox .small{flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;font-size:9.5px}.prog{width:min(280px,28vw);padding:5px 16px 6px}.prog .small{font-size:10.5px;letter-spacing:.04em}.prog .bar{height:4px}#obj{top:auto;bottom:96px}#lights{top:max(26%,270px)}}
+
+/* ================= Style africain : terre, ocre, pagne, kente, bogolan ================= */
+:root{--glass:rgba(38,20,9,.62);--line:rgba(242,209,107,.26);--ochre:#e8a317;--terra:#c4501e;--clay:#7a3412;--gold:#f2d16b;--cream:#f7ead0;--kente:repeating-linear-gradient(90deg,#e8a317 0 12px,#1f7a3a 12px 16px,#111 16px 20px,#c4321a 20px 30px,#f2d16b 30px 34px,#111 34px 38px);--glow:rgba(232,163,23,.45)}
+.pill{background:var(--glass);border:1px solid var(--line)}
+#tower{border-color:var(--line)}
+#tower .th{position:relative;background:linear-gradient(90deg,#c4501e,#a83c14);padding-bottom:10px}
+#tower .th::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--kente)}
+#tower li.me{background:linear-gradient(90deg,#f2b431,#f2d16b);color:#2a1406}
+#tower li b{background:var(--cream);color:#2a1406}
+.bar i{background:var(--kente)!important}
+.prog,#mapBox,#stam{border-color:var(--line)}
+#spd{color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.banner{text-shadow:0 4px 24px rgba(0,0,0,.6),0 0 40px rgba(232,163,23,.45)}
+.banner small{background:var(--cream);color:#3a1a08;border:2px solid var(--gold)}
+#toast{background:rgba(38,20,9,.82);border:1px solid var(--line);border-bottom:3px solid var(--ochre)}
+#obj{background:var(--cream)!important;color:#3a1a08;border:0!important;overflow:hidden;padding-top:14px!important}
+#obj::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--kente)}
+#obj b{color:var(--terra)!important}
+.objs li{background:rgba(122,52,18,.08);border:1px solid rgba(122,52,18,.22);color:#3a1a08}.objs li i{color:#b89a70}.objs li.ok i{color:var(--terra)}
+#say{background:var(--cream);color:#3a1a08;border:2px solid var(--gold)}
+.ov{background:radial-gradient(ellipse at 50% -10%,rgba(232,163,23,.35),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(196,80,30,.25),transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23f2dcae' stroke-width='3' opacity='.13'%3E%3Cpath d='M0 15l10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10'/%3E%3Cpath d='M0 105l10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10'/%3E%3Ccircle cx='30' cy='60' r='9'/%3E%3Ccircle cx='90' cy='60' r='9'/%3E%3Cpath d='M55 50h10M60 45v30M55 70h10'/%3E%3C/g%3E%3Cg fill='%23f2dcae' opacity='.12'%3E%3Ccircle cx='30' cy='60' r='3'/%3E%3Ccircle cx='90' cy='60' r='3'/%3E%3Ccircle cx='15' cy='35' r='2'/%3E%3Ccircle cx='45' cy='35' r='2'/%3E%3Ccircle cx='75' cy='85' r='2'/%3E%3Ccircle cx='105' cy='85' r='2'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(180deg,rgba(48,22,8,.92),rgba(22,10,4,.97))}
+.ov .tag{background:rgba(232,163,23,.16);color:var(--gold);border:1px solid rgba(242,209,107,.5)}
+h1{background:linear-gradient(180deg,#fff6dc 0%,#f2d16b 45%,#e8a317 75%,#c4501e 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 20px rgba(196,80,30,.45))}
+h1::after{content:'';display:block;height:8px;width:62%;margin:10px auto 0;border-radius:99px;background:var(--kente)}
+.sub{color:rgba(247,234,208,.82)}
+button{background:linear-gradient(180deg,#f2b431,#d2691e);color:#fff;border:2px solid rgba(242,209,107,.75);text-shadow:0 1px 2px rgba(80,30,0,.5);box-shadow:0 10px 26px rgba(196,80,30,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+button:hover:not(:disabled){box-shadow:0 14px 32px rgba(196,80,30,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.alt2{background:linear-gradient(180deg,#3f9a4a,#1f5a2a)!important;box-shadow:0 10px 26px rgba(31,90,42,.45)!important}
+button.alt{background:rgba(247,234,208,.08);border:1px solid rgba(242,209,107,.4)}
+button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);border:1px solid rgba(242,209,107,.15);box-shadow:none}
+.tile{background:rgba(247,234,208,.06);border:1px solid var(--line)}.tile svg{background:rgba(232,163,23,.14)}
+.wallet{border-color:var(--line)}.sell{border:1px solid var(--line);background:rgba(232,163,23,.1)}
+.pause{background:var(--glass);border:1px solid var(--line)}
+.touch button{background:radial-gradient(circle at 40% 30%,#8a4a20,#4a220c);border:2px solid rgba(242,209,107,.6)}
+.touch .act{background:radial-gradient(circle at 40% 30%,#f7c04a,#c4501e)!important;border-color:var(--gold)!important;box-shadow:0 0 20px rgba(232,163,23,.5)}
+.touch .dg{background:radial-gradient(circle at 40% 30%,#4aa05a,#1f5a2a)!important}
+#tags .tag{background:rgba(38,20,9,.6);border-color:var(--line)}
+.score{color:var(--cream)}
+.tile .k{color:var(--gold)}.tile p{color:#ead9b8}.tile svg{background:linear-gradient(180deg,#e8a317,#c4501e)!important}.how b{color:var(--gold)}
+/* mobile : moins d'informations à l'écran */
+@media (pointer:coarse) and (max-width:700px){#tags{display:none}.score+.small,#score+.small{display:none}#tower li{padding:3px 8px 3px 5px}#tower li span{font-size:12px}#tower li em{font-size:11px}#tower .th{font-size:11px;padding:5px 9px 8px}#say{font-size:12px}#obj .objs li{padding:5px 10px}}
 </style>
 </head>
 <body class="river">
@@ -15405,7 +15446,7 @@ function parallelTraverse(a, b, callback) {
       for (const c2 of cas) h2 -= c2.drop * sstep((s - c2.s) / c2.len);
       return h2;
     };
-    for (const [s, sd2] of [[25, 1], [32, -1], ...Array.from({ length: Math.floor((len - 250) / 230) }, (_2, i) => [160 + i * 230, i % 2 ? 1 : -1]), [len - 40, 1], [len - 34, -1], ...cas.map((c2, i) => [c2.s + c2.len + 18, i % 2 ? 1 : -1])])
+    for (const [s, sd2] of [[25, 1], [32, -1], ...Array.from({ length: Math.floor((len - 220) / 150) }, (_2, i) => [120 + i * 150, i % 2 ? 1 : -1]), [len - 40, 1], [len - 34, -1], ...cas.map((c2, i) => [c2.s + c2.len + 18, i % 2 ? 1 : -1])])
       if (!ev.some((e) => e.type === "village" && Math.abs(e.s - s) < 50 || e.type === "shortcut" && e.side === sd2 && s > e.s0 - 50 && s < e.s1 + 20)) ev.push({ type: "fans", s: Math.round(s), side: sd2 });
     TR.len = len;
     TR.events = ev;
@@ -15837,7 +15878,7 @@ function parallelTraverse(a, b, callback) {
     e.textContent = t2;
     e.classList.add("on");
     clearTimeout(toastT);
-    toastT = setTimeout(() => e.classList.remove("on"), 1600);
+    toastT = setTimeout(() => e.classList.remove("on"), MOB ? 1300 : 1600);
   }, add = function(m, o) {
     shadowAll(m);
     const holder = new Wl();
@@ -16097,7 +16138,7 @@ function parallelTraverse(a, b, callback) {
     g.userData.cloth = cl2;
     return g;
   }, buildFans = function(e) {
-    const n = low ? 3 : 5;
+    const n = low ? 4 : 6;
     e.people = [];
     e.flags = [];
     for (let i = 0; i < n; i++) {
@@ -16106,7 +16147,8 @@ function parallelTraverse(a, b, callback) {
       if (p2.userData.rig) {
         setAnim(p2, i % 2 ? "jump" : "idle", { ts: rnd(0.75, 1.1), t0: rnd(0, 1) });
       }
-      prop(p2, e.s + (i - n / 2) * 1.6 + rnd(-0.4, 0.4), e.side * (e.l0 || 9.4) + e.side * rnd(0, 1.2), 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      p2.scale.multiplyScalar(1.15);
+      prop(p2, e.s + (i - n / 2) * 1.6 + rnd(-0.4, 0.4), e.side * (e.l0 || 9.6) + e.side * rnd(0, 1), 0.05, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
       e.people.push(p2);
     }
     for (let i = 0; i < 2; i++) {
@@ -16191,7 +16233,8 @@ function parallelTraverse(a, b, callback) {
   }, say = function(r, kind, extra) {
     const L2 = LINES[r.role] && LINES[r.role][kind];
     if (!L2 || !L2.length) return;
-    if (S.t - (S.sayT || -9) < 2.2 || S.t - (r.sayT || -9) < 6) return;
+    if (MOB && (kind === "pass" || kind === "passed" || kind === "fish" || kind === "short")) return;
+    if (S.t - (S.sayT || -9) < (MOB ? 9 : 2.2) || S.t - (r.sayT || -9) < (MOB ? 14 : 6)) return;
     S.sayT = r.sayT = S.t;
     const e = $2("say");
     e.querySelector("b").textContent = r.name;
@@ -17249,7 +17292,7 @@ function parallelTraverse(a, b, callback) {
             renderObjectives("objL");
             $2("obj").classList.add("on");
             clearTimeout(S.objT);
-            S.objT = setTimeout(() => $2("obj").classList.remove("on"), 6500);
+            S.objT = setTimeout(() => $2("obj").classList.remove("on"), MOB ? 2600 : 4e3);
           }
         }
         if (lit === 3 && S.phase === "river") rivalryLine();
@@ -17891,6 +17934,7 @@ function parallelTraverse(a, b, callback) {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.random() * a.length | 0];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOB = matchMedia("(pointer: coarse) and (max-width: 700px)").matches;
   const small = Math.min(innerWidth, innerHeight) < 700;
   const low = small || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
   const renderer = new Jl({ antialias: true, powerPreference: "high-performance" });
