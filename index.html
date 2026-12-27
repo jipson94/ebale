@@ -289,11 +289,11 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 #say{top:76px!important;bottom:auto!important;transform:translate(-50%,-10px);max-width:min(460px,60vw);font-size:12.5px;padding:6px 11px}
 #say.on{transform:translate(-50%,0)}
 @media (pointer:coarse) and (max-width:700px){#say{top:244px!important;width:max-content;max-width:86vw;font-size:11.5px;padding:5px 9px}}
-/* kilométrage sous la carte, annonce d'étape sous les tambours */
-.col.r .prog{display:block!important;position:static!important;transform:none!important;left:auto;top:auto;width:150px!important;max-width:150px;box-sizing:border-box;margin:6px 0 0 auto;border-radius:14px;padding:5px 9px 7px!important;clip-path:none}
-.col.r .prog .small{font-size:9.5px;line-height:1.25;letter-spacing:.02em}
 .banner.cd{top:calc(max(26%,270px) + 78px)}
-@media (pointer:coarse) and (max-width:700px){.col.r .prog{width:140px!important;max-width:140px}.banner.cd{top:338px}}
+@media (pointer:coarse) and (max-width:700px){.banner.cd{top:338px}}
+/* vitesse sous la carte */
+.col.r #spd{position:static!important;margin:0 0 0 auto;font-size:30px;text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 14px 5px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:96px;box-sizing:border-box}
+@media (pointer:coarse) and (max-width:700px){.col.r #spd{font-size:24px;padding:5px 10px 4px;min-width:84px}.col.r #spd small{font-size:10px}}
 </style>
 </head>
 <body class="river">
@@ -314,11 +314,12 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
       <button class="pause" id="pauseBtn" aria-label="Pause">II</button>
     </div>
     <div class="pill" id="mapBox"><canvas id="map" aria-label="Carte du parcours"></canvas><div class="small"><span style="color:#ff8a1a">● Port</span><span style="color:var(--cy)">■ Cascade</span><span style="color:var(--yel)">■ Rapides</span><span style="color:#2ee67f">■ Raccourci</span></div></div>
-    <div class="prog pill"><div class="small" id="phase">Étape 1</div><div class="bar" id="pbar"><i id="bar"></i></div></div>
+    <div id="spd">0<small>KM/H</small></div>
   </div>
 </div>
+<div class="prog pill"><div class="small" id="phase">Étape 1</div><div class="bar" id="pbar"><i id="bar"></i></div></div>
 <div id="stam" class="pill"><div class="small">Endurance · Sprint</div><div class="bar"><i id="stambar" style="width:100%"></i></div></div>
-<div id="spd">0<small>KM/H</small></div>
+
 <div id="lights" aria-hidden="true"><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div></div>
 <div id="tags" aria-hidden="true"></div>
 <div id="say" aria-live="polite"><b></b><span></span></div>
