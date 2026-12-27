@@ -285,6 +285,10 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 .share{margin-top:10px;background:linear-gradient(180deg,#2fb45a,#1c7a3a)!important;border-color:rgba(255,255,255,.35)!important;font-size:14px;padding:10px 16px;min-height:42px}
 #shareShop{display:block;margin:8px auto 0}
 @media (pointer:coarse) and (max-width:700px){#journey .jl i+i{margin-left:10px}#journey .jl i+i::before{width:12px;right:12px}}
+/* répliques des rivaux en haut, hors du champ de vision */
+#say{top:76px!important;bottom:auto!important;transform:translate(-50%,-10px);max-width:min(460px,60vw);font-size:12.5px;padding:6px 11px}
+#say.on{transform:translate(-50%,0)}
+@media (pointer:coarse) and (max-width:700px){#say{top:244px!important;width:max-content;max-width:86vw;font-size:11.5px;padding:5px 9px}}
 </style>
 </head>
 <body class="river">
@@ -16229,8 +16233,23 @@ function parallelTraverse(a, b, callback) {
       g.add(cal);
     }
     return g;
+  }, dockSign = function(sd2) {
+    const g = new Wl(), sp2 = new vc(new rc({ map: dockSignTex[sd2 > 0 ? 1 : 0], transparent: true, depthWrite: false, fog: false }));
+    sp2.scale.set(7.6, 2.97, 1);
+    g.add(sp2);
+    const pole = new Xs(new su(0.05, 0.05, 2.6, 6), new es({ color: 15913323, transparent: true, opacity: 0.6 }));
+    pole.position.y = -2.8;
+    pole.scale.y = 1.6;
+    g.add(pole);
+    g.userData.sp = sp2;
+    return g;
   }, buildVillage = function(v) {
     const sd2 = v.side;
+    {
+      const s = dockSign(sd2);
+      prop(s, v.s - 4, sd2 * 7.6, 4.4, 0);
+      v.sign = s;
+    }
     prop(dockModel(), v.s, sd2 * 10.6, 0, Math.PI / 2);
     for (let i = -2; i <= 2; i++) prop(buoy(), v.s + i * 9, sd2 * 4.6, 0);
     const sb = signBoard("Port de " + v.name, "Poisson : " + fmt(v.price) + " F");
@@ -17830,6 +17849,10 @@ function parallelTraverse(a, b, callback) {
           e.warned = true;
           banner("Port de " + e.name, `${e.side > 0 ? "\xC0 droite \u2192" : "\u2190 \xC0 gauche"} \xB7 serre vers la rive pour vendre ton poisson`, 2600);
         }
+        if (e.type === "village" && e.sign) {
+          e.sign.userData.sp.position.y = Math.sin(S.t * 3) * 0.22;
+          e.sign.visible = !e.visited;
+        }
         if (e.type === "village" && !e.visited && P2 > e.s - 14 && P2 < e.s + 24 && S.x * e.side > w.half - 2) enterPort(e);
         if (e.type === "cascade" && !e.warned && P2 > e.s - 120) {
           e.warned = true;
@@ -19092,6 +19115,33 @@ vec2 waveG(float x, float s) {
     $2("fade").style.opacity = on ? 1 : 0;
   };
   let boatProps = [];
+  const dockSignTex = [-1, 1].map((sd2) => canvasTex(512, 200, (x, w, h2) => {
+    x.fillStyle = "rgba(38,20,9,.9)";
+    x.beginPath();
+    x.roundRect(8, 8, w - 16, h2 - 16, 40);
+    x.fill();
+    x.lineWidth = 8;
+    x.strokeStyle = "#f2d16b";
+    x.stroke();
+    const kc2 = ["#e8a317", "#1f7a3a", "#111", "#c4321a", "#f2d16b"];
+    for (let i = 0; i < 12; i++) {
+      x.fillStyle = kc2[i % 5];
+      x.fillRect(40 + i * 36, 20, 36, 10);
+    }
+    x.fillStyle = "#f7ead0";
+    x.font = "900 60px Outfit, Impact, sans-serif";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText("ACCOSTER ICI", w / 2 + sd2 * -30, h2 / 2 + 16);
+    x.fillStyle = "#e8a317";
+    x.beginPath();
+    const ax = sd2 > 0 ? w - 60 : 60;
+    x.moveTo(ax + sd2 * 34, h2 / 2 + 16);
+    x.lineTo(ax - sd2 * 14, h2 / 2 - 20);
+    x.lineTo(ax - sd2 * 14, h2 / 2 + 52);
+    x.closePath();
+    x.fill();
+  }));
   const scAt = (s, pad = 0) => TR.events.find((e) => e.type === "shortcut" && s > e.s0 - pad && s < e.s1);
   const _scG = { inner: 0, outer: 0, c: 0 };
   const wLift = (l2) => 0.95 * sstep((Math.abs(l2) - 9.2) / 2.4);
