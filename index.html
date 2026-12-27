@@ -57,7 +57,7 @@ body.river #hearts,body:not(.river) #hull,body:not(.river) #rank,body:not(.river
 .legend{display:none}
 #spd{position:fixed;right:16px;bottom:18px;z-index:2;pointer-events:none;text-align:right;font:44px/0.9 var(--hd);font-style:italic;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.6)}
 #spd small{display:block;font:700 13px var(--bd);color:var(--yel);letter-spacing:1.5px;font-style:normal}
-#stam{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(260px,50vw);z-index:2;pointer-events:none;text-align:center;border-left:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%);padding:6px 18px 8px}
+#stam{position:fixed;left:16px;bottom:16px;transform:none;width:min(260px,50vw);z-index:2;pointer-events:none;text-align:center;border-left:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%);padding:6px 18px 8px}
 #stam .bar i{background:linear-gradient(90deg,var(--cy),#b8f0ff)}
 /* feux de départ */
 #lights{position:fixed;left:50%;top:26%;transform:translateX(-50%);display:flex;gap:10px;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
@@ -115,7 +115,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .touch button{pointer-events:auto;width:84px;height:84px;padding:0;font-size:30px;background:rgba(11,13,18,.72);color:#fff;border:2px solid rgba(255,255,255,.35);clip-path:none;border-radius:50%}
 .touch button:active{background:#1fc46a;border-color:#fff}
 .touch .act{width:96px;height:96px;font-size:15px;background:linear-gradient(180deg,#5cf09a,#0b8f4a);border-color:#fff;box-shadow:0 0 20px var(--glow)}
-@media (pointer:coarse){.touch{display:flex}.keys{display:none}#stam{bottom:130px}#spd{bottom:130px;font-size:34px}}
+@media (pointer:coarse){.touch{display:flex}.keys{display:none}#stam{display:none!important}#spd{bottom:130px;font-size:34px}}
 @media (max-width:640px){.prog{display:none!important}.money{white-space:nowrap;font-size:15px;gap:10px}#hull{min-width:110px}.how{grid-template-columns:1fr}.score{font-size:21px}.prog{top:auto;bottom:auto;top:auto;position:fixed;top:12px;width:44vw;padding:5px 12px 7px}.prog .small{font-size:10.5px}
   #tower{width:150px}#tower li{font-size:13px;padding:3px 7px 3px 0;grid-template-columns:19px 3px 1fr auto;gap:5px}#tower li span,#tower li b{font-size:12px}#tower li em{font-size:12px}#tower .th{font-size:11px}
   #map{width:112px;height:96px}#mapBox .small{display:none}.hearts{font-size:16px}#rank{font-size:19px}#toast{top:200px}}
@@ -127,6 +127,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 #obj.on{opacity:1;transform:translate(-50%,0)}#obj b{font-family:'Russo One',system-ui;color:var(--yel);letter-spacing:.06em;font-size:14px}
 .stars{color:var(--yel);margin-top:10px}
 #hull .lbl,#hull b,#hullpc{white-space:nowrap}
+.touch .act{position:relative;--st:100%}
+.touch .act::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd23a var(--st),rgba(255,255,255,.15) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));pointer-events:none}
+.touch .act.low::before{background:conic-gradient(#ff5a3a var(--st),rgba(255,255,255,.15) 0)}
+body:not(.river) .touch .act::before{display:none}
 </style>
 </head>
 <body class="river">
@@ -16543,7 +16547,13 @@ function parallelTraverse(a, b, callback) {
     camLook.lerp(look, Math.min(1, dt2 * (cine ? 2.5 : 8)));
     camera.lookAt(camLook);
     $2("bar").style.width = (Math.max(0, Math.min(1, P2 / TR.len)) * 100).toFixed(1) + "%";
-    $2("stambar").style.width = (S.stam / boatS().stam * 100).toFixed(0) + "%";
+    {
+      const pc2 = (S.stam / boatS().stam * 100).toFixed(0) + "%";
+      $2("stambar").style.width = pc2;
+      const tj = $2("tj");
+      tj.style.setProperty("--st", pc2);
+      tj.classList.toggle("low", S.stam / boatS().stam < 0.25);
+    }
     hudT += dt2;
     if (hudT > 0.15 && active) {
       hudT = 0;
