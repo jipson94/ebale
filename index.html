@@ -15774,14 +15774,14 @@ function parallelTraverse(a, b, callback) {
       const r = rock();
       r.scale.multiplyScalar(0.5);
       return r;
-    }, 9, 11, 0.1, 25);
+    }, 10, 11.2, 0.1, 25);
     for (let i = 0; i < 8; i++) {
       const h2 = new Xs(jitter(new Xu(rnd(30, 55), 2), 3), mat(pick([3033642, 3428396, 3822640]), { roughness: 1, flatShading: true }));
       h2.position.set(rnd(-180, 180), -12, -rnd(240, 330));
       h2.scale.y = 0.4;
       g.add(h2);
     }
-    return { group: g, list, ribbons: [water, ...banks], env: riverEnv, sky: true, fog: [13208154, 70, 290], hemi: [16763030, 2832930, 0.35], sun: [16751184, 2.8], sunPos: new Ui(-20, 26, -45), exposure: 0.62, half: 6.8 };
+    return { group: g, list, ribbons: [water, ...banks], env: riverEnv, sky: true, fog: [13208154, 70, 290], hemi: [16763030, 2832930, 0.35], sun: [16751184, 2.8], sunPos: new Ui(-20, 26, -45), exposure: 0.62, half: 9 };
   }, buildForest = function() {
     const g = new Wl(), list = [];
     const floor = [ribbon([{ l: -95, y: 0 }, { l: -5, y: 0 }], fgrassM, 9), ribbon([{ l: 5, y: 0 }, { l: 95, y: 0 }], fgrassM, 9)];
