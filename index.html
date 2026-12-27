@@ -6,7 +6,7 @@
 <title>Ebale — le fleuve et la forêt</title>
 <meta name="claude:search" content="Jeu d'aventure en 3D dans le navigateur : course de pirogues contre l'IA sur un long fleuve sinueux avec cascades et rapides, pêche, vente du poisson dans des villages-ports, achat d'améliorations (pirogue à moteur, canot rapide, vélo, VTT), puis course dans la forêt équatoriale pour libérer des animaux. Progression sauvegardée, commandes clavier et tactiles. Genre runner, jeu de course et de gestion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--red:#1fc46a;--grn:#1fc46a;--grn2:#0b8f4a;--glow:rgba(46,230,130,.45);--yel:#ffd23a;--blk:#06140d;--pan:linear-gradient(160deg,rgba(14,52,34,.9),rgba(6,24,15,.88));--txt:#f4f6fa;--mut:#9aa3b2;--cy:#3ab0ff;--hd:'Russo One','Arial Black',Impact,sans-serif;--bd:Rajdhani,'Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -147,6 +147,63 @@ body.river #chrono{display:none}
 @media (max-width:640px){#start .how,#start .sub{display:none}#start h1{margin:4px 0 10px}}
 @media (pointer:coarse){#say{bottom:auto;top:262px;font-size:12.5px;padding:6px 10px;max-width:78vw}#tags .tag small{display:none}#tags .tag{font-size:11.5px}}
 #tags .tag.gh{background:rgba(190,230,255,.25);border:1px dashed rgba(255,255,255,.7)}
+
+/* ================= Design moderne : formes arrondies, verre dépoli ================= */
+:root{--hd:'Outfit','Segoe UI',system-ui,sans-serif;--bd:'Inter','Segoe UI',system-ui,sans-serif;--glass:rgba(10,30,20,.55);--line:rgba(255,255,255,.14);--r:16px;--pan:var(--glass)}
+html,body{font:600 15px/1.35 var(--bd);letter-spacing:-.005em}
+.pill{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:var(--r);clip-path:none;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:8px 13px}
+.score{font:800 26px/1 var(--hd);letter-spacing:-.5px}
+.small{font-size:11.5px;letter-spacing:.4px;color:rgba(255,255,255,.62);font-weight:600}
+.money{font:700 16px/1 var(--hd)}
+#rank,#chrono b{font-family:var(--hd);font-weight:800}
+#tower{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#tower .th{clip-path:none;background:linear-gradient(90deg,rgba(31,196,106,.95),rgba(46,230,130,.75));font:700 12px/1 var(--hd);letter-spacing:.5px;padding:7px 11px}
+#tower ol{background:transparent}
+#tower li{padding:5px 10px 5px 6px;border-bottom:1px solid rgba(255,255,255,.06);font-family:var(--bd)}
+#tower li:last-child{border-bottom:0}
+#tower li b{border-radius:6px;font:700 12px/1 var(--hd);padding:4px 0}
+#tower li i{border-radius:3px}
+#tower li span{font:700 13.5px var(--hd)}
+#tower li.me{background:linear-gradient(90deg,#ffd23a,#ffe27a)}
+.hb,.bar{border-radius:99px;overflow:hidden;transform:none}.hb i,.bar i{border-radius:99px}
+#hull b{font-weight:800}
+.prog{clip-path:none;border-radius:99px;padding:7px 22px 9px}
+.mk{border-radius:3px;width:5px}
+#stam{clip-path:none;border-radius:var(--r)}
+#spd{font:800 44px/.9 var(--hd);font-style:normal;letter-spacing:-1px}
+#spd small{font-family:var(--bd)}
+.banner{font:800 clamp(30px,7vw,60px)/1.05 var(--hd);font-style:normal;text-transform:none;letter-spacing:-1px;text-shadow:0 4px 24px rgba(0,0,0,.55),0 0 40px rgba(46,230,130,.35);transform:scale(.94)}
+.banner.on{transform:scale(1)}
+.banner small{border-radius:99px;padding:7px 16px;font:600 clamp(13px,2.4vw,17px)/1.25 var(--bd);background:rgba(255,255,255,.92);color:#0d2418;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast{border-radius:99px;border:1px solid var(--line);border-left:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:9px 18px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ov{background:radial-gradient(ellipse at 50% -10%,rgba(46,230,130,.32),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(58,176,255,.18),transparent 55%),linear-gradient(180deg,rgba(5,24,15,.9),rgba(3,14,9,.96));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ov::before{display:none}
+.tag{transform:none;border-radius:99px;font:700 12px/1 var(--hd);letter-spacing:2px;padding:7px 16px;background:rgba(46,230,130,.16);color:#7dffb5;border:1px solid rgba(46,230,130,.4)}
+h1{font:800 clamp(64px,15vw,116px)/.95 var(--hd);font-style:normal;letter-spacing:-2px;background:linear-gradient(180deg,#ffffff 0%,#d9ffe9 40%,#62f0a0 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 10px 30px rgba(46,230,130,.35))}
+h2{font:800 clamp(28px,6vw,42px)/1.05 var(--hd);font-style:normal;text-transform:none;letter-spacing:-.5px;color:#fff;text-shadow:none}
+.sub{font-size:16px;color:rgba(255,255,255,.75)}
+.how div{clip-path:none;border-radius:var(--r);border:1px solid var(--line);border-top:1px solid var(--line);background:rgba(255,255,255,.05);font-size:14px}
+.how b{font:700 14px var(--hd);text-transform:none;letter-spacing:0;color:#7dffb5}
+button{font:700 16px/1 var(--hd);text-transform:none;letter-spacing:.2px;clip-path:none;border-radius:99px;padding:15px 30px;background:linear-gradient(180deg,#3ef08e,#14b25c);text-shadow:none;box-shadow:0 10px 26px rgba(20,178,92,.38),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,box-shadow .12s,filter .12s}
+button:hover:not(:disabled){filter:brightness(1.07);box-shadow:0 14px 32px rgba(20,178,92,.48),inset 0 1px 0 rgba(255,255,255,.35)}
+button.alt{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.alt2{background:linear-gradient(180deg,#5cc8ff,#1f86d6)!important;box-shadow:0 10px 26px rgba(31,134,214,.38),inset 0 1px 0 rgba(255,255,255,.35)!important}
+button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
+.pause{clip-path:none;border-radius:50%;width:44px;height:44px;min-height:44px;padding:0;font-size:15px;background:var(--glass);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.wallet{border-radius:99px;font:800 20px var(--hd);border:1px solid var(--line)}
+.sell{border-radius:20px}.sell button,.tile button,.go{border-radius:99px}
+.tile{border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.tile svg{border-radius:14px}
+.tile b{font:700 15px/1.15 var(--hd)}
+.touch button{background:rgba(10,30,20,.45);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 22px rgba(0,0,0,.3);font-family:var(--hd)}
+.touch .act{background:linear-gradient(180deg,#3ef08e,#14b25c);border-color:rgba(255,255,255,.7);font-size:12px;font-weight:800}
+.objs li{border-radius:14px;border:1px solid var(--line)}
+#obj,#say{border-radius:18px}#obj{border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#obj b{font-family:var(--hd)}
+#say b{border-radius:99px;font-family:var(--hd)}
+#tags .tag{border-radius:99px;padding:4px 10px 4px 7px;background:rgba(10,30,20,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);font-family:var(--hd);font-weight:700;letter-spacing:0}
+#lights div{border-radius:14px}
+.daily{border-top-color:rgba(255,255,255,.1)}
+#rank{white-space:nowrap}.hint{margin:-8px 0 16px;text-transform:none;letter-spacing:0}
 </style>
 </head>
 <body class="river">
@@ -188,13 +245,8 @@ body.river #chrono{display:none}
   <div class="card">
     <div class="tag">COURSE DE PIROGUES</div>
     <h1>EBALE</h1>
-    <p class="sub">Une grande course en pirogue sur le fleuve, puis à travers la forêt équatoriale. Pêche, vends ton poisson dans les villages et améliore ton équipement.</p>
-    <div class="how">
-      <div><b>La course</b>Bats Mbemba le champion, Okoko le bagarreur et Ngoma le pêcheur. Prends les raccourcis, évite rochers, hippos et crocodiles.</div>
-      <div><b>Pêche et commerce</b>Attrape poissons et bancs de poissons, puis serre vers un port pour les vendre. Chaque escale coûte un peu d’avance.</div>
-      <div><b>Améliorations</b>Pirogue renforcée, à moteur, canot rapide ; en forêt, vélo puis VTT. Chaque choc abîme la coque : les pommes la réparent.</div>
-      <div class="keys"><b>Clavier</b>← → pour diriger · Espace : sprint sur le fleuve, saut en forêt · P : pause.</div>
-    </div>
+    <p class="sub">Course de pirogues sur le fleuve, puis évasion en forêt.</p>
+    <p class="small keys hint">← → diriger · Espace : sprint / saut · P : pause</p>
     <p class="small" id="load">Chargement du jeu…</p>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
     <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p>
@@ -14705,16 +14757,29 @@ function parallelTraverse(a, b, callback) {
       const hb = u2.bones.Head;
       g.updateMatrixWorld(true);
       attachToBone(hb, hat, hb.getWorldPosition(new Ui()).add(new Ui(0, 0.2, 0)));
-      setAnim(g, "run", { ts: 0.55 });
+      setAnim(g, "run", { ts: 0.62 });
       u2.acts.run.time = Math.random();
     } else {
       u2.body.material = mat(4871218, { roughness: 0.95 });
       hat.position.y = 2.32;
       g.add(hat);
     }
-    const net = mesh(new Ku(0.45, 0.025, 4, 16), mat(14207392));
-    net.position.set(0.7, 1.2, 0.3);
-    g.add(net);
+    const gun = new Wl(), gm2 = mat(1842204, { metalness: 0.6, roughness: 0.4 }), wm = mat(5911832, { roughness: 0.8 });
+    const barrel = mesh(new su(0.025, 0.025, 0.9, 8), gm2);
+    barrel.position.y = 0.35;
+    gun.add(barrel);
+    const stock = mesh(new qs(0.07, 0.4, 0.12), wm);
+    stock.position.y = -0.25;
+    gun.add(stock);
+    gun.rotation.set(0, 0, 0.55);
+    if (u2.rig) {
+      const sb = u2.bones.Spine02 || u2.bones.Spine;
+      g.updateMatrixWorld(true);
+      attachToBone(sb, gun, sb.getWorldPosition(new Ui()).add(new Ui(0, 0, -0.22)));
+    } else {
+      gun.position.set(0, 1.4, -0.25);
+      g.add(gun);
+    }
     g.rotation.y = Math.PI;
     g.scale.setScalar(1.15);
     return g;
@@ -15982,7 +16047,7 @@ function parallelTraverse(a, b, callback) {
     S.trans = 1.6;
     S.fT = 0;
     S.fTarget = Math.round(TR.len / baseSpeed() * 1.1 + 2);
-    banner("\xC9vasion en for\xEAt", `Sors de la for\xEAt en moins de ${S.fTarget} s \xB7 chaque chute te ralentit`, 2600);
+    banner("\xC9vasion en for\xEAt", `Sors en moins de ${S.fTarget} s \xB7 esquive les braconniers et leurs pi\xE8ges`, 2600);
   }, forestDone = function() {
     if (S.ending) return;
     S.ending = true;
@@ -16520,7 +16585,8 @@ function parallelTraverse(a, b, callback) {
       S.trans = Math.max(0, S.trans - dt2);
       S.inv = Math.max(0, S.inv - dt2);
       const inp = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), hand = S.phase === "river" ? boatS().hand : 1;
-      S.vx += (inp * 11 * hand - S.vx) * Math.min(1, dt2 * 9);
+      S.vx += (inp * 11 * hand - S.vx) * Math.min(1, dt2 * (S.phase === "river" ? inp ? 4.2 : 3 : 7));
+      S.lean = (S.lean || 0) + (S.vx / 11 - (S.lean || 0)) * Math.min(1, dt2 * 5);
       if (S.phase === "river" && inRapids(P2)) S.x += Math.sin(S.t * 1.7) * dt2 * 1.8;
       {
         const lim = w.half + (scE ? 1.2 : 0), ax = Math.abs(S.x);
@@ -16731,7 +16797,7 @@ function parallelTraverse(a, b, callback) {
       if (o.walker) {
         o.l += o.walker * dt2;
         if (Math.abs(o.l) > w.half) o.walker *= -1;
-        m.rotation.y = Math.PI + Math.sign(o.walker) * 0.6;
+        m.rotation.y = Math.sign(o.walker) * (Math.PI / 2 - 0.35);
         const u3 = m.userData;
         if (u3.rig) stepRig(m, dt2);
         else {
@@ -16840,7 +16906,8 @@ function parallelTraverse(a, b, callback) {
       S.sankFx = 0;
     }
     const pitch = S.phase === "river" ? Math.atan(dhs(P2)) * 1.3 : 0;
-    player.rotation.set(pitch, yaw(P2) + (cine ? 0 : -S.vx * 0.02 - (S.bvx || 0) * 0.01), (cine ? 0 : -S.vx * 0.025) + (S.sinkRoll || 0), "YXZ");
+    const ln = cine ? 0 : S.lean || 0;
+    player.rotation.set(pitch, yaw(P2) + (cine ? 0 : -S.vx * 0.045 - (S.bvx || 0) * 0.01), -ln * (S.phase === "river" ? 0.16 : 0.12) + (S.sinkRoll || 0), "YXZ");
     player.visible = true;
     const u2 = hero.userData;
     if (S.phase === "river") {
@@ -16859,10 +16926,13 @@ function parallelTraverse(a, b, callback) {
       if (!cine) {
         hero.position.set(0, seatY(hero) + wh2, 0);
         hero.rotation.set(0, Math.PI, 0);
-        const pr2 = S.count > 0 ? 2.5 : S.sprint || S.boost > 0 ? 8.2 : 5.8;
+        const pr2 = S.count > 0 ? 2.5 : (S.sprint || S.boost > 0 ? 8.2 : 5.8) * (1 + Math.abs(S.lean || 0) * 0.25);
         S.pk = (S.pk || 0) + dt2 * pr2;
-        const side = Math.sin(S.t * 0.42) > 0 ? 1 : -1;
+        const turn = Math.abs(S.lean || 0) > 0.3 ? -Math.sign(S.lean) : 0;
+        const side = turn || (Math.sin(S.t * 0.42) > 0 ? 1 : -1);
         paddlePose(hero, S.pk, side, motorOn);
+        hero.rotation.z = -(S.lean || 0) * 0.22;
+        hero.rotation.y = Math.PI - (S.lean || 0) * 0.18;
       }
     } else if (SV.bike > 0) {
       u2.paddle.visible = false;
@@ -16906,10 +16976,10 @@ function parallelTraverse(a, b, callback) {
       camPos.set(S.x - 3 - k * 5, 5.4 - k * 2.8, 10.5 - k * 4);
       look.set(S.x + k * 3, 1.2 + k * 0.2, -14 + k * 13);
     } else {
-      W(camPos, P2 - 10.5, S.x * 0.55, S.phase === "river" ? 5.4 : 4.6);
-      W(look, P2 + 14, S.x * 0.3, 1.4);
+      W(camPos, P2 - 10.5, S.x * 0.6 - (S.lean || 0) * 1.2, S.phase === "river" ? 5.4 : 4.6);
+      W(look, P2 + 14, S.x * 0.35 + (S.lean || 0) * 1.6, 1.4);
     }
-    camera.position.lerp(camPos, Math.min(1, dt2 * (cine ? 2.5 : 6)));
+    camera.position.lerp(camPos, Math.min(1, dt2 * (cine ? 2.5 : 4.5)));
     S.dmgFlash = Math.max(0, (S.dmgFlash || 0) - dt2 * 1.6);
     $2("hit").style.opacity = S.dmgFlash.toFixed(2);
     if (S.shake > 0 && !reduced) {
@@ -16917,8 +16987,16 @@ function parallelTraverse(a, b, callback) {
       camera.position.x += rnd(-0.3, 0.3);
       camera.position.y += rnd(-0.2, 0.2);
     }
-    camLook.lerp(look, Math.min(1, dt2 * (cine ? 2.5 : 8)));
+    camLook.lerp(look, Math.min(1, dt2 * (cine ? 2.5 : 5)));
     camera.lookAt(camLook);
+    if (!cine) camera.rotateZ(-(S.lean || 0) * 0.035);
+    {
+      const fv = FOV0 + (S.sprint || S.boost > 0 ? 6 : 0) + Math.min(6, (S.v || 0) * 0.08);
+      if (Math.abs(camera.fov - fv) > 0.05) {
+        camera.fov += (fv - camera.fov) * Math.min(1, dt2 * 3);
+        camera.updateProjectionMatrix();
+      }
+    }
     $2("bar").style.width = (Math.max(0, Math.min(1, P2 / TR.len)) * 100).toFixed(1) + "%";
     {
       const pc2 = (S.stam / boatS().stam * 100).toFixed(0) + "%";
@@ -17003,10 +17081,12 @@ function parallelTraverse(a, b, callback) {
   $2("game").appendChild(renderer.domElement);
   const scene = new tc();
   const camera = new ta(62, 1, 0.1, 2500);
+  let FOV0 = 62;
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
-    camera.fov = camera.aspect < 0.8 ? 75 : 60;
+    FOV0 = camera.aspect < 0.8 ? 72 : 58;
+    camera.fov = FOV0;
     camera.updateProjectionMatrix();
   };
   addEventListener("resize", () => {
