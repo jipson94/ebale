@@ -271,6 +271,20 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 #wasted b{font:900 clamp(64px,15vw,150px)/1 var(--hd),Impact,sans-serif;letter-spacing:4px;color:#d8261c;text-transform:uppercase;transform:scale(1.5);-webkit-text-stroke:3px #1a0402;text-shadow:0 6px 0 #1a0402,0 10px 30px rgba(0,0,0,.8)}
 #wasted.on b{transform:scale(1);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}
 #wasted small{margin-top:14px;font:600 clamp(14px,3.6vw,20px) var(--bd);color:#f3e4c6;letter-spacing:1px;text-shadow:0 2px 8px #000}
+#journey{margin:10px auto 4px;max-width:420px;text-align:center}
+#journey .jt{font:700 13px var(--hd);letter-spacing:1px;text-transform:uppercase;color:#f3e4c6}#journey .jt b{color:var(--gold)}
+#journey .jl{display:flex;align-items:center;justify-content:center;gap:0;margin:8px 0 4px}
+#journey .jl i{width:12px;height:12px;border-radius:50%;background:rgba(247,234,208,.18);border:2px solid rgba(242,209,107,.35);position:relative}
+#journey .jl i+i{margin-left:16px}#journey .jl i+i::before{content:'';position:absolute;right:12px;top:3px;width:18px;height:2px;background:rgba(242,209,107,.3)}
+#journey .jl i.done{background:var(--ochre);border-color:var(--gold)}#journey .jl i.cur{background:#fff;border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+#journey .jn{font-size:12.5px;color:rgba(247,234,208,.85)}
+#journey .jp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#journey .paint{min-height:0;padding:5px 9px;font:600 11.5px var(--bd);border-radius:99px;background:rgba(247,234,208,.08);border:1px solid rgba(242,209,107,.3);box-shadow:none;display:inline-flex;align-items:center;gap:5px;color:#f3e4c6;text-shadow:none}
+#journey .paint span{width:11px;height:11px;border-radius:50%;background:var(--pc);border:1px solid rgba(0,0,0,.4)}
+#journey .paint.on{border-color:var(--gold);background:rgba(232,163,23,.25)}#journey .paint:disabled{opacity:.45}
+.share{margin-top:10px;background:linear-gradient(180deg,#2fb45a,#1c7a3a)!important;border-color:rgba(255,255,255,.35)!important;font-size:14px;padding:10px 16px;min-height:42px}
+#shareShop{display:block;margin:8px auto 0}
+@media (pointer:coarse) and (max-width:700px){#journey .jl i+i{margin-left:10px}#journey .jl i+i::before{width:12px;right:12px}}
 </style>
 </head>
 <body class="river">
@@ -317,6 +331,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
     <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p>
     <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive · P : pause</p>
     <p class="small" id="load">Chargement du jeu…</p>
+    <div id="journey"></div>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
     <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p>
   </div>
@@ -327,6 +342,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
     <h2 id="overTitle">Fin de l'aventure</h2>
     <p class="sub" id="overTxt"></p>
     <div class="btns"><button id="again">Réessayer l’étape</button><button id="newgame" class="alt">Nouvelle aventure</button></div>
+    <button id="share" class="alt share">Partager sur WhatsApp</button>
   </div>
 </div>
 
@@ -341,6 +357,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
     <div class="sell"><div class="sfish"><i class="fishi"></i><span id="sellTxt"></span></div><button id="sellBtn">Vendre</button></div>
     <div id="items" class="tiles"></div>
     <button id="leave" class="go">Reprendre la course</button>
+    <button id="shareShop" class="alt share">Partager mon résultat</button>
   </div>
 </div>
 
@@ -15823,6 +15840,40 @@ function parallelTraverse(a, b, callback) {
     const flies = new wh(fg, new Mh({ color: 16773792, size: 0.14, transparent: true, opacity: 0.9, blending: _, depthWrite: false }));
     g.add(flies);
     return { group: g, list, ribbons: [path, ...floor], flies, env: forestEnv, bg: 2505766, fog: [2834473, 16, 120], hemi: [13625520, 1714708, 0.45], sun: [16770736, 1.8], sunPos: new Ui(-12, 40, -20), exposure: 1.05, half: 4.2 };
+  }, paintBoat = function(b) {
+    const p2 = PAINTS.find((q) => q.k === META.paint);
+    if (!p2 || !p2.c || META.stars < p2.need) return;
+    const pc2 = new Kr(p2.c);
+    b.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || !o.material || o.material.visible === false) return;
+      o.material = o.material.clone();
+      o.material.color.copy(pc2).multiplyScalar(o.material.map ? 1.9 : 1);
+    });
+  }, renderJourney = function() {
+    const el2 = $2("journey");
+    if (!el2) return;
+    const n = Math.max(1, SV.stage || 1), tot = META.stars;
+    const dots = LEGS.map((name, i) => `<i class="${i < n - 1 ? "done" : i === n - 1 ? "cur" : ""}" title="${name}"></i>`).join("");
+    const chips2 = PAINTS.map((p2) => {
+      const ok = tot >= p2.need;
+      return `<button class="paint${META.paint === p2.k ? " on" : ""}" data-k="${p2.k}" ${ok ? "" : "disabled"} style="--pc:${p2.c ? "#" + p2.c.toString(16).padStart(6, "0") : "#8a5a32"}" aria-label="Peinture ${p2.n}${ok ? "" : ` : ${p2.need} \xE9toiles`}"><span></span>${ok ? p2.n : "\u2605" + p2.need}</button>`;
+    }).join("");
+    el2.innerHTML = `<div class="jt">Voyage sur le fleuve \xB7 <b>\u2605 ${tot}</b></div><div class="jl">${dots}</div><div class="jn">\xC9tape ${n} \xB7 ${legName(n)}</div><div class="jp">${chips2}</div>`;
+    el2.querySelectorAll(".paint").forEach((b) => b.addEventListener("click", () => {
+      META.paint = b.dataset.k;
+      saveMeta();
+      refreshGear();
+      renderJourney();
+      track("peinture/" + META.paint);
+    }));
+  }, track = function(ev) {
+    if (!GC_CODE) return;
+    try {
+      const u2 = `https://${GC_CODE}.goatcounter.com/count?p=${encodeURIComponent("/ev/" + ev)}&e=true&t=${encodeURIComponent(ev)}&rnd=${Math.random().toString(36).slice(2)}`;
+      if (navigator.sendBeacon) navigator.sendBeacon(u2);
+      else fetch(u2, { mode: "no-cors", keepalive: true });
+    } catch (e) {
+    }
   }, boatWear = function(dmg) {
     if (!wearMats) {
       wearMats = [];
@@ -15869,6 +15920,7 @@ function parallelTraverse(a, b, callback) {
     wearLast = -1;
     player.remove(boat);
     boat = boatModel(SV.boat);
+    paintBoat(boat);
     boat.position.y = 0.2;
     player.add(boat);
     boat.add(PILE.body, PILE.tail);
@@ -16382,7 +16434,7 @@ function parallelTraverse(a, b, callback) {
     const half = worlds.river.half, rap = inRapids(s), r = trng();
     if (rap || r < 0.3) {
       const n = rap ? 2 + (trng() < 0.5) : trng() < 0.4 ? 2 : 1;
-      for (let i = 0; i < n; i++) add(rock(), { kind: "bad", s: s + trnd(0, 4), l: trnd(-half, half), w: 1.2, d: 1.1, y0: 0.05 });
+      for (let i = 0; i < n; i++) add(rock(), { kind: "bad", s: s + trnd(0, 4), l: trng() < 0.35 ? tpick([-1, 1]) * trnd(6.6, half) : trnd(-half, half), w: 1.2, d: 1.1, y0: 0.05 });
     } else if (r < 0.48) {
       const len = trnd(4, 6.5);
       add(log(len), { kind: "bad", s, l: trnd(-half + len / 2 - 1, half - len / 2 + 1), w: len / 2, d: 0.5, y0: 0.08, bob: 1 });
@@ -16821,6 +16873,16 @@ function parallelTraverse(a, b, callback) {
     const prize = Math.round([0, 3e3, 1500, 700, 0][pos] * mult / 50) * 50, pts = [0, 500, 250, 100, 0][pos];
     const stars2 = objectives().filter((o) => o.ok).length, bonus = stars2 * 300 * SV.stage;
     SV.stars = (SV.stars || 0) + stars2;
+    {
+      const before = META.stars;
+      META.stars += stars2;
+      META.legsDone = Math.max(META.legsDone, SV.stage);
+      saveMeta();
+      const nu2 = PAINTS.find((q) => q.need > before && q.need <= META.stars);
+      if (nu2) setTimeout(() => banner("Nouvelle peinture !", `${nu2.n} d\xE9bloqu\xE9e pour ta pirogue`, 2600), 3400);
+    }
+    lastRes = { big: pos === 1 ? "VICTOIRE" : `${pos}${pos === 1 ? "ER" : "E"} PLACE`, line: `\xC9tape ${SV.stage} \xB7 ${legName(SV.stage)} \xB7 ${"\u2605".repeat(stars2)}${"\u2606".repeat(3 - stars2)}` };
+    track(`etape/${SV.stage}/rang${pos}/etoiles${stars2}`);
     S.score += pts + stars2 * 100;
     SV.money += prize + bonus;
     persist();
@@ -16994,6 +17056,7 @@ function parallelTraverse(a, b, callback) {
   }, start = function(cont, daily) {
     unlockAudio();
     unwasted();
+    track(daily ? "jour/depart" : cont ? "partie/continuer" : "partie/nouvelle");
     if (!daily && DAILY) {
       const rv = SV.rv;
       DAILY = null;
@@ -17028,6 +17091,8 @@ function parallelTraverse(a, b, callback) {
     fade(false);
     startRace();
   }, wasted = function(word, sub) {
+    lastRes = { big: word, line: `${sub} \xB7 \xE9tape ${SV.stage} \xB7 ${fmt(S.score)} pts`, gray: 1 };
+    track(`mort/${word === "D\xC9VOR\xC9" ? "hippo" : "coque"}/etape${SV.stage}/${Math.round(100 * Math.min(1, P2 / TR.len))}pc`);
     S.slow3 = 1;
     const c2 = renderer.domElement;
     c2.style.transition = "filter 1.4s ease";
@@ -17387,7 +17452,7 @@ function parallelTraverse(a, b, callback) {
   }, stepCroc = function(o, m, dt2, playing) {
     const u2 = m.userData;
     o.ct += dt2;
-    let open = 0, swim = 0.4;
+    let open2 = 0, swim = 0.4;
     if (o.st === "lurk") {
       o.y = (u2.U ? -0.3 : -0.32) + Math.sin(o.t * 1.3) * 0.03;
       if (playing) {
@@ -17413,11 +17478,11 @@ function parallelTraverse(a, b, callback) {
       o.l += o.vl * dt2;
       o.y = -0.22;
       swim = 2.2;
-      open = sstep((5 - gap) / 4) * 0.55;
+      open2 = sstep((5 - gap) / 4) * 0.55;
       if (gap < 0.6 && Math.abs(dl2) < 1.1) {
         o.st = "dive";
         o.ct = 0;
-        open = 0.8;
+        open2 = 0.8;
         sfx.chomp();
         emitSplash(...W(_bw, o.s + 2.6, o.l, 0).toArray(), 26, 2.6, 3.4);
         if (o.tg.me) {
@@ -17440,7 +17505,7 @@ function parallelTraverse(a, b, callback) {
         o.s = -1e9;
       }
     }
-    const snap = o.st === "dive" && o.ct < 0.25 ? 0.6 * (1 - o.ct / 0.25) : open;
+    const snap = o.st === "dive" && o.ct < 0.25 ? 0.6 * (1 - o.ct / 0.25) : open2;
     if (u2.U) {
       u2.U.uOpen.value = snap * 0.75;
       u2.U.uT.value = o.t;
@@ -17660,7 +17725,7 @@ function parallelTraverse(a, b, callback) {
     if (S.sprint) S.stam = Math.max(0, S.stam - dt2 * (1 + heavy * 0.6));
     else S.stam = Math.min(boatS().stam, S.stam + dt2 * 0.35);
     let v = S.running ? 0 : 6;
-    if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1) * (S.inSc && scE && P2 > scE.s0 + 25 ? 1.32 : 1) * (1 - heavy * 0.16);
+    if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1) * (S.inSc && scE && P2 > scE.s0 + 25 ? 1.32 : 1) * (1 - heavy * 0.16) * (S.phase === "river" && !S.inSc ? 1 - 0.2 * sstep((Math.abs(S.x) - 7) / 1.6) : 1);
     S.stk = (S.stk || 0) + ((playing && S.stuck ? 1 : 0) - (S.stk || 0)) * Math.min(1, dt2 * 9);
     if (playing) v *= 1 - S.stk;
     if (cine) v = baseSpeed() * stepCine(dt2);
@@ -17697,7 +17762,7 @@ function parallelTraverse(a, b, callback) {
         };
         if (S.stuck && inp === -S.stuck) S.stuck = 0;
         if (scE && w.half) {
-          const sd2 = scE.side, G = scGeo(scE, P2), open = G.inner <= w.half + 0.4;
+          const sd2 = scE.side, G = scGeo(scE, P2), open2 = G.inner <= w.half + 0.4;
           let a = nx * sd2;
           if (-a > w.half) {
             nx = -sd2 * Math.max(w.half, ax - dt2 * 6);
@@ -17706,15 +17771,15 @@ function parallelTraverse(a, b, callback) {
             if (a > G.outer - 0.7) {
               nx = sd2 * (G.outer - 0.7);
               knock(sd2);
-            } else if (!open && a < G.inner + 0.7) {
+            } else if (!open2 && a < G.inner + 0.7) {
               nx = sd2 * (G.inner + 0.7);
               knock(-sd2);
-            } else if (open && a < w.half - 0.3) S.inSc = false;
+            } else if (open2 && a < w.half - 0.3) S.inSc = false;
           } else {
-            if (!open && a > w.half) {
+            if (!open2 && a > w.half) {
               nx = sd2 * w.half;
               knock(sd2);
-            } else if (open && a > w.half + 0.4) {
+            } else if (open2 && a > w.half + 0.4) {
               S.inSc = true;
               if (!scE.taken) {
                 scE.taken = 1;
@@ -18834,6 +18899,93 @@ vec2 waveG(float x, float s) {
   player.add(hero);
   let wearMats = null, wearLast = -1;
   const WEAR_C = new Kr(2759184);
+  const LEGS = ["Brazzaville", "Maloukou", "Ngab\xE9", "Mpouya", "Bolobo", "Mossaka", "Liranga", "Impfondo", "Dongou", "B\xE9tou"];
+  const legName = (n) => {
+    const i = Math.min(n, LEGS.length - 1);
+    return n < LEGS.length ? `${LEGS[i - 1]} \u2192 ${LEGS[i]}` : `Au-del\xE0 de B\xE9tou \xB7 tour ${n - LEGS.length + 2}`;
+  };
+  const PAINTS = [{ k: "nat", n: "Bois", c: null, need: 0 }, { k: "ocre", n: "Ocre", c: 14719546, need: 6 }, { k: "foret", n: "For\xEAt", c: 5216850, need: 15 }, { k: "laterite", n: "Lat\xE9rite", c: 13652026, need: 27 }, { k: "indigo", n: "Indigo", c: 4872888, need: 40 }, { k: "or", n: "Or", c: 15909952, need: 60 }];
+  let META = { stars: 0, paint: "nat", legsDone: 0 };
+  try {
+    META = { ...META, ...JSON.parse(localStorage.getItem("ebale-meta") || "{}") };
+  } catch (e) {
+  }
+  META.stars = Math.max(META.stars, SV.stars || 0);
+  const saveMeta = () => {
+    try {
+      localStorage.setItem("ebale-meta", JSON.stringify(META));
+    } catch (e) {
+    }
+  };
+  paintBoat(boat);
+  const GC_CODE = "";
+  let lastRes = null;
+  async function shareResult() {
+    const r = lastRes || { big: "EBALE", line: `${fmt(S.score)} points \xB7 \xE9tape ${SV.stage}` };
+    const W2 = 1080, H2 = 1350, cv = document.createElement("canvas");
+    cv.width = W2;
+    cv.height = H2;
+    const x = cv.getContext("2d");
+    try {
+      renderer.render(scene, camera);
+      const src = renderer.domElement, sc2 = Math.max(W2 / src.width, H2 / src.height);
+      const w = src.width * sc2, h2 = src.height * sc2;
+      x.filter = r.gray ? "grayscale(.85) contrast(1.2) brightness(.8)" : "none";
+      x.drawImage(src, (W2 - w) / 2, (H2 - h2) / 2, w, h2);
+      x.filter = "none";
+    } catch (e) {
+      x.fillStyle = "#3a1a08";
+      x.fillRect(0, 0, W2, H2);
+    }
+    const gr2 = x.createLinearGradient(0, H2 * 0.45, 0, H2);
+    gr2.addColorStop(0, "rgba(20,8,2,0)");
+    gr2.addColorStop(1, "rgba(20,8,2,.92)");
+    x.fillStyle = gr2;
+    x.fillRect(0, 0, W2, H2);
+    const kc2 = ["#e8a317", "#1f7a3a", "#111", "#c4321a", "#f2d16b", "#111"];
+    for (let i = 0; i < W2; i += 38) {
+      x.fillStyle = kc2[(i / 38 | 0) % kc2.length];
+      x.fillRect(i, 0, 38, 18);
+      x.fillRect(i, H2 - 18, 38, 18);
+    }
+    x.textAlign = "center";
+    x.fillStyle = "#f2d16b";
+    x.font = "900 120px Outfit, Impact, sans-serif";
+    x.fillText("EBALE", W2 / 2, 170);
+    x.font = "900 150px Outfit, Impact, sans-serif";
+    x.lineWidth = 10;
+    x.strokeStyle = "#1a0402";
+    x.strokeText(r.big, W2 / 2, H2 - 330);
+    x.fillStyle = r.gray ? "#d8261c" : "#f7ead0";
+    x.fillText(r.big, W2 / 2, H2 - 330);
+    x.fillStyle = "#f7ead0";
+    x.font = "600 48px Inter, sans-serif";
+    x.fillText(r.line, W2 / 2, H2 - 230);
+    x.fillStyle = "#e8a317";
+    x.font = "700 42px Inter, sans-serif";
+    x.fillText("jipson94.github.io/ebale", W2 / 2, H2 - 100);
+    const text = `${r.big} \xB7 ${r.line} \u2014 Ebale, course de pirogues sur le fleuve Congo. Bats-moi : https://jipson94.github.io/ebale/`;
+    track("partage");
+    const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.86));
+    try {
+      const f = new File([blob], "ebale.jpg", { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], text });
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ebale.jpg";
+    a.click();
+    open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
   const PILE_N = 24, pileFloor = { 0: 0.16, 1: 0.16, 2: 0.2, 3: 0.24 };
   const PILE = (() => {
     const body = new jc(new Zu(0.4, 12, 8), new sd({ color: 9085864, metalness: 0.35, roughness: 0.38, emissive: 660502 }), PILE_N);
@@ -19012,6 +19164,8 @@ vec2 waveG(float x, float s) {
     hud();
     renderShop();
   });
+  $2("share").addEventListener("click", shareResult);
+  $2("shareShop").addEventListener("click", shareResult);
   $2("leave").addEventListener("click", () => {
     $2("shop").hidden = true;
     S.shop = false;
@@ -19200,6 +19354,7 @@ vec2 waveG(float x, float s) {
     if (document.hidden) pause(true);
   });
   const showCont = () => {
+    renderJourney();
     const c2 = $2("cont");
     c2.hidden = !(SV.stage > 1 || SV.money > 0 || SV.boat > 0);
     c2.textContent = `Continuer \xB7 \xE9tape ${SV.stage} \xB7 ${fmt(SV.money)} F`;
