@@ -206,6 +206,9 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 #rank{white-space:nowrap}.hint{margin:-8px 0 16px;text-transform:none;letter-spacing:0}
 .money .heavy{color:#ffb020}.money .heavy::after{content:" · lourd";font:600 11px var(--bd);opacity:.9}.money .full{color:#ff5a3a}.money .full::after{content:" · plein"}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:2;background:#e8f0ff;opacity:0;mix-blend-mode:screen}
+@media (pointer:coarse) and (max-width:700px){#obj{top:auto;bottom:96px;min-width:min(300px,84vw);font-size:13px}#say{top:auto;bottom:232px}#lights{top:276px!important;transform:translateX(-50%) scale(.85)!important;transform-origin:top center}#toast{top:auto;bottom:300px;max-width:88vw;white-space:normal;text-align:center;font-size:13px}}
+#towerL li em{white-space:nowrap}
+@keyframes heal{0%{box-shadow:0 0 0 0 rgba(62,240,142,.9);transform:scale(1.08)}100%{box-shadow:0 0 0 14px rgba(62,240,142,0);transform:scale(1)}}.heal{animation:heal .8s ease-out}
 </style>
 </head>
 <body class="river">
@@ -15204,6 +15207,8 @@ function parallelTraverse(a, b, callback) {
       for (const c2 of cas) h2 -= c2.drop * sstep((s - c2.s) / c2.len);
       return h2;
     };
+    for (const [s, sd2] of [[25, 1], [32, -1], ...Array.from({ length: Math.floor((len - 250) / 230) }, (_2, i) => [160 + i * 230, i % 2 ? 1 : -1]), [len - 40, 1], [len - 34, -1], ...cas.map((c2, i) => [c2.s + c2.len + 18, i % 2 ? 1 : -1])])
+      if (!ev.some((e) => e.type === "village" && Math.abs(e.s - s) < 50 || e.type === "shortcut" && e.side === sd2 && s > e.s0 - 50 && s < e.s1 + 20)) ev.push({ type: "fans", s: Math.round(s), side: sd2 });
     TR.len = len;
     TR.events = ev;
   }, genForest = function(n) {
@@ -15651,6 +15656,34 @@ function parallelTraverse(a, b, callback) {
       props.push({ m: g, s: s + rnd(0, 5), l: sd2 * rnd(6.1, 7.8), y: 0, rot: 0 });
     }
     for (let s = e.s0 + 30; s < e.s1 - 12; s += trnd(17, 27)) add(rock(), { kind: "bad", s, l: sd2 * trnd(6.1, 7.7), w: 0.8, d: 0.9, y0: 0.05, sc: 1 });
+  }, flag = function(c2) {
+    const g = new Wl();
+    const pole = mesh(new su(0.03, 0.03, 2.4, 6), mat(14207392));
+    pole.position.y = 1.2;
+    g.add(pole);
+    const cl2 = mesh(new ma(0.9, 0.55, 6, 1), new sd({ color: c2, side: p, roughness: 0.8 }));
+    cl2.position.set(0.47, 2.1, 0);
+    g.add(cl2);
+    g.userData.cloth = cl2;
+    return g;
+  }, buildFans = function(e) {
+    const n = low ? 3 : 5;
+    e.people = [];
+    e.flags = [];
+    for (let i = 0; i < n; i++) {
+      const p2 = person(pick(FAN_C), void 0, pick([16777215, 14221232, 16765152, 16773296, 11585791]));
+      p2.userData.paddle.visible = false;
+      if (p2.userData.rig) {
+        setAnim(p2, i % 2 ? "jump" : "idle", { ts: rnd(0.75, 1.1), t0: rnd(0, 1) });
+      }
+      prop(p2, e.s + (i - n / 2) * 1.6 + rnd(-0.4, 0.4), e.side * rnd(9.4, 10.6), 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      e.people.push(p2);
+    }
+    for (let i = 0; i < 2; i++) {
+      const f = flag(pick(FAN_C));
+      prop(f, e.s + (i ? 3 : -3), e.side * 10.2, 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      e.flags.push(f);
+    }
   }, buildHamlet = function(e) {
     for (let i = 0; i < 4; i++) prop(hut(), e.s + rnd(-25, 25), e.side * rnd(9, 20), 0, rnd(0, 6));
     e.people = [];
@@ -15698,7 +15731,7 @@ function parallelTraverse(a, b, callback) {
     else add(shoal(), { kind: "fish", n: 2 + (trng() < 0.4), s, l: trnd(-half + 1, half - 1), w: 1.4, d: 1.4, y0: 0, shoal: 1 });
     {
       const ap2 = trng(), al2 = trnd(-half, half);
-      if (S.hull < 100 && ap2 < 0.07) add(apple(), { kind: "apple", s: s + 5, l: al2, w: 0.7, d: 0.7, y0: 1, spin: 1 });
+      if (S.hull < 100 && ap2 < (S.hull < 50 ? 0.22 : 0.15)) add(apple(), { kind: "apple", s: s + 5, l: al2, w: 0.7, d: 0.7, y0: 1, spin: 1 });
     }
     if (!rap && s > 120 && s - S.lastCroc > 140 && trng() < 0.1 + 0.025 * SV.stage) {
       S.lastCroc = s;
@@ -15775,6 +15808,17 @@ function parallelTraverse(a, b, callback) {
   }, stepRivals = function(dt2, racing) {
     const half = worlds.river.half, sp2 = Math.min(19 + (SV.stage - 1) * 1.2, 30);
     for (const r of rivals) {
+      if (r.dead) {
+        r.deadT += dt2;
+        r.v = 0;
+        W(r.g.position, r.p, r.x, 0);
+        const k2 = sstep(r.deadT / 1.1), d2 = sstep((r.deadT - 0.9) / 2.2);
+        r.g.position.y += -d2 * 1.8;
+        r.g.rotation.set(0, yaw(r.p), k2 * 2.7 * r.dside, "YXZ");
+        r.g.visible = r.deadT < 4 && r.p > P2 - 16 && r.p < P2 + 200;
+        r.b.userData.wake.material.opacity = 0;
+        continue;
+      }
       const gap = r.p - P2;
       let f = r.base * (1 + 0.05 * Math.sin(S.t * 0.35 + r.seed));
       if (gap < -35) f *= 1.1;
@@ -15821,6 +15865,7 @@ function parallelTraverse(a, b, callback) {
         target = r.decided.get(e) ? g : g + rnd(-2.5, 2.5) * 0;
       }
       for (const o of objs) {
+        if (r.dead) break;
         if (o.kind !== "bad" && o.kind !== "hippo") continue;
         if (!o.cascade && o.s > r.p && o.s < r.p + 24 && Math.abs(o.l - r.x) < o.w + 1.3) {
           if (!r.decided.has(o.id)) r.decided.set(o.id, Math.random() < r.skill);
@@ -15828,6 +15873,18 @@ function parallelTraverse(a, b, callback) {
         }
         if (racing && !r.passed.has(o.id) && Math.abs(o.s - r.p) < o.d + 0.7 && Math.abs(o.l - r.x) < o.w + 0.5 && (o.kind !== "hippo" || o.up)) {
           r.passed.add(o.id);
+          if (o.kind === "hippo") {
+            r.dead = true;
+            r.deadT = 0;
+            r.dside = r.x > o.l ? -1 : 1;
+            if (Math.abs(r.p - P2) < 90) {
+              toast(`${r.name} s\u2019est fait avaler par l\u2019hippopotame !`);
+              sfx.hippo();
+              r.g.getWorldPosition(_bw);
+              emitSplash(_bw.x, _bw.y, _bw.z, 24, 2.6, 3.2);
+            }
+            break;
+          }
           r.slow = 1.4;
           if (Math.abs(r.p - P2) < 45) say(r, "hit");
         }
@@ -15869,7 +15926,7 @@ function parallelTraverse(a, b, callback) {
       if (!motorOn && r.g.visible) paddleFx(r.h, TR.h(r.p) - hP + wr2);
       r.b.userData.wake.material.opacity = racing ? 0.45 : 0.1;
     }
-    S.rank = 1 + rivals.filter((r) => r.p > P2).length;
+    S.rank = 1 + rivals.filter((r) => !r.dead && r.p > P2).length;
   }, renderObjectives = function(id) {
     const el2 = $2(id);
     if (!el2) return;
@@ -15937,6 +15994,7 @@ function parallelTraverse(a, b, callback) {
       if (e.type === "cascade") buildCascade(e);
       if (e.type === "rapids") buildRapids(e);
       if (e.type === "shortcut") buildShortcut(e);
+      if (e.type === "fans") buildFans(e);
     }
     prop(finishLine(), TR.len, 0, 0);
     S.nextSpawn = 45;
@@ -16059,7 +16117,7 @@ function parallelTraverse(a, b, callback) {
       else rec[0]++;
     }
     {
-      const beh = rivals.filter((r2) => r2.p <= P2).sort((a, b) => b.p - a.p)[0], win = rivals.filter((r2) => r2.p > P2).sort((a, b) => b.p - a.p)[0];
+      const beh = rivals.filter((r2) => !r2.dead && r2.p <= P2).sort((a, b) => b.p - a.p)[0], win = rivals.filter((r2) => !r2.dead && r2.p > P2).sort((a, b) => b.p - a.p)[0];
       const r = pos === 1 ? beh : win;
       if (r) {
         S.sayT = -9;
@@ -16241,6 +16299,23 @@ function parallelTraverse(a, b, callback) {
     $2("over").hidden = false;
     hud();
     $2("again").focus();
+  }, devoured = function() {
+    if (S.inv > 0 || S.sink >= 0) return;
+    S.hull = 0;
+    S.sink = 0;
+    S.shake = 0.8;
+    S.dmgFlash = 1;
+    sfx.hippo();
+    sfx.sink();
+    if (navigator.vibrate) try {
+      navigator.vibrate([200, 80, 300]);
+    } catch (e) {
+    }
+    boat.getWorldPosition(_bw);
+    emitChips(_bw.x, _bw.y + 0.3, _bw.z - 2.2, 40);
+    emitSplash(_bw.x, _bw.y, _bw.z - 2.4, 30, 3, 3.4);
+    banner("Aval\xE9 par l\u2019hippopotame !", "Ne passe jamais devant sa gueule ouverte", 2600);
+    hud();
   }, hurt = function() {
     if (S.inv > 0 || S.sink >= 0) return;
     if (S.phase === "river") {
@@ -16379,9 +16454,9 @@ function parallelTraverse(a, b, callback) {
     dot(Math.min(TR.len, P2), "#ffd23a", 5.6, true);
   }, drawTower = function() {
     if (S.phase !== "river") return;
-    const L2 = [{ code: "TOI", p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.p, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
+    const L2 = [{ code: "TOI", p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.dead ? -1e6 : r.p, out: r.dead, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
     const lead = L2[0].p, sp2 = Math.max(12, baseSpeed());
-    $2("towerL").innerHTML = L2.map((e, i) => `<li class="${e.me ? "me" : ""}"><b>${i + 1}</b><i style="background:${e.col}"></i><span>${e.code}</span><em>${i ? "+" + ((lead - e.p) / sp2).toFixed(1) + "s" : "EN T\xCATE"}</em></li>`).join("");
+    $2("towerL").innerHTML = L2.map((e, i) => `<li class="${e.me ? "me" : ""}"><b>${i + 1}</b><i style="background:${e.col}"></i><span>${e.code}</span><em>${e.out ? "D\xC9VOR\xC9" : i ? "+" + ((lead - e.p) / sp2).toFixed(1) + "s" : "EN T\xCATE"}</em></li>`).join("");
     $2("towerT").textContent = DAILY ? "DU JOUR" : "\xC9TAPE " + SV.stage;
   }, hud = function() {
     drawTower();
@@ -16455,7 +16530,7 @@ function parallelTraverse(a, b, callback) {
     return Math.max(0, 1 - c2 / 1.8);
   }, paddlers = function() {
     const a = [{ me: true, p: P2, x: S.x, v: S.v || 0 }];
-    for (const r of rivals) a.push({ r, p: r.p, x: r.x, v: r.v || 0 });
+    for (const r of rivals) if (!r.dead) a.push({ r, p: r.p, x: r.x, v: r.v || 0 });
     return a;
   }, stepCroc = function(o, m, dt2, playing) {
     const u2 = m.userData;
@@ -16534,7 +16609,7 @@ function parallelTraverse(a, b, callback) {
     }
   }, boatCollide = function(dt2, playing) {
     if (!playing || S.phase !== "river") return;
-    const B = [{ me: true, p: P2, x: S.x }, ...rivals.map((r) => ({ r, p: r.p, x: r.x }))];
+    const B = [{ me: true, p: P2, x: S.x }, ...rivals.filter((r) => !r.dead).map((r) => ({ r, p: r.p, x: r.x }))];
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
       const a = B[i], b = B[j], dp2 = b.p - a.p, dx = b.x - a.x;
       if (Math.abs(dp2) > BOAT_L || Math.abs(dx) > BOAT_W) continue;
@@ -16848,6 +16923,12 @@ function parallelTraverse(a, b, callback) {
         }
         e.fire.userData.smoke.geometry.attributes.position.needsUpdate = true;
       }
+      if (e.flags) e.flags.forEach((f, i) => {
+        if (f.visible) {
+          f.rotation.x = Math.sin(S.t * 3 + i) * 0.35;
+          f.userData.cloth.rotation.y = Math.sin(S.t * 7 + i) * 0.3;
+        }
+      });
       if (e.people) e.people.forEach((p2, i) => {
         if (p2.userData.rig) {
           if (p2.visible) stepRig(p2, dt2);
@@ -16976,8 +17057,15 @@ function parallelTraverse(a, b, callback) {
           objs.splice(i, 1);
         } else if (o.kind === "apple") {
           if (S.phase === "river" && S.hull < 100) {
-            S.hull = Math.min(100, S.hull + 30);
-            toast(`Pomme : coque r\xE9par\xE9e ${Math.round(S.hull)} %`);
+            const gain = Math.min(100 - S.hull, 30);
+            S.hull += gain;
+            toast(`Fruit : pirogue r\xE9par\xE9e +${Math.round(gain)} % \u2192 ${Math.round(S.hull)} %`);
+            const hb = $2("hull").closest(".pill") || $2("hull");
+            hb.classList.remove("heal");
+            void hb.offsetWidth;
+            hb.classList.add("heal");
+            boat.getWorldPosition(_bw);
+            emitChips(_bw.x, _bw.y + 0.6, _bw.z - 2.2, 14);
           } else if (S.phase !== "river" && S.lives < maxLives()) {
             S.lives++;
             toast("Pomme : +1 vie");
@@ -17006,7 +17094,7 @@ function parallelTraverse(a, b, callback) {
         } else if (o.kind === "hippo") {
           if (o.up) {
             o.done = true;
-            hurt();
+            devoured();
           }
         } else if (S.y < o.h) {
           o.done = true;
@@ -17163,7 +17251,7 @@ function parallelTraverse(a, b, callback) {
       if (sh2) tg.style.transform = `translate(${((tagV.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - tagV.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-100%)`;
     }
     for (const r of rivals) {
-      const d2 = r.p - P2, on = r.g.visible && S.phase === "river" && S.running && d2 > -6 && d2 < 70;
+      const d2 = r.p - P2, on = !r.dead && r.g.visible && S.phase === "river" && S.running && d2 > -6 && d2 < 70;
       if (on) {
         tagV.copy(r.g.position);
         tagV.y += 2.3;
@@ -17752,6 +17840,7 @@ vec2 waveG(float x, float s) {
   };
   let boatProps = [];
   const scAt = (s, pad = 0) => TR.events.find((e) => e.type === "shortcut" && s > e.s0 - pad && s < e.s1);
+  const FAN_C = [14721056, 2779827, 13119530, 3115594, 15790320, 9054858, 16742938];
   const inEvent = (s, d2) => TR.events.some((e) => e.type === "village" && Math.abs(e.s - s) < d2 + 20 || e.type === "cascade" && s > e.s - d2 - 20 && s < e.s + e.len + d2);
   const inRapids = (s) => TR.events.some((e) => e.type === "rapids" && s > e.s0 && s < e.s1);
   const RIVALS = [
