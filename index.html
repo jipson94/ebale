@@ -15934,6 +15934,61 @@ function parallelTraverse(a, b, callback) {
     s.connect(gn).connect(master);
     s.start();
     return true;
+  }, grunt = function(t0, f, dur, vol) {
+    const o = ac2.createOscillator(), o2 = ac2.createOscillator(), lp = ac2.createBiquadFilter(), gn = ac2.createGain();
+    o.type = "sawtooth";
+    o2.type = "square";
+    lp.type = "lowpass";
+    lp.Q.value = 6;
+    o.frequency.setValueAtTime(f * 1.25, t0);
+    o.frequency.exponentialRampToValueAtTime(f * 0.7, t0 + dur);
+    o2.frequency.setValueAtTime(f * 0.5, t0);
+    o2.frequency.exponentialRampToValueAtTime(f * 0.36, t0 + dur);
+    lp.frequency.setValueAtTime(f * 6, t0);
+    lp.frequency.exponentialRampToValueAtTime(f * 2.2, t0 + dur);
+    gn.gain.setValueAtTime(1e-4, t0);
+    gn.gain.exponentialRampToValueAtTime(vol, t0 + 0.03);
+    gn.gain.exponentialRampToValueAtTime(1e-4, t0 + dur);
+    o.connect(lp);
+    o2.connect(lp);
+    lp.connect(gn).connect(master);
+    o.start(t0);
+    o2.start(t0);
+    o.stop(t0 + dur + 0.05);
+    o2.stop(t0 + dur + 0.05);
+  }, hippoCall = function(dist) {
+    if (!ac2 || !master) return;
+    const vol = dist == null ? 1 : Math.max(0.25, 1 - dist / 50), t2 = ac2.currentTime, kind = Math.random();
+    const sample = () => {
+      const b = AUD.hippo;
+      if (!b) return false;
+      const s = ac2.createBufferSource(), gn = ac2.createGain();
+      s.buffer = b;
+      s.playbackRate.value = rnd(0.72, 1.3);
+      const off = rnd(0, b.duration * 0.25), dur = Math.min(b.duration - off, rnd(0.6, b.duration));
+      gn.gain.setValueAtTime(0.75 * vol * rnd(0.8, 1.1), t2);
+      gn.gain.setValueAtTime(0.75 * vol, t2 + dur * 0.8);
+      gn.gain.linearRampToValueAtTime(0, t2 + dur);
+      s.connect(gn).connect(master);
+      s.start(t2, off, dur);
+      return true;
+    };
+    const honks = (n) => {
+      const f = rnd(75, 135);
+      let tt2 = t2 + rnd(0, 0.1);
+      for (let i = 0; i < n; i++) {
+        const d2 = rnd(0.14, 0.32) * (i === n - 1 ? 1.8 : 1);
+        grunt(tt2, f * (1 - i * rnd(0.02, 0.06)), d2, 0.13 * vol);
+        tt2 += d2 + rnd(0.05, 0.16);
+      }
+    };
+    if (kind < 0.4) {
+      if (!sample()) honks(4);
+    } else if (kind < 0.75) honks(3 + (Math.random() * 4 | 0));
+    else {
+      sample();
+      honks(2 + (Math.random() * 2 | 0));
+    }
   }, loopNode = function(name, vol) {
     const s = ac2.createBufferSource(), gn = ac2.createGain();
     s.buffer = AUD[name];
@@ -16009,6 +16064,11 @@ function parallelTraverse(a, b, callback) {
     props.push({ m, s, l: l2, y, rot });
     return m;
   }, clearAll = function() {
+    WRECKS.forEach((wk) => {
+      wk.parts.forEach((p2) => scene.remove(p2.m));
+      scene.remove(wk.blood);
+    });
+    WRECKS.length = 0;
     for (let i = TORCHES.length - 1; i >= 0; i--) if (TORCHES[i].userData.fan) TORCHES.splice(i, 1);
     objs.forEach((o) => scene.remove(o.mesh));
     props.forEach((p2) => scene.remove(p2.m));
@@ -16426,7 +16486,7 @@ function parallelTraverse(a, b, callback) {
         const k2 = sstep(r.deadT / 1.1), d2 = sstep((r.deadT - 0.9) / 2.2);
         r.g.position.y += -d2 * 1.8;
         r.g.rotation.set(0, yaw(r.p), k2 * 2.7 * r.dside, "YXZ");
-        r.g.visible = r.deadT < 4 && r.p > P2 - 16 && r.p < P2 + 200;
+        r.g.visible = false;
         r.b.userData.wake.material.opacity = 0;
         continue;
       }
@@ -16488,6 +16548,7 @@ function parallelTraverse(a, b, callback) {
             r.dead = true;
             r.deadT = 0;
             r.dside = r.x > o.l ? -1 : 1;
+            if (Math.abs(r.p - P2) < 220) wreck(r.p, r.x, r.dside);
             if (Math.abs(r.p - P2) < 90) {
               toast(`${r.name} s\u2019est fait avaler par l\u2019hippopotame !`);
               sfx.hippo();
@@ -16623,6 +16684,10 @@ function parallelTraverse(a, b, callback) {
     S.caught = 0;
     S.hull = 100;
     S.sink = -1;
+    S.stuck = 0;
+    S.stk = 0;
+    S.eaten = false;
+    boat.visible = hero.visible = true;
     S.dmgFlash = 0;
     S.finished = false;
     S.ending = false;
@@ -16931,7 +16996,9 @@ function parallelTraverse(a, b, callback) {
       trng = Math.random;
     }
     S.sink = -1;
+    S.eaten = false;
     S.hull = 100;
+    boat.visible = hero.visible = true;
     if (!ac2) {
       try {
         ac2 = new (window.AudioContext || window.webkitAudioContext)();
@@ -16976,6 +17043,53 @@ function parallelTraverse(a, b, callback) {
     $2("over").hidden = false;
     hud();
     $2("again").focus();
+  }, wreck = function(s, l2, side) {
+    const wk = { s, l: l2, side: side || 1, t: 0, parts: [] };
+    for (const sign of [1, -1]) {
+      const h2 = pirogue(), pl2 = new la();
+      h2.traverse((o) => {
+        if (o.isMesh) {
+          o.material = o.material.clone();
+          o.material.clippingPlanes = [pl2];
+          o.material.side = p;
+          o.castShadow = false;
+        }
+      });
+      scene.add(h2);
+      wk.parts.push({ m: h2, pl: pl2, sign, spin: rnd(0.15, 0.35) * sign });
+    }
+    const bm2 = new Xs(new ru(1, 28), new es({ map: bloodTex, transparent: true, depthWrite: false, opacity: 0.85 }));
+    bm2.rotation.x = -Math.PI / 2;
+    bm2.renderOrder = 5;
+    scene.add(bm2);
+    wk.blood = bm2;
+    WRECKS.push(wk);
+    return wk;
+  }, stepWrecks = function(dt2) {
+    for (let i = WRECKS.length - 1; i >= 0; i--) {
+      const wk = WRECKS[i];
+      wk.t += dt2;
+      const t2 = wk.t, lift = wLift(wk.l);
+      for (const p2 of wk.parts) {
+        const m = p2.m, sink = sstep((t2 - 2.2) / 4) * 1.8;
+        place(m, wk.s + p2.sign * (0.5 + Math.min(t2, 4) * 0.55), wk.l + wk.side * p2.sign * Math.min(t2, 4) * 0.3, 0.3 + lift + waveH(wk.l, wk.s) * 0.6 - sink, p2.spin * Math.min(t2, 3));
+        m.rotation.x = -p2.sign * sstep(t2 / 1.4) * 0.16;
+        m.rotation.z = p2.sign * sstep(t2 / 2) * 0.4 * wk.side;
+        m.updateMatrixWorld(true);
+        _wn.set(0, 0, -p2.sign).transformDirection(m.matrixWorld);
+        p2.pl.setFromNormalAndCoplanarPoint(_wn, m.position);
+        m.visible = m.position.z < 30 && m.position.z > -260;
+      }
+      W(wk.blood.position, wk.s, wk.l, 0.19 + lift);
+      wk.blood.scale.setScalar(0.6 + 3.6 * sstep(t2 / 4));
+      wk.blood.material.opacity = 0.85 * (1 - sstep((t2 - 9) / 5));
+      wk.blood.visible = wk.blood.position.z < 30;
+      if (t2 > 14) {
+        wk.parts.forEach((p2) => scene.remove(p2.m));
+        scene.remove(wk.blood);
+        WRECKS.splice(i, 1);
+      }
+    }
   }, devoured = function() {
     if (S.inv > 0 || S.sink >= 0) return;
     S.hull = 0;
@@ -16984,6 +17098,9 @@ function parallelTraverse(a, b, callback) {
     S.dmgFlash = 1;
     sfx.hippo();
     sfx.sink();
+    boat.visible = hero.visible = false;
+    S.eaten = true;
+    wreck(P2 + 3, S.x, 1);
     if (navigator.vibrate) try {
       navigator.vibrate([200, 80, 300]);
     } catch (e) {
@@ -17502,10 +17619,12 @@ function parallelTraverse(a, b, callback) {
     else S.stam = Math.min(boatS().stam, S.stam + dt2 * 0.35);
     let v = S.running ? 0 : 6;
     if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1) * (S.inSc && scE && P2 > scE.s0 + 25 ? 1.32 : 1) * (1 - heavy * 0.16);
+    S.stk = (S.stk || 0) + ((playing && S.stuck ? 1 : 0) - (S.stk || 0)) * Math.min(1, dt2 * 9);
+    if (playing) v *= 1 - S.stk;
     if (cine) v = baseSpeed() * stepCine(dt2);
     if (sinking) {
       S.sink += dt2;
-      v = baseSpeed() * Math.max(0, 0.5 - S.sink * 0.4);
+      v = S.eaten ? 0 : baseSpeed() * Math.max(0, 0.5 - S.sink * 0.4);
       if (S.sink > 3.4 && S.running) gameOver();
     }
     if (!active && S.running) v = 0;
@@ -17525,30 +17644,34 @@ function parallelTraverse(a, b, callback) {
       {
         const ax = Math.abs(S.x);
         let nx = S.x + (S.vx + (S.bvx || 0)) * dt2;
-        const knock = () => {
+        const knock = (sd2) => {
           if (S.t - (S.wallT || 0) > 0.5) {
             S.wallT = S.t;
             sfx.knock();
             S.shake = 0.12;
           }
           S.vx *= 0.3;
+          if (S.phase === "river" && sd2) S.stuck = sd2;
         };
+        if (S.stuck && inp === -S.stuck) S.stuck = 0;
         if (scE && w.half) {
           const sd2 = scE.side, G = scGeo(scE, P2), open = G.inner <= w.half + 0.4;
           let a = nx * sd2;
-          if (-a > w.half) nx = -sd2 * Math.max(w.half, ax - dt2 * 6);
-          else if (S.inSc) {
+          if (-a > w.half) {
+            nx = -sd2 * Math.max(w.half, ax - dt2 * 6);
+            if (S.vx * sd2 < 0) knock(-sd2);
+          } else if (S.inSc) {
             if (a > G.outer - 0.7) {
               nx = sd2 * (G.outer - 0.7);
-              knock();
+              knock(sd2);
             } else if (!open && a < G.inner + 0.7) {
               nx = sd2 * (G.inner + 0.7);
-              knock();
+              knock(-sd2);
             } else if (open && a < w.half - 0.3) S.inSc = false;
           } else {
             if (!open && a > w.half) {
               nx = sd2 * w.half;
-              knock();
+              knock(sd2);
             } else if (open && a > w.half + 0.4) {
               S.inSc = true;
               if (!scE.taken) {
@@ -17560,7 +17683,10 @@ function parallelTraverse(a, b, callback) {
           }
         } else {
           const lim = w.half;
-          if (Math.abs(nx) > lim) nx = Math.sign(nx) * Math.max(lim, Math.min(Math.abs(nx), ax) - dt2 * 9);
+          if (Math.abs(nx) > lim) {
+            if (S.phase === "river" && S.vx * nx > 0) knock(Math.sign(nx));
+            nx = Math.sign(nx) * Math.max(lim, Math.min(Math.abs(nx), ax) - dt2 * 9);
+          }
         }
         S.x = nx;
       }
@@ -17646,6 +17772,7 @@ function parallelTraverse(a, b, callback) {
     WU.uP.value = P2;
     WU.uCx.value = cxP;
     WU.uAmp.value += ((S.phase === "river" && inRapids(P2) ? 2.1 : 1) * (1 + WX.r * 0.5) - WU.uAmp.value) * Math.min(1, dt2);
+    stepWrecks(dt2);
     stepDay(dt2, playing);
     stepWeather(dt2, active || !S.running ? mv : 0, playing);
     if (S.phase === "forest") stepChase(dt2, playing);
@@ -17760,7 +17887,7 @@ function parallelTraverse(a, b, callback) {
           const op = sstep((c2 - 0.55) / 0.3) * (0.75 + 0.12 * Math.sin(o.t * 9));
           if (op > 0.3 && !o.roared && Math.abs(o.s - P2) < 40) {
             o.roared = 1;
-            sfx.hippo();
+            sfx.hippo(Math.abs(o.s - P2));
           }
           if (op < 0.1) o.roared = 0;
           ud.uOpen.value = op;
@@ -18752,11 +18879,7 @@ vec2 waveG(float x, float s) {
       tone(55, 1.2, "sawtooth", 0.12 * v);
       tone(40, 1.6, "triangle", 0.15 * v);
     }
-  }, hippo: () => {
-    if (!play("hippo", 0.75)) {
-      tone(70, 0.5, "sawtooth", 0.12);
-    }
-  }, paddle: (v) => play("p" + (1 + (Math.random() * 3 | 0)), v, rnd(0.92, 1.08)), crack: () => {
+  }, hippo: (d2) => hippoCall(d2), paddle: (v) => play("p" + (1 + (Math.random() * 3 | 0)), v, rnd(0.92, 1.08)), crack: () => {
     if (!play("crack", 0.9)) {
       tone(220, 0.06, "square", 0.18);
       setTimeout(() => tone(90, 0.25, "sawtooth", 0.15), 50);
@@ -18867,6 +18990,18 @@ vec2 waveG(float x, float s) {
     }
   });
   const hullDmg = () => 100 / boatS().lives + 1;
+  renderer.localClippingEnabled = true;
+  const bloodTex = canvasTex(256, 256, (x, w, h2) => {
+    for (let i = 0; i < 14; i++) {
+      const cx = w / 2 + rnd(-60, 60), cy = h2 / 2 + rnd(-60, 60), r = rnd(30, 90), gr2 = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      gr2.addColorStop(0, "rgba(190,14,10,.95)");
+      gr2.addColorStop(0.6, "rgba(150,8,6,.6)");
+      gr2.addColorStop(1, "rgba(120,0,0,0)");
+      x.fillStyle = gr2;
+      x.fillRect(0, 0, w, h2);
+    }
+  });
+  const WRECKS = [], _wn = new Ui();
   let MAP = null;
   const pause = (v) => {
     if (!S.running || S.shop) return;
