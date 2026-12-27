@@ -266,6 +266,11 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 #shop .sub,#shopSub{color:#f3e4c6}
 /* mobile : moins d'informations à l'écran */
 @media (pointer:coarse) and (max-width:700px){#tags{display:none}.score+.small,#score+.small{display:none}#tower li{padding:3px 8px 3px 5px}#tower li span{font-size:12px}#tower li em{font-size:11px}#tower .th{font-size:11px;padding:5px 9px}#say{font-size:12px}#obj .objs li{padding:5px 10px}}
+#wasted{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:40;opacity:0;background:linear-gradient(180deg,transparent 38%,rgba(0,0,0,.55) 46%,rgba(0,0,0,.55) 58%,transparent 66%)}
+#wasted.on{opacity:1;transition:opacity .5s ease}
+#wasted b{font:900 clamp(64px,15vw,150px)/1 var(--hd),Impact,sans-serif;letter-spacing:4px;color:#d8261c;text-transform:uppercase;transform:scale(1.5);-webkit-text-stroke:3px #1a0402;text-shadow:0 6px 0 #1a0402,0 10px 30px rgba(0,0,0,.8)}
+#wasted.on b{transform:scale(1);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}
+#wasted small{margin-top:14px;font:600 clamp(14px,3.6vw,20px) var(--bd);color:#f3e4c6;letter-spacing:1px;text-shadow:0 2px 8px #000}
 </style>
 </head>
 <body class="river">
@@ -295,6 +300,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 <div id="tags" aria-hidden="true"></div>
 <div id="say" aria-live="polite"><b></b><span></span></div>
 <div class="banner" id="banner"></div>
+<div id="wasted"><b></b><small></small></div>
 <div id="toast"></div>
 <div id="fade"></div>
 <div id="hit"></div>
@@ -16987,6 +16993,7 @@ function parallelTraverse(a, b, callback) {
     });
   }, start = function(cont, daily) {
     unlockAudio();
+    unwasted();
     if (!daily && DAILY) {
       const rv = SV.rv;
       DAILY = null;
@@ -17020,7 +17027,42 @@ function parallelTraverse(a, b, callback) {
     ["start", "over", "paused", "shop"].forEach((id) => $2(id).hidden = true);
     fade(false);
     startRace();
+  }, wasted = function(word, sub) {
+    S.slow3 = 1;
+    const c2 = renderer.domElement;
+    c2.style.transition = "filter 1.4s ease";
+    c2.style.filter = "grayscale(.85) contrast(1.2) brightness(.8)";
+    const e = $2("wasted");
+    e.querySelector("b").textContent = word;
+    e.querySelector("small").textContent = sub || "";
+    e.classList.remove("on");
+    void e.offsetWidth;
+    setTimeout(() => e.classList.add("on"), 450);
+    if (ac2 && master) {
+      const t2 = ac2.currentTime + 0.45;
+      try {
+        grunt(t2, 46, 1.6, 0.35);
+        grunt(t2, 92, 0.9, 0.12);
+        const n = ac2.createBufferSource(), b = ac2.createBuffer(1, ac2.sampleRate * 0.6, ac2.sampleRate), d2 = b.getChannelData(0);
+        for (let i = 0; i < d2.length; i++) d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d2.length, 3);
+        n.buffer = b;
+        const lp = ac2.createBiquadFilter(), gn = ac2.createGain();
+        lp.type = "lowpass";
+        lp.frequency.value = 300;
+        gn.gain.value = 0.6;
+        n.connect(lp).connect(gn).connect(master);
+        n.start(t2);
+      } catch (er2) {
+      }
+    }
+  }, unwasted = function() {
+    S.slow3 = 0;
+    const c2 = renderer.domElement;
+    c2.style.transition = "none";
+    c2.style.filter = "";
+    $2("wasted").classList.remove("on");
   }, gameOver = function() {
+    $2("wasted").classList.remove("on");
     S.running = false;
     sfx.hit();
     const rec = !DAILY && S.score > SV.best;
@@ -17108,7 +17150,7 @@ function parallelTraverse(a, b, callback) {
     boat.getWorldPosition(_bw);
     emitChips(_bw.x, _bw.y + 0.3, _bw.z - 2.2, 40);
     emitSplash(_bw.x, _bw.y, _bw.z - 2.4, 30, 3, 3.4);
-    banner("Aval\xE9 par l\u2019hippopotame !", "Ne passe jamais devant sa gueule ouverte", 2600);
+    wasted("D\xC9VOR\xC9", "Aval\xE9 par l\u2019hippopotame");
     hud();
   }, hurt = function() {
     if (S.inv > 0 || S.sink >= 0) return;
@@ -17129,7 +17171,7 @@ function parallelTraverse(a, b, callback) {
       if (S.hull <= 0) {
         S.sink = 0;
         sfx.sink();
-        banner("La pirogue coule !", "La coque n\u2019a pas tenu", 2400);
+        wasted("COUL\xC9", "La coque n\u2019a pas tenu");
       } else toast(S.hull < 35 ? `Coque tr\xE8s ab\xEEm\xE9e : ${Math.round(S.hull)} %` : `Coque touch\xE9e : ${Math.round(S.hull)} %`);
       hud();
       return;
@@ -17742,7 +17784,7 @@ function parallelTraverse(a, b, callback) {
             if (S.hull <= 0) {
               S.sink = 0;
               sfx.sink();
-              banner("La pirogue coule !", "La chute a bris\xE9 la coque", 2400);
+              wasted("COUL\xC9", "La chute a bris\xE9 la coque");
             } else toast(`Cascade franchie ! +100 \xB7 coque \u2212${dm2} %`);
             hud();
           } else toast("Cascade franchie ! +100");
@@ -18236,7 +18278,7 @@ function parallelTraverse(a, b, callback) {
     }
   }, loop = function() {
     const raw = clock.getDelta(), dt2 = Math.min(raw, 0.05);
-    step(dt2);
+    step(S.slow3 ? dt2 * 0.6 : dt2);
     renderer.render(scene, camera);
     adapt(raw);
     requestAnimationFrame(loop);
