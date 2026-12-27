@@ -16337,7 +16337,7 @@ function parallelTraverse(a, b, callback) {
       if (Math.min(G0, G1) < 11.6) continue;
       const bk2 = new Xs(new qs(0.9, 0.22, len + 0.4), scMudM);
       const lm = (G0 + G1) / 2 + (ed2 === "inner" ? -0.35 : 0.35);
-      bk2.position.set(e.side * lm, 0.5, -len / 2);
+      bk2.position.set(e.side * lm, 1, -len / 2);
       bk2.rotation.y = -Math.atan2((G1 - G0) * e.side, len);
       g.add(bk2);
     }
@@ -16650,7 +16650,7 @@ function parallelTraverse(a, b, callback) {
       r.prevAhead = ahead;
       W(r.g.position, r.p, r.x, 0);
       r.g.visible = r.p > P2 - 16 && r.p < P2 + 200;
-      const wr2 = waveH(r.x, r.p) * (1 - 0.85 * wLift(r.x) / 0.5) + wLift(r.x);
+      const wr2 = waveH(r.x, r.p) * (1 - 0.85 * wLift(r.x) / 0.95) + wLift(r.x);
       r.g.position.y += wr2;
       r.g.rotation.set(Math.atan(dhs(r.p)) * 1.2 + (waveH(r.x, r.p + 2) - waveH(r.x, r.p - 2)) * 0.25, yaw(r.p) - (r.tx - r.x) * 0.04, (waveH(r.x - 0.6, r.p) - waveH(r.x + 0.6, r.p)) * 0.5 + r.roll, "YXZ");
       const u2 = r.h.userData;
@@ -18184,7 +18184,7 @@ function parallelTraverse(a, b, callback) {
     player.visible = true;
     const u2 = hero.userData;
     if (S.phase === "river") {
-      const wh2 = S.phase === "river" ? waveH(S.x, P2) * (1 - 0.85 * wLift(S.x) / 0.5) : waveH(S.x, P2), sk = hero.userData.stroke, dmg = 1 - S.hull / 100;
+      const wh2 = S.phase === "river" ? waveH(S.x, P2) * (1 - 0.85 * wLift(S.x) / 0.95) : waveH(S.x, P2), sk = hero.userData.stroke, dmg = 1 - S.hull / 100;
       boatWear(dmg);
       boat.position.y = 0.2 + wh2 - dmg * 0.14 - Math.min(1, (S.fish || 0) / boatS().cargo) * 0.13;
       boat.rotation.z = (waveH(S.x - 0.6, P2) - waveH(S.x + 0.6, P2)) * 0.5 + (S.roll || 0) + dmg * 0.09;
@@ -19094,11 +19094,27 @@ vec2 waveG(float x, float s) {
   let boatProps = [];
   const scAt = (s, pad = 0) => TR.events.find((e) => e.type === "shortcut" && s > e.s0 - pad && s < e.s1);
   const _scG = { inner: 0, outer: 0, c: 0 };
-  const wLift = (l2) => 0.5 * sstep((Math.abs(l2) - 9.2) / 2.2);
+  const wLift = (l2) => 0.95 * sstep((Math.abs(l2) - 9.2) / 2.4);
   const scN = T.waterN.clone();
   scN.needsUpdate = true;
   scN.wrapS = scN.wrapT = pt;
-  const scWaterM = new sd({ color: 1976858, roughness: 0.07, metalness: 0.05, normalMap: scN, normalScale: new ti(0.5, 0.5), envMapIntensity: 1.5, transparent: true, opacity: 0.93, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -0.5 });
+  const scWaterM = waterM.clone();
+  scWaterM.normalMap = scN;
+  scWaterM.polygonOffset = true;
+  scWaterM.polygonOffsetFactor = 0;
+  scWaterM.polygonOffsetUnits = -2;
+  scWaterM.onBeforeCompile = (sh2) => {
+    Object.assign(sh2.uniforms, WU);
+    sh2.vertexShader = "uniform float uT, uP, uCx, uAmp;\nvarying vec3 vWp;\n" + WAVE_GLSL + "\n" + sh2.vertexShader.replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(normal);\nvec3 wp0 = (modelMatrix * vec4(position, 1.0)).xyz;\n{ vec2 gr = waveG(wp0.x + uCx, uP - wp0.z) * 0.15; objectNormal = normalize(objectNormal + vec3(-gr.x, 0.0, gr.y)); }").replace("#include <begin_vertex>", "vec3 transformed = vec3(position);\ntransformed.y += waveH(wp0.x + uCx, uP - wp0.z) * 0.15;").replace("#include <project_vertex>", "#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh2.fragmentShader = "uniform float uT;\nuniform vec4 uB[8];\nuniform vec2 uF[8];\nvarying vec3 vWp;\n" + sh2.fragmentShader.replace("void main() {", `void main() {
+  for (int i = 0; i < 8; i++) { vec4 b = uB[i]; if (b.w < 0.0) continue; vec2 d = vWp.xz - b.xy; float c = cos(b.z), sn = sin(b.z);
+    float lx = d.x * c - d.y * sn, lz = d.x * sn + d.y * c; vec2 f = uF[i]; float u = abs(lz) / f.y;
+    if (u < 1.0 && abs(lx) < f.x * pow(max(0.0, 1.0 - pow(u, 2.4)), 0.55)) discard; }`).replace(
+      "vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;",
+      "vec3 n1 = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0; vec3 n2 = texture2D( normalMap, vNormalMapUv * 0.43 + vec2( uT * 0.011, -uT * 0.027 ) ).xyz * 2.0 - 1.0;\n	vec3 mapN = normalize( vec3( n1.xy + n2.xy, n1.z * n2.z ) );"
+    );
+  };
+  scWaterM.customProgramCacheKey = () => "scwater";
   const scMudM = mat(5127722, { roughness: 1 });
   const scBlock = (s, l2) => TR.events.some((e) => e.type === "shortcut" && s > e.s0 - 3 && s < e.s1 + 3 && l2 * e.side > 0 && (() => {
     const G = scGeo(e, s);
