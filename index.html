@@ -295,6 +295,8 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 .col.r #spd{position:static!important;margin:0 0 0 auto;font-size:30px;text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 14px 5px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:96px;box-sizing:border-box}
 @media (pointer:coarse) and (max-width:700px){.col.r #spd{font-size:24px;padding:5px 10px 4px;min-width:84px}.col.r #spd small{font-size:10px}}
 .popb{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#2a1405;background:linear-gradient(#f2d16b,#e8a317);padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:popb 1.6s ease-out forwards;white-space:nowrap}@keyframes popb{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}@media (pointer:coarse) and (max-width:700px){.popb{top:auto;bottom:150px;font-size:13px}}
+.pbtns{display:flex;justify-content:center;gap:14px;margin-top:14px}.pic{width:58px;height:58px;min-width:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1.5px solid rgba(242,209,107,.55);color:#f7ead0;cursor:pointer}.pic.go{background:linear-gradient(180deg,#f2b632,#d98a12);color:#2a1405;border-color:#f7ead0}.pic:active{transform:scale(.94)}@media (max-width:700px){.pic{width:52px;height:52px}}
+#jmap{display:grid;place-items:center}#jmap[hidden]{display:none}.jcard{background:rgba(30,15,6,.94);border:1px solid rgba(242,209,107,.4);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:96vh}.jt{text-align:center;color:#f7ead0}.jt b{display:block;font-size:20px;color:#f2d16b}.jt span{font-size:13px;opacity:.85}#jcv{border-radius:14px;max-height:62vh;width:auto!important;aspect-ratio:4/5}
 </style>
 </head>
 <body class="river">
@@ -358,8 +360,9 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 </div>
 
 <div id="obj" aria-live="polite"><b>Objectifs ★</b><ul class="objs" id="objL"></ul></div>
+<div class="ov" id="jmap" hidden><div class="jcard"><div class="jt"><b id="jtt"></b><span id="jts"></span></div><canvas id="jcv"></canvas><button id="jgo" class="go">Continuer</button></div></div>
 <div class="ov" id="paused" hidden>
-  <div class="card"><h2>Pause</h2><p class="sub">Objectifs de la course</p><ul class="objs" id="pauseObj"></ul><div class="btns"><button id="resume">Reprendre</button><button id="muteBtn" class="alt" aria-pressed="true">SON ON</button></div></div>
+  <div class="card"><h2>Pause</h2><p class="sub">Objectifs de la course</p><ul class="objs" id="pauseObj"></ul><div class="pbtns"><button id="resume" class="pic go" aria-label="Reprendre" title="Reprendre"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><button id="restart" class="pic" aria-label="Recommencer l’étape" title="Recommencer l’étape"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button id="pshare" class="pic" aria-label="Partager" title="Partager"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></svg></button><button id="muteBtn" class="pic" aria-label="Son" title="Son" aria-pressed="true"></button></div></div>
 </div>
 
 <div class="ov" id="shop" hidden>
@@ -15494,7 +15497,9 @@ function parallelTraverse(a, b, callback) {
   }, genRiver = function(n) {
     const len = Math.min(1300 + 200 * n, 3e3), ev = [];
     const nv = DAILY ? 0 : n >= 3 ? 3 : 2, names = [...VILLAGES].sort(() => trng() - 0.5);
-    for (let i = 0; i < nv; i++) ev.push({ type: "village", s: Math.round(len * (i + 1) / (nv + 1) + trnd(-60, 60)), side: i % 2 ? -1 : 1, name: names[i], price: Math.round(trnd(400, 720) / 10) * 10 });
+    const SHOW = n === 1 && !DAILY;
+    for (let i = 0; i < nv; i++) ev.push({ type: "village", s: SHOW ? [330, 1180][i] : Math.round(len * (i + 1) / (nv + 1) + trnd(-60, 60)), side: i % 2 ? -1 : 1, name: names[i], price: Math.round(trnd(400, 720) / 10) * 10 });
+    if (SHOW) ev.push({ type: "cascade", s: 780, len: 9, drop: 3.4, gaps: [-3, 3] });
     const span = (e) => [e.s0 ?? e.s, e.s1 ?? e.s + (e.len || 0)];
     const free = (s, d2) => s > 220 && s < len - 160 && ev.every((e) => {
       const [a, b] = span(e);
@@ -15513,7 +15518,7 @@ function parallelTraverse(a, b, callback) {
         i++;
       }
     }
-    const nc2 = Math.min(1 + Math.floor(n * 0.6), 4);
+    const nc2 = SHOW ? 0 : Math.min(1 + Math.floor(n * 0.6), 4);
     for (let i = 0, tries = 0; i < nc2 && tries < 200; tries++) {
       const s = Math.round(trnd(300, len - 200));
       if (free(s, 160)) {
@@ -15688,7 +15693,7 @@ function parallelTraverse(a, b, callback) {
     moon.position.copy(camera.position).add(MOON_OFF);
     _sd.copy(su2.sunPosition.value).normalize();
     sunDisc.position.copy(camera.position).addScaledVector(_sd, 1800);
-    sunDisc.material.opacity = (1 - nF) * sstep((eS + 3) / 6) * (1 - Math.min(1, WX.r || 0) * 0.9);
+    sunDisc.material.opacity = (1 - nF) * sstep((eS + 3) / 6) * (DAY.sunK = (DAY.sunK ?? 1) + (((WX.target || 0) > 0 || (WX.r || 0) > 0.04 ? 0 : 1) - (DAY.sunK ?? 1)) * Math.min(1, dt2 * 1.2));
     sunDisc.material.color.set(16777215).lerp(_c1.set(16751184), 1 - dF);
     sunRays.position.copy(sunDisc.position);
     sunRays.material.opacity = sunDisc.material.opacity * (0.55 + 0.12 * Math.sin(S.t * 0.9));
@@ -16112,7 +16117,8 @@ function parallelTraverse(a, b, callback) {
     } catch (e) {
     }
     if (master) master.gain.value = v ? 0 : 1;
-    $2("muteBtn").textContent = v ? "SON OFF" : "SON ON";
+    $2("muteBtn").innerHTML = v ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+    $2("muteBtn").title = v ? "Son coup\xE9" : "Son activ\xE9";
     $2("muteBtn").setAttribute("aria-pressed", String(!v));
   }, banner = function(t2, s, ms2 = 1800) {
     if (typeof t2 === "string" && /^(Crocodile|Cascade|Rapides|Raccourci|En route|Port de|Un buffle)/.test(t2)) return;
@@ -16501,6 +16507,12 @@ function parallelTraverse(a, b, callback) {
       const ap2 = trng(), al2 = trnd(-half, half);
       if (S.hull < 100 && ap2 < (S.hull < 50 ? 0.22 : 0.15)) add(apple(), { kind: "apple", s: s + 5, l: al2, w: 0.7, d: 0.7, y0: 1, spin: 1 });
     }
+    if (SV.stage === 1 && !DAILY && !S.showCroc && s > 560 && s < 660) {
+      S.showCroc = 1;
+      S.lastCroc = s;
+      const sd2 = tpick([-1, 1]);
+      add(croc(), { kind: "croc", s: s + 4, l: sd2 * 4.2, w: 0.6, d: 2.2, y0: -0.32, st: "lurk", ct: 0, meOnly: 1 });
+    }
     if (!rap && s > 120 && s - S.lastCroc > 140 && trng() < 0.1 + 0.025 * SV.stage) {
       S.lastCroc = s;
       const sd2 = tpick([-1, 1]);
@@ -16640,7 +16652,7 @@ function parallelTraverse(a, b, callback) {
       }
       r.v = racing ? sp2 * f : S.cine >= 0 ? sp2 * 0.6 : 0;
       r.p += r.v * dt2;
-      let danger = null, target = null;
+      let danger = null, target = null, goodie = null;
       for (const e of TR.events) if (e.type === "cascade" && e.s > r.p && e.s - r.p < 70) {
         if (!r.decided.has(e)) r.decided.set(e, Math.random() < r.skill + 0.06);
         const g = e.gaps.reduce((a, b) => Math.abs(b - r.x) < Math.abs(a - r.x) ? b : a);
@@ -16648,6 +16660,25 @@ function parallelTraverse(a, b, callback) {
       }
       for (const o of objs) {
         if (r.dead) break;
+        if (o.kind === "good" || o.kind === "fish" || o.kind === "apple") {
+          if (o.gone || !racing) continue;
+          if (Math.abs(o.s - r.p) < o.d + 0.7 && Math.abs(o.l - r.x) < o.w + 0.6) {
+            o.gone = 1;
+            if (o.hip) o.hip.food = null;
+            if (o.kind === "fish") r.fishN = (r.fishN || 0) + (o.n || 1);
+            if (Math.abs(r.p - P2) < 70) {
+              o.mesh.getWorldPosition(_bw);
+              emitSplash(_bw.x, _bw.y, _bw.z, 8, 1, 1.6);
+              if (o.kind === "fish" && Math.abs(gap) < 30 && Math.random() < 0.5) say(r, "fish");
+            }
+            continue;
+          }
+          if (!goodie && o.s > r.p + 3 && o.s < r.p + 32 && Math.abs(o.l - r.x) < 5 && !objs.some((h2) => (h2.kind === "hippo" || h2.kind === "croc") && Math.abs(h2.s - o.s) < 9 && Math.abs(h2.l - o.l) < 5)) {
+            if (!r.decided.has(o.id)) r.decided.set(o.id, Math.random() < (o.kind === "fish" ? r.role === "fisher" ? 0.9 : 0.5 : o.kind === "apple" ? 0.6 : 0.45));
+            if (r.decided.get(o.id)) goodie = o;
+          }
+          continue;
+        }
         if (o.kind !== "bad" && o.kind !== "hippo") continue;
         if (!o.cascade && o.s > r.p && o.s < r.p + 24 && Math.abs(o.l - r.x) < o.w + 1.3) {
           if (!r.decided.has(o.id)) r.decided.set(o.id, Math.random() < r.skill);
@@ -16680,6 +16711,7 @@ function parallelTraverse(a, b, callback) {
         target = sc2.side * (danger && danger.sc ? Math.abs(danger.l) > G.c ? G.c - 1.4 : G.c + 1.4 : r.p < sc2.s0 + 20 ? Math.max(G.c, 9) : G.c);
       }
       if (target === null && racing && r.role === "brute" && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
+      if (target === null && goodie && !danger) target = Math.max(-half, Math.min(half, goodie.l));
       if (target !== null) r.tx = target;
       else if (danger) {
         const side2 = r.x >= danger.l ? 1 : -1;
@@ -16796,6 +16828,8 @@ function parallelTraverse(a, b, callback) {
     prop(finishLine(), TR.len, 0, 0);
     S.nextSpawn = 45;
     S.lastCroc = -999;
+    S.showCroc = 0;
+    S.rlT = 0;
     S.caught = 0;
     S.hull = 100;
     S.sink = -1;
@@ -17474,6 +17508,126 @@ function parallelTraverse(a, b, callback) {
       $2("fish").parentElement.classList.toggle("heavy", ld > 0.7);
       $2("fish").parentElement.classList.toggle("full", ld >= 1);
     }
+  }, showJourney = function(n, done) {
+    const ov = $2("jmap"), cv = $2("jcv"), dpr = Math.min(2, devicePixelRatio || 1), W0 = Math.min(360, innerWidth - 40), H0 = Math.round(W0 * 1.25);
+    cv.width = W0 * dpr;
+    cv.height = H0 * dpr;
+    cv.style.width = W0 + "px";
+    cv.style.height = H0 + "px";
+    const x = cv.getContext("2d");
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const [lo0, lo1, la0, la1] = GEO.box, pad = 22, pr2 = ([lo2, la2]) => [pad + (lo2 - lo0) / (lo1 - lo0) * (W0 - 2 * pad), pad + (la1 - la2) / (la1 - la0) * (H0 - 2 * pad)];
+    const R = GEO.route.map((q) => ({ p: pr2(q), t: q[2] })), ti2 = (k) => R.findIndex((q) => q.t === k), last = LEGS.length - 1, nn2 = Math.min(n, last);
+    const seg = (a, b, k) => {
+      const pts = R.slice(a, b + 1).map((q) => q.p);
+      if (k >= 1) return pts;
+      let L2 = 0;
+      const d2 = [];
+      for (let i = 1; i < pts.length; i++) {
+        d2.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        L2 += d2[i - 1];
+      }
+      let want = L2 * k;
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        if (want >= d2[i - 1]) {
+          out.push(pts[i]);
+          want -= d2[i - 1];
+        } else {
+          const f = want / d2[i - 1];
+          out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]);
+          break;
+        }
+      }
+      return out;
+    };
+    const line = (pts, col, w, dash) => {
+      if (pts.length < 2) return;
+      x.beginPath();
+      x.moveTo(...pts[0]);
+      pts.slice(1).forEach((q) => x.lineTo(...q));
+      x.strokeStyle = col;
+      x.lineWidth = w;
+      x.lineCap = x.lineJoin = "round";
+      x.setLineDash(dash || []);
+      x.stroke();
+      x.setLineDash([]);
+    };
+    let t0 = performance.now(), raf = 0, closed = false;
+    const draw = (now) => {
+      const k = Math.min(1, (now - t0) / 2400), e = k * k * (3 - 2 * k);
+      const g = x.createLinearGradient(0, 0, W0, H0);
+      g.addColorStop(0, "#2f4a24");
+      g.addColorStop(1, "#1d3217");
+      x.fillStyle = g;
+      x.fillRect(0, 0, W0, H0);
+      x.globalAlpha = 0.07;
+      for (let i = 0; i < 70; i++) {
+        x.fillStyle = i % 2 ? "#a8d080" : "#0c1a08";
+        x.beginPath();
+        x.arc(i * 97 % W0, i * 61 % H0, 8 + i % 5 * 5, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+      x.font = "700 11px system-ui,sans-serif";
+      x.fillStyle = "rgba(247,234,208,.35)";
+      x.textAlign = "left";
+      x.fillText("R\xC9P. DU CONGO", pad + 4, H0 * 0.42);
+      x.textAlign = "right";
+      x.fillText("RD CONGO", W0 - pad, H0 * 0.78);
+      x.fillText("CENTRAFRIQUE", W0 - pad, pad + 10);
+      GEO.ctx.forEach((c2) => line(c2.map(pr2), "rgba(120,180,210,.35)", 3));
+      line(R.map((q) => q.p), "rgba(120,180,210,.55)", 4);
+      if (nn2 >= 1) line(seg(0, ti2(nn2 - 1), 1), "#f2d16b", 5);
+      const cur = seg(ti2(nn2 - 1), ti2(nn2), e);
+      line(cur, "#e8a317", 5.5);
+      if (nn2 < last) line(seg(ti2(nn2), ti2(nn2 + 1), 1), "rgba(247,234,208,.6)", 2, [4, 5]);
+      R.forEach((q) => {
+        if (q.t === void 0) return;
+        const got = q.t < nn2 || q.t === nn2 && k >= 1, isNew = q.t === nn2;
+        const [px, py] = q.p;
+        const pul = isNew && k >= 1 ? 2 + Math.sin(now / 160) * 1.5 : 0;
+        x.beginPath();
+        x.arc(px, py, (got ? 5 : 3.5) + pul, 0, 7);
+        x.fillStyle = got ? "#f2d16b" : "rgba(247,234,208,.45)";
+        x.fill();
+        if (got) {
+          x.lineWidth = 1.5;
+          x.strokeStyle = "#2a1405";
+          x.stroke();
+        }
+        x.font = `${isNew ? 800 : 600} ${isNew ? 13 : 10.5}px system-ui,sans-serif`;
+        x.textAlign = px > W0 * 0.62 ? "right" : "left";
+        x.fillStyle = got ? "#f7ead0" : "rgba(247,234,208,.55)";
+        x.fillText(LEGS[q.t], px + (px > W0 * 0.62 ? -9 : 9), py + 4);
+      });
+      const bp2 = cur[cur.length - 1];
+      x.save();
+      x.translate(bp2[0], bp2[1]);
+      x.fillStyle = "#7a4424";
+      x.beginPath();
+      x.ellipse(0, 0, 9, 3.6, -0.9, 0, 7);
+      x.fill();
+      x.fillStyle = "#e8a317";
+      x.beginPath();
+      x.arc(0, -3, 2.4, 0, 7);
+      x.fill();
+      x.restore();
+      if (!closed) raf = requestAnimationFrame(draw);
+    };
+    $2("jtt").textContent = n <= last ? `\xC9tape ${n} termin\xE9e` : `Tour ${n - last + 1} termin\xE9`;
+    $2("jts").textContent = n <= last ? `${LEGS[n - 1]} \u2192 ${LEGS[n]} ajout\xE9 \xE0 ton voyage` + (n < last ? ` \xB7 prochaine escale : ${LEGS[n + 1]}` : " \xB7 tu as atteint B\xE9tou !") : "Le voyage continue au-del\xE0 de B\xE9tou";
+    ov.hidden = false;
+    raf = requestAnimationFrame(draw);
+    sfx.coin();
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      cancelAnimationFrame(raf);
+      ov.hidden = true;
+      done();
+    };
+    $2("jgo").onclick = close;
   }, stepCine = function(dt2) {
     S.cine += dt2;
     const c2 = S.cine, u2 = hero.userData;
@@ -17481,7 +17635,7 @@ function parallelTraverse(a, b, callback) {
       paddlePose(hero, c2 * 5, 1, !!boat.userData.motor);
       if (c2 > 3.4 && !S.ending) {
         S.ending = true;
-        openShop({ title: "Port de " + pick(VILLAGES), sub: `\xC9tape ${SV.stage} termin\xE9e : vends ton poisson et pr\xE9pare la suivante.`, price: Math.round(rnd(380, 600) / 10) * 10, leave: `Partir pour l\u2019\xE9tape ${SV.stage + 1}`, onLeave: () => {
+        showJourney(SV.stage, () => openShop({ title: "Port de " + pick(VILLAGES), sub: `\xC9tape ${SV.stage} termin\xE9e : vends ton poisson et pr\xE9pare la suivante.`, price: Math.round(rnd(380, 600) / 10) * 10, leave: `Partir pour l\u2019\xE9tape ${SV.stage + 1}`, onLeave: () => {
           SV.stage++;
           persist();
           fade(true);
@@ -17489,7 +17643,7 @@ function parallelTraverse(a, b, callback) {
             startRace();
             fade(false);
           }, 600);
-        } });
+        } }));
       }
       return Math.max(0, 1 - c2 / 1.8);
     }
@@ -17544,7 +17698,7 @@ function parallelTraverse(a, b, callback) {
     if (o.st === "lurk") {
       o.y = (u2.U ? -0.3 : -0.32) + Math.sin(o.t * 1.3) * 0.03;
       if (playing) {
-        const near = paddlers().filter((t2) => t2.p > o.s - 4 && t2.p - o.s < 14 && Math.abs(t2.x - o.l) < 6).sort((a, b) => Math.abs(a.x - o.l) - Math.abs(b.x - o.l))[0];
+        const near = paddlers().filter((t2) => (!o.meOnly || t2.me) && t2.p > o.s - 4 && t2.p - o.s < 14 && Math.abs(t2.x - o.l) < 6).sort((a, b) => Math.abs(a.x - o.l) - Math.abs(b.x - o.l))[0];
         if (near) {
           o.st = "chase";
           o.ct = 0;
@@ -17827,9 +17981,9 @@ function parallelTraverse(a, b, callback) {
             S.objT = setTimeout(() => $2("obj").classList.remove("on"), MOB ? 2600 : 4e3);
           }
         }
-        if (lit === 3 && S.phase === "river") rivalryLine();
         if (lit) sfx.beep(false);
         else {
+          if (S.phase === "river") S.rlT = 1.4;
           sfx.beep(true);
           banner("Pagayez !", "", 900);
         }
@@ -17847,6 +18001,7 @@ function parallelTraverse(a, b, callback) {
       }
       if (heavy < 0.2) S.heavyWarn = 0;
     }
+    if (S.rlT > 0 && (S.rlT -= dt2) <= 0 && S.running) rivalryLine();
     S.strike = Math.max(0, (S.strike || 0) - dt2);
     S.strCd = Math.max(0, (S.strCd || 0) - dt2);
     S.sprint = playing && S.phase === "river" && keys.act && S.stam > 0.05;
@@ -19612,6 +19767,12 @@ vec2 waveG(float x, float s) {
     }
   };
   const FOREST_ON = false;
+  const GEO = {
+    // [longitude, latitude] approximatives ; t = ville d'étape (index dans LEGS)
+    route: [[15.28, -4.27, 0], [15.42, -4.08], [15.55, -3.9, 1], [15.8, -3.62], [16.21, -3.2, 2], [16.2, -2.9], [16.22, -2.62, 3], [16.24, -2.17, 4], [16.45, -1.75], [16.8, -1.23, 5], [17.2, -0.95], [17.6, -0.67, 6], [17.72, -0.1], [17.85, 0.6], [17.98, 1.15], [18.06, 1.62, 7], [18.07, 2.05, 8], [18.3, 2.6], [18.51, 3.05, 9]],
+    ctx: [[[17.6, -0.67], [18, -0.3], [18.26, 0.05], [18.8, 0.3], [19.4, 0.6]], [[16.8, -1.23], [16.6, -0.5], [16.3, 0.6], [16.05, 1.61], [15.9, 2.4]], [[16.21, -3.2], [16.8, -3.35], [17.5, -3.6], [18.3, -3.9]], [[15.28, -4.27], [15, -4.4], [14.6, -4.6]]],
+    box: [14.6, 19.4, -4.8, 3.6]
+  };
   const BOAT_L = 5.5, BOAT_W = 1.35;
   const clock = new Ap();
   let hudT = 0;
@@ -19745,6 +19906,15 @@ vec2 waveG(float x, float s) {
   $2("daily").addEventListener("click", () => startDaily());
   showDaily();
   $2("resume").addEventListener("click", () => pause(false));
+  $2("restart").addEventListener("click", () => {
+    pause(false);
+    track("pause/recommencer");
+    DAILY ? startDaily() : start(true);
+  });
+  $2("pshare").addEventListener("click", () => {
+    lastRes = { big: `\xC9TAPE ${SV.stage}`, line: `${legName(SV.stage)} \xB7 ${fmt(S.score)} pts \xB7 ${Math.round(100 * Math.min(1, P2 / TR.len))} % du parcours` };
+    shareResult();
+  });
   $2("muteBtn").addEventListener("click", () => setMute(!muted));
   setMute(muted);
   $2("pauseBtn").addEventListener("click", () => pause(!S.paused));
