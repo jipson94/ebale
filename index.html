@@ -15614,9 +15614,12 @@ function parallelTraverse(a, b, callback) {
     su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(90 - Math.max(e, -10)), az);
     DAY.light.setFromSphericalCoords(60, Qn.degToRad(90 - (nF > 0.5 ? 45 : Math.max(e, 10))), nF > 0.5 ? az + Math.PI : az);
     waterM.envMapIntensity = 1.5 - 1.15 * nF;
-    const fogC = mixC(13666904, t2.fog[0], 792102, dF, nF);
+    const fogC = mixC(13666904, t2.fog[0], 792102, dF, nF).multiplyScalar(1 - 0.18 * dF * (1 - nF));
+    su2.turbidity.value = t2.turb * (1 - 0.55 * dF);
+    su2.rayleigh.value = t2.ray * (1 - 0.55 * dF);
+    su2.mieCoefficient.value = 8e-3 - 5e-3 * dF;
     const B = WX.base0;
-    WX.base = { h: (0.36 + (t2.hemi[2] - 0.36) * dF) * (1 - nF) + 0.2 * nF, s: (2.6 + (t2.sun[1] - 2.6) * dF) * (1 - nF) + 0.45 * nF, e: t2.exp * (1 - 0.3 * nF), c: fogC, f: B.f * (1 - 0.25 * nF), n: B.n };
+    WX.base = { h: (0.36 + (t2.hemi[2] - 0.36) * dF) * (1 - nF) + 0.2 * nF, s: (2.6 + (t2.sun[1] * 0.88 - 2.6) * dF) * (1 - nF) + 0.45 * nF, e: t2.exp * (1 - 0.3 * nF) * (1 - 0.1 * dF), c: fogC, f: B.f * (1 + 0.45 * dF) * (1 - 0.25 * nF), n: B.n * (1 + 0.8 * dF) };
     hemi.color.copy(mixC(16763030, t2.hemi[0], 7372984, dF, nF));
     sun.color.copy(mixC(16751184, t2.sun[0], 11057407, dF, nF));
     stars.material.opacity = nF * 0.95;
@@ -17278,13 +17281,13 @@ function parallelTraverse(a, b, callback) {
     });
     if (!on || !scene.fog) return;
     const night = 1 - Math.min(1, hemi.intensity / 0.35);
-    _mistC.set(13950172).lerp(_stormC.set(2765376), night * 0.8);
+    _mistC.set(12104348).lerp(_stormC.set(2765376), night * 0.8);
     mistM.color.copy(_mistC);
     _stormC.set(4871520);
-    scene.fog.color.lerp(_mistC, r * 0.85);
-    scene.fog.far += (40 - scene.fog.far) * r;
+    scene.fog.color.lerp(_mistC, r * 0.7);
+    scene.fog.far += (55 - scene.fog.far) * r;
     scene.fog.near += (3 - scene.fog.near) * r;
-    mistM.opacity = 0.7 * r;
+    mistM.opacity = 0.5 * r;
     for (const m of mists) {
       m.position.z += mv * 0.95 + dt2 * 0.6;
       m.position.x += Math.sin(S.t * 0.2 + m.scale.x) * dt2 * 0.4;
