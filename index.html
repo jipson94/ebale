@@ -294,6 +294,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 /* vitesse sous la carte */
 .col.r #spd{position:static!important;margin:0 0 0 auto;font-size:30px;text-align:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px 14px 5px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:96px;box-sizing:border-box}
 @media (pointer:coarse) and (max-width:700px){.col.r #spd{font-size:24px;padding:5px 10px 4px;min-width:84px}.col.r #spd small{font-size:10px}}
+.popb{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#2a1405;background:linear-gradient(#f2d16b,#e8a317);padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:popb 1.6s ease-out forwards;white-space:nowrap}@keyframes popb{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}@media (pointer:coarse) and (max-width:700px){.popb{top:150px;font-size:13px}}
 </style>
 </head>
 <body class="river">
@@ -14727,9 +14728,10 @@ function parallelTraverse(a, b, callback) {
     m.side = p;
     m.onBeforeCompile = (sh2) => {
       Object.assign(sh2.uniforms, U);
-      sh2.vertexShader = "uniform float uOpen, uT, uSwim;\nvarying float vLow, vJz;\n" + sh2.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = vec3(position);
+      sh2.vertexShader = "uniform float uOpen, uT, uSwim, uWhip;\nvarying float vLow, vJz;\n" + sh2.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = vec3(position);
       // queue (z < -0.08) : ondulation qui grandit vers le bout ; l\xE9ger roulis du corps
       float tw = smoothstep(-0.08, -0.5, transformed.z); transformed.x += sin(uT * (3.0 + uSwim * 3.0) + transformed.z * 9.0) * (0.012 + uSwim * 0.02) * (0.25 + tw * 2.2) * (0.3 + tw);
+      transformed.x += uWhip * tw * tw * 0.42;
       // pattes : \xE9cart\xE9es du corps (|x| > 0.08), avant (z ~ 0.28) et arri\xE8re (z ~ 0.03) ; pagaie en diagonale
       { float ax = abs(transformed.x), lw = smoothstep(0.072, 0.105, ax) * (1.0 - smoothstep(0.355, 0.37, transformed.z)) * step(-0.07, transformed.z);
         if (lw > 0.0) { float fr = step(0.15, transformed.z), sx = sign(transformed.x), zc = mix(0.035, 0.27, fr);
@@ -14752,7 +14754,7 @@ function parallelTraverse(a, b, callback) {
       m.rotation.y = Math.PI;
       m.position.y = 0.24;
       g2.add(m);
-      const U = { uOpen: { value: 0 }, uT: { value: 0 }, uSwim: { value: 0.3 } };
+      const U = { uOpen: { value: 0 }, uT: { value: 0 }, uSwim: { value: 0.3 }, uWhip: { value: 0 } };
       const hm = [];
       m.traverse((o) => o.isMesh && hm.push(o));
       hm.forEach((o) => o.material = crocMat(o.material, U));
@@ -14884,15 +14886,10 @@ function parallelTraverse(a, b, callback) {
     g.add(l2);
     return g;
   }, fish = function() {
-    const g = new Wl();
-    const b = mesh(new Zu(0.4, 16, 12), mat(13162716, { metalness: 0.6, roughness: 0.25 }));
-    b.scale.set(0.38, 0.6, 1.2);
-    g.add(b);
-    const t2 = mesh(new au(0.3, 0.45, 3), mat(10137782, { metalness: 0.5, roughness: 0.3 }));
-    t2.rotation.x = Math.PI / 2;
-    t2.scale.x = 0.3;
-    t2.position.z = -0.65;
-    g.add(t2);
+    const g = new Wl(), m = new Xs(FISH_GEO, fishM);
+    m.scale.setScalar(1.25);
+    m.castShadow = true;
+    g.add(m);
     return g;
   }, heart = function() {
     const g = new Wl();
@@ -15883,6 +15880,12 @@ function parallelTraverse(a, b, callback) {
       renderJourney();
       track("peinture/" + META.paint);
     }));
+  }, flashTag = function(t2) {
+    const d2 = document.createElement("div");
+    d2.className = "popb";
+    d2.textContent = t2;
+    document.body.append(d2);
+    setTimeout(() => d2.remove(), 1700);
   }, track = function(ev) {
     if (!GC_CODE) return;
     try {
@@ -15911,27 +15914,20 @@ function parallelTraverse(a, b, callback) {
     const want = Math.min(PILE_N, S.fish || 0);
     if (want > PILE.n) for (let i = PILE.n; i < want; i++) PILE.slots[i].born = S.t + (i - PILE.n) * 0.12;
     PILE.n = want;
-    PILE.body.count = PILE.tail.count = want;
+    PILE.body.count = want;
     if (!want) return;
     const fl2 = pileFloor[SV.boat] ?? 0.16;
     for (let i = 0; i < want; i++) {
-      const s = PILE.slots[i], a = Math.max(0, S.t - s.born), drop = a < 0.35 ? (1 - a / 0.35) ** 2 * 0.9 : 0, bounce = a >= 0.35 && a < 0.7 ? Math.sin((a - 0.35) / 0.35 * Math.PI) * 0.05 : 0;
-      const flop = a < 2.5 ? Math.sin(S.t * 22 + i) * 0.35 * (1 - a / 2.5) : 0;
-      _pe.set(0, s.yaw + flop * 0.4, Math.PI / 2 + flop);
+      const s = PILE.slots[i], a = Math.max(0, S.t - s.born), drop = a < 0.35 ? (1 - a / 0.35) ** 2 * 0.9 : 0, bounce = a >= 0.35 && a < 0.7 ? Math.sin((a - 0.35) / 0.35 * Math.PI) * 0.06 : 0;
+      const flop = a < 3 ? Math.sin(S.t * 20 + i * 1.7) * 0.45 * (1 - a / 3) : Math.sin(S.t * 1.3 + i) * 0.03;
+      _pe.set(s.tilt + flop * 0.3, s.yaw + flop * 0.5, s.side * (Math.PI / 2 - 0.12) + flop * 0.4, "YXZ");
       _pq.setFromEuler(_pe);
-      _ps.set(0.15, 0.2, 0.55);
-      _pv.set(s.x, fl2 + s.y + drop + bounce, s.z);
+      _ps.setScalar(s.sc);
+      _pv.set(s.x, fl2 + 0.06 + s.y + drop + bounce, s.z);
       _pm.compose(_pv, _pq, _ps);
       PILE.body.setMatrixAt(i, _pm);
-      _po.set(0, 0, -0.27).applyQuaternion(_pq);
-      _pv.add(_po);
-      _pe.set(Math.PI / 2, s.yaw + flop * 0.4 + 0, Math.PI / 2 + flop, "YXZ");
-      _pq.setFromEuler(new xr(0, s.yaw + flop * 0.4, Math.PI / 2 + flop)).multiply(new Ii().setFromEuler(new xr(-Math.PI / 2, 0, 0)));
-      _ps.set(0.12, 0.4, 0.45);
-      _pm.compose(_pv, _pq, _ps);
-      PILE.tail.setMatrixAt(i, _pm);
     }
-    PILE.body.instanceMatrix.needsUpdate = PILE.tail.instanceMatrix.needsUpdate = true;
+    PILE.body.instanceMatrix.needsUpdate = true;
   }, refreshGear = function() {
     wearMats = null;
     wearLast = -1;
@@ -15940,7 +15936,7 @@ function parallelTraverse(a, b, callback) {
     paintBoat(boat);
     boat.position.y = 0.2;
     player.add(boat);
-    boat.add(PILE.body, PILE.tail);
+    boat.add(PILE.body);
     player.remove(bk);
     bk = bike(Math.max(1, SV.bike));
     player.add(bk);
@@ -16140,6 +16136,8 @@ function parallelTraverse(a, b, callback) {
     props.push({ m, s, l: l2, y, rot });
     return m;
   }, clearAll = function() {
+    FLOATS.forEach((f) => scene.remove(f.c));
+    FLOATS.length = 0;
     WRECKS.forEach((wk) => {
       wk.parts.forEach((p2) => scene.remove(p2.m));
       scene.remove(wk.blood);
@@ -16452,15 +16450,17 @@ function parallelTraverse(a, b, callback) {
     for (let i = 0; i < 3; i++) {
       const r = new Xs(new qu(0.7, 0.85, 28), new es({ color: 16777215, transparent: true, opacity: 0.4, depthWrite: false }));
       r.rotation.x = -Math.PI / 2;
-      r.position.y = 0.04;
+      r.position.y = 0.2;
+      r.renderOrder = 4;
       g.add(r);
       g.userData.rings.push(r);
     }
-    for (let i = 0; i < 5; i++) {
-      const f = mesh(new au(0.08, 0.3, 3), mat(2767418));
-      f.scale.z = 0.3;
-      f.position.set(Math.cos(i * 1.3) * 0.9, 0.1, Math.sin(i * 1.3) * 0.9);
+    g.userData.fishes = [];
+    for (let i = 0; i < 6; i++) {
+      const f = fish();
+      f.scale.setScalar(0.55);
       g.add(f);
+      g.userData.fishes.push(f);
     }
     return g;
   }, spawnRiver = function(s) {
@@ -16472,8 +16472,14 @@ function parallelTraverse(a, b, callback) {
     } else if (r < 0.48) {
       const len = trnd(4, 6.5);
       add(log(len), { kind: "bad", s, l: trnd(-half + len / 2 - 1, half - len / 2 + 1), w: len / 2, d: 0.5, y0: 0.08, bob: 1 });
-    } else if (r < 0.64) add(hippo(), { kind: "hippo", s, l: trnd(-half + 1, half - 1), w: 1, d: 2, y0: -1.4 });
-    else if (r < 0.76) {
+    } else if (r < 0.64) {
+      const hl2 = trnd(-half + 1, half - 1);
+      add(hippo(), { kind: "hippo", s, l: hl2, w: 1, d: 2, y0: -1.4 });
+      if (trng() < 0.65) {
+        const n = 1 + (trng() < 0.35);
+        for (let i = 0; i < n; i++) add(apple(), { kind: "apple", water: 1, s: s + trnd(5, 10) + i * 3, l: Math.max(-6.8, Math.min(6.8, hl2 + tpick([-1, 1]) * trnd(2, 5))), w: 0.75, d: 0.75, y0: 0.32, bob: 1 });
+      }
+    } else if (r < 0.76) {
       const l2 = trnd(-half, half);
       for (let i = 0; i < 4; i++) add(mango(), { kind: "good", pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 0.7, spin: 1 });
     } else if (r < 0.88) add(fish(), { kind: "fish", n: 1, s, l: trnd(-half, half), w: 0.75, d: 0.85, y0: 0, jumpFish: 1 });
@@ -16640,7 +16646,10 @@ function parallelTraverse(a, b, callback) {
             r.dead = true;
             r.deadT = 0;
             r.dside = r.x > o.l ? -1 : 1;
-            if (Math.abs(r.p - P2) < 220) wreck(r.p, r.x, r.dside);
+            if (Math.abs(r.p - P2) < 220) {
+              wreck(r.p, r.x, r.dside);
+              floater(r.p, r.x, -r.dside, void 0, 1.1);
+            }
             if (Math.abs(r.p - P2) < 90) {
               toast(`${r.name} s\u2019est fait avaler par l\u2019hippopotame !`);
               sfx.hippo();
@@ -16776,6 +16785,7 @@ function parallelTraverse(a, b, callback) {
     S.caught = 0;
     S.hull = 100;
     S.sink = -1;
+    S.bodyOut = 0;
     S.stuck = 0;
     S.stk = 0;
     S.eaten = false;
@@ -17100,6 +17110,7 @@ function parallelTraverse(a, b, callback) {
       trng = Math.random;
     }
     S.sink = -1;
+    S.bodyOut = 0;
     S.eaten = false;
     S.hull = 100;
     boat.visible = hero.visible = true;
@@ -17231,6 +17242,37 @@ function parallelTraverse(a, b, callback) {
         WRECKS.splice(i, 1);
       }
     }
+  }, floater = function(s, l2, side, tint, delay) {
+    const c2 = new Wl(), b = person(void 0, void 0, tint);
+    if (b.userData.paddle) b.userData.paddle.visible = false;
+    b.position.y = -0.95;
+    c2.add(b);
+    c2.visible = false;
+    scene.add(c2);
+    side = side || 1;
+    l2 = Math.max(-8.5, Math.min(8.5, l2 + side * 1.6));
+    FLOATS.push({ c: c2, s, l: l2, side, t: -(delay || 0), yaw: rnd(-0.6, 0.6), spin: rnd(-0.12, 0.12), ph: rnd(0, 6) });
+  }, stepFloats = function(dt2) {
+    for (let i = FLOATS.length - 1; i >= 0; i--) {
+      const f = FLOATS[i];
+      f.t += dt2;
+      const t2 = f.t;
+      if (t2 < 0) continue;
+      const l2 = f.l + f.side * Math.min(t2, 8) * 0.22, lift = wLift(l2), rise = 1 - sstep(t2 / 0.9);
+      if (!f.splash) {
+        f.splash = 1;
+        W(_bw, f.s, l2, 0);
+        emitSplash(_bw.x, _bw.y + lift, _bw.z, 18, 1.6, 2.2);
+        emitRipple(_bw.x, lift, _bw.z, 2);
+      }
+      place(f.c, f.s + Math.sin(t2 * 0.3 + f.ph) * 0.4, l2, 0.06 + lift + waveH(l2, f.s) * 0.8 + Math.sin(t2 * 1.6 + f.ph) * 0.035 - rise * 0.7, f.yaw + f.spin * t2);
+      f.c.rotation.set(Math.PI / 2 - 0.08 + Math.sin(t2 * 1.3 + f.ph) * 0.05, f.c.rotation.y, Math.sin(t2 * 1.1 + f.ph) * 0.12, "YXZ");
+      f.c.visible = f.c.position.z < 40 && f.c.position.z > -260;
+      if (t2 > 30 || f.c.position.z > 60) {
+        scene.remove(f.c);
+        FLOATS.splice(i, 1);
+      }
+    }
   }, devoured = function() {
     if (S.inv > 0 || S.sink >= 0) return;
     S.hull = 0;
@@ -17242,6 +17284,7 @@ function parallelTraverse(a, b, callback) {
     boat.visible = hero.visible = false;
     S.eaten = true;
     wreck(P2 + 3, S.x, 1);
+    floater(P2 + 3, S.x, -1, void 0, 1.1);
     if (navigator.vibrate) try {
       navigator.vibrate([200, 80, 300]);
     } catch (e) {
@@ -17323,29 +17366,27 @@ function parallelTraverse(a, b, callback) {
       }
     };
     path(0, TR.len);
-    x2.strokeStyle = "#000";
-    x2.lineWidth = 8 * dpr;
-    x2.stroke();
-    x2.strokeStyle = "#e9edf3";
-    x2.lineWidth = 4 * dpr;
+    x2.lineCap = x2.lineJoin = "round";
+    x2.strokeStyle = "rgba(233,237,243,.92)";
+    x2.lineWidth = 2.4 * dpr;
     x2.stroke();
     for (const e of TR.events) {
       if (e.type === "cascade") {
         path(e.s - 6, e.s + e.len + 6);
         x2.strokeStyle = "#3ab0ff";
-        x2.lineWidth = 4.5 * dpr;
+        x2.lineWidth = 3 * dpr;
         x2.stroke();
       }
       if (e.type === "rapids") {
         path(e.s0, e.s1);
         x2.strokeStyle = "#ffd200";
-        x2.lineWidth = 4.5 * dpr;
+        x2.lineWidth = 3 * dpr;
         x2.stroke();
       }
       if (e.type === "shortcut") {
         path(e.s0, e.s1);
         x2.strokeStyle = "#2ee67f";
-        x2.lineWidth = 5 * dpr;
+        x2.lineWidth = 3 * dpr;
         x2.stroke();
       }
     }
@@ -17353,12 +17394,9 @@ function parallelTraverse(a, b, callback) {
     for (const e of TR.events) if (e.type === "village" || e.type === "hamlet") {
       const [px, py] = at2(e.s);
       x2.fillStyle = "#ff8a1a";
-      x2.strokeStyle = "#000";
-      x2.lineWidth = 2 * dpr;
       x2.beginPath();
-      x2.arc(px, py, 4 * dpr, 0, 7);
+      x2.arc(px, py, 3.4 * dpr, 0, 7);
       x2.fill();
-      x2.stroke();
     }
     const [fx, fy] = at2(TR.len), q = 3 * dpr;
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
@@ -17380,9 +17418,11 @@ function parallelTraverse(a, b, callback) {
       x.arc(px, py, r * dpr, 0, 7);
       x.fillStyle = col;
       x.fill();
-      x.lineWidth = (me2 ? 2.5 : 1.6) * dpr;
-      x.strokeStyle = me2 ? "#fff" : "#000";
-      x.stroke();
+      if (me2) {
+        x.lineWidth = 2 * dpr;
+        x.strokeStyle = "#fff";
+        x.stroke();
+      }
     };
     if (S.phase === "river") for (const r of rivals) dot(Math.min(TR.len, r.p), "#" + r.shirt.toString(16).padStart(6, "0"), 4.2);
     if (ghost && ghost.visible !== void 0 && DAILY) dot(Math.min(TR.len, S.ghostP || 0), "rgba(220,240,255,.8)", 4);
@@ -17528,9 +17568,46 @@ function parallelTraverse(a, b, callback) {
           o.tg.r.slow = 2.2;
           o.tg.r.bvx = (o.tg.r.x > o.l ? 1 : -1) * 4;
         }
+      } else if (o.ct > 0.3 && !o.whipped && gap < 1.2 && gap > -4.2 && Math.abs(dl2) > 0.9 && Math.abs(dl2) < 2.8) {
+        o.st = "whip";
+        o.ct = 0;
+        o.whipped = 1;
+        o.wsd = -Math.sign(dl2);
+        o.hitW = 0;
+        if (o.tg.me) sfx.whoosh();
       } else if (o.ct > 4.5 || gap > 14) {
         o.st = "dive";
         o.ct = 0;
+      }
+    } else if (o.st === "whip") {
+      const t2 = o.tg.me ? { p: P2, x: S.x, v: S.v || 0 } : { p: o.tg.r.p, x: o.tg.r.x, v: o.tg.r.v || 0 };
+      o.y = -0.2;
+      swim = 1.4;
+      o.s += t2.v * dt2 * 0.97;
+      o.whip = o.ct < 0.25 ? -0.6 * sstep(o.ct / 0.25) : o.ct < 0.45 ? -0.6 + 2.2 * sstep((o.ct - 0.25) / 0.2) : 1.6 * (1 - sstep((o.ct - 0.45) / 0.5));
+      if (!o.hitW && o.ct > 0.3) {
+        o.hitW = 1;
+        const tx = o.l - o.wsd * 1.2, tz = o.s - 1.6;
+        if (Math.abs(t2.x - o.l) < 3.2 && t2.p > o.s - 6 && t2.p < o.s + 3.6) {
+          sfx.knock();
+          W(_bw, tz, tx, 0);
+          emitSplash(_bw.x, _bw.y, _bw.z, 24, 2.4, 3);
+          if (o.tg.me) {
+            if (playing) {
+              hurt();
+              S.bvx = Math.sign(S.x - o.l || 1) * 7;
+              S.shake = 0.5;
+            }
+          } else {
+            o.tg.r.slow = 1.6;
+            o.tg.r.bvx = Math.sign(o.tg.r.x - o.l || 1) * 7;
+          }
+        }
+      }
+      if (o.ct > 1) {
+        o.st = "dive";
+        o.ct = 0;
+        o.whip = 0;
       }
     } else {
       o.y = -0.22 - o.ct * 0.5;
@@ -17544,6 +17621,7 @@ function parallelTraverse(a, b, callback) {
       u2.U.uOpen.value = snap * 0.75;
       u2.U.uT.value = o.t;
       u2.U.uSwim.value = swim / 2.2;
+      u2.U.uWhip.value = (o.whip || 0) * (o.wsd || 1);
     } else if (u2.up) {
       u2.up.rotation.x = -snap * 0.45;
       u2.lo.rotation.x = snap * 0.35;
@@ -17918,6 +17996,7 @@ function parallelTraverse(a, b, callback) {
     WU.uCx.value = cxP;
     WU.uAmp.value += ((S.phase === "river" && inRapids(P2) ? 2.1 : 1) * (1 + WX.r * 0.5) - WU.uAmp.value) * Math.min(1, dt2);
     stepWrecks(dt2);
+    stepFloats(dt2);
     stepDay(dt2, playing);
     stepWeather(dt2, active || !S.running ? mv : 0, playing);
     if (S.phase === "forest") stepChase(dt2, playing);
@@ -18005,7 +18084,7 @@ function parallelTraverse(a, b, callback) {
       const o = objs[i];
       o.t += dt2;
       const m = o.inner;
-      if (o.s < P2 - 20) {
+      if (o.s < P2 - 20 || o.gone) {
         scene.remove(o.mesh);
         objs.splice(i, 1);
         continue;
@@ -18020,13 +18099,25 @@ function parallelTraverse(a, b, callback) {
         m.rotation.y += dt2 * 2.5;
         y += Math.sin(o.t * 3) * 0.15;
       }
-      if (o.shoal) m.userData.rings.forEach((r, k) => {
-        const q = (o.t * 0.7 + k / 3) % 1;
-        r.scale.setScalar(0.6 + q * 1.4);
-        r.material.opacity = 0.45 * (1 - q);
-      });
+      if (o.shoal) {
+        m.userData.rings.forEach((r, k) => {
+          const q = (o.t * 0.7 + k / 3) % 1;
+          r.scale.setScalar(0.6 + q * 1.4);
+          r.material.opacity = 0.55 * (1 - q);
+        });
+        m.userData.fishes.forEach((f, k) => {
+          const a = o.t * 1.5 + k * 1.047, rr2 = 0.75 + 0.25 * Math.sin(o.t * 2 + k), hop = Math.sin(o.t * 2.6 + k * 2.1);
+          f.position.set(Math.cos(a) * rr2, 0.12 + Math.max(-0.25, hop) * 0.55, Math.sin(a) * rr2);
+          f.rotation.set(-Math.cos(o.t * 2.6 + k * 2.1) * 0.7, -a, 0, "YXZ");
+          if (hop > 0.97 && Math.random() < dt2 * 30 && Math.abs(o.s - P2) < 60) {
+            f.getWorldPosition(_bw);
+            emitSplash(_bw.x, _bw.y - 0.1, _bw.z, 3, 0.6, 1.4);
+          }
+        });
+      }
       if (o.kind === "hippo") {
-        const c2 = (Math.sin(o.t * 1.4) + 1) / 2;
+        if (o.munch > 0) o.munch -= dt2;
+        const c2 = Math.max((Math.sin(o.t * 1.4) + 1) / 2, o.munch > 0 ? sstep(o.munch / 0.4) : 0);
         const ud = m.userData;
         if (ud.uOpen) {
           const op = sstep((c2 - 0.55) / 0.3) * (0.75 + 0.12 * Math.sin(o.t * 9));
@@ -18050,6 +18141,25 @@ function parallelTraverse(a, b, callback) {
         y = -0.1 + c2 * 1.55 - 1.4 - o.y0 - 1.4 + 1.4;
         y = -1.5 + c2 * 1.55 - o.y0 + (o.lift || 0) * 0.45;
         o.up = y + o.y0 > -0.55;
+        if (o.food && (o.food.gone || !objs.includes(o.food))) o.food = null;
+        if (!o.food) {
+          o.food = objs.find((a) => a.kind === "apple" && a.water && !a.gone && !a.hip && Math.abs(a.s - o.s) < 11 && Math.abs(a.l - o.l) < 8) || null;
+          if (o.food) o.food.hip = o;
+        }
+        if (o.food) {
+          const f = o.food;
+          o.tl = f.l;
+          o.ts = f.s - o.s;
+          o.next = o.t + 0.5;
+          if (Math.abs(f.l - o.l) < 0.9 && Math.abs(f.s - o.s) < 1.4) {
+            f.gone = 1;
+            o.food = null;
+            o.munch = 1.1;
+            sfx.chomp();
+            f.mesh.getWorldPosition(_bw);
+            emitSplash(_bw.x, _bw.y, _bw.z, 16, 1.6, 2.2);
+          }
+        }
         if (o.tl === void 0) {
           o.tl = o.l;
           o.next = o.t + rnd(1.5, 4);
@@ -18063,10 +18173,10 @@ function parallelTraverse(a, b, callback) {
           o.ts = Math.random() < 0.35 ? rnd(-6, 6) : 0;
         }
         {
-          const dl2 = o.tl - o.l, sp2 = Math.min(Math.abs(dl2), dt2 * 1.6) * Math.sign(dl2);
+          const dl2 = o.tl - o.l, sp2 = Math.min(Math.abs(dl2), dt2 * (o.food ? 2.6 : 1.6)) * Math.sign(dl2);
           o.l += sp2;
           if (o.ts) {
-            const ds = Math.sign(o.ts) * Math.min(Math.abs(o.ts), dt2 * 1.4);
+            const ds = Math.sign(o.ts) * Math.min(Math.abs(o.ts), dt2 * (o.food ? 2.4 : 1.4));
             o.s += ds;
             o.ts -= ds;
           }
@@ -18150,6 +18260,17 @@ function parallelTraverse(a, b, callback) {
           scene.remove(o.mesh);
           objs.splice(i, 1);
         } else if (o.kind === "apple") {
+          if (o.hip) {
+            o.hip.food = null;
+            S.score += 150;
+            S.boost = 1.6;
+            S.stam = boatS().stam;
+            sfx.coin();
+            boat.getWorldPosition(_bw);
+            emitChips(_bw.x, _bw.y + 0.8, _bw.z - 2.2, 22);
+            flashTag("Vol\xE9e \xE0 l\u2019hippo ! +150 \xB7 turbo");
+            track("pomme/volee");
+          }
           if (S.phase === "river" && S.hull < 100) {
             const gain = Math.min(100 - S.hull, 30);
             S.hull += gain;
@@ -18202,6 +18323,11 @@ function parallelTraverse(a, b, callback) {
       const k = sstep(S.sink / 1.3), d2 = sstep((S.sink - 1) / 2.2);
       player.position.y = -d2 * 1.6;
       S.sinkRoll = k * 2.7;
+      if (S.sink > 0.55 && !S.eaten && !S.bodyOut) {
+        S.bodyOut = 1;
+        hero.visible = false;
+        floater(P2 + 2.4, S.x, pick([-1, 1]), void 0, 0);
+      }
       if (S.sink > 0.9 && !S.sankFx) {
         S.sankFx = 1;
         boat.getWorldPosition(_bw);
@@ -18760,6 +18886,64 @@ function parallelTraverse(a, b, callback) {
   const rockM = mat(10130570, { map: T.rock, roughness: 0.9 }), wetRockM = mat(8025452, { map: T.rock, roughness: 0.45 });
   const JAW = { x0: 0.3, y0: 0.1 };
   let hippoJawReady = false;
+  const FISH_GEO = (() => {
+    const col = (g, f) => {
+      const p2 = g.attributes.position, c2 = new Float32Array(p2.count * 3), k = new Kr();
+      for (let i = 0; i < p2.count; i++) {
+        f(k, p2.getX(i), p2.getY(i), p2.getZ(i));
+        c2.set([k.r, k.g, k.b], i * 3);
+      }
+      g.setAttribute("color", new cs(c2, 3));
+      return g.toNonIndexed();
+    };
+    const back = new Kr(2502687), mid = new Kr(7766122), belly = new Kr(13225408), fin = new Kr(8014384), parts = [];
+    const prof = [[0, -0.5], [0.045, -0.46], [0.08, -0.38], [0.15, -0.24], [0.22, -0.08], [0.25, 0.06], [0.23, 0.2], [0.18, 0.32], [0.11, 0.42], [0.04, 0.49], [0, 0.5]].map(([r, y]) => new ti(r, y));
+    const body = new nu(prof, 18);
+    body.rotateX(Math.PI / 2);
+    body.scale(0.42, 1, 1);
+    parts.push(col(body, (k, x, y, z) => {
+      const t2 = Qn.clamp((y + 0.2) / 0.42, 0, 1);
+      if (t2 < 0.5) k.copy(belly).lerp(mid, t2 * 2);
+      else k.copy(mid).lerp(back, (t2 - 0.5) * 2);
+      if (y > -0.02 && Math.sin(z * 22) > 0.55) k.multiplyScalar(0.72);
+      if (z > 0.38) k.multiplyScalar(0.85);
+    }));
+    const shapeGeo = (pts) => {
+      const sh2 = new mu();
+      sh2.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(([a, b]) => sh2.lineTo(a, b));
+      const g = new Yu(sh2);
+      g.rotateY(-Math.PI / 2);
+      return g;
+    };
+    const tail = shapeGeo([[0, 0], [-0.26, 0.24], [-0.18, 0.02], [-0.26, -0.22]]);
+    tail.translate(0, 0, -0.46);
+    parts.push(col(tail, (k, x, y, z) => k.copy(fin).lerp(back, 0.35)));
+    const dors = shapeGeo([[-0.3, 0], [0.18, 0], [0.12, 0.1], [-0.05, 0.13], [-0.28, 0.07]]);
+    dors.translate(0, 0.22, 0);
+    parts.push(col(dors, (k) => k.copy(fin).lerp(back, 0.5)));
+    const anal = shapeGeo([[-0.3, 0], [-0.05, 0], [-0.24, -0.09]]);
+    anal.translate(0, -0.2, 0);
+    parts.push(col(anal, (k) => k.copy(fin)));
+    for (const sx of [-1, 1]) {
+      const pf = shapeGeo([[0, 0], [-0.16, 0.05], [-0.14, -0.05]]);
+      pf.rotateY(sx * 0.6);
+      pf.translate(sx * 0.1, -0.06, 0.2);
+      parts.push(col(pf, (k) => k.copy(fin)));
+      const ew = new Zu(0.036, 8, 6);
+      ew.translate(sx * 0.075, 0.05, 0.35);
+      parts.push(col(ew, (k) => k.set(15257712)));
+      const ep2 = new Zu(0.022, 8, 6);
+      ep2.translate(sx * 0.098, 0.05, 0.358);
+      parts.push(col(ep2, (k) => k.set(328965)));
+    }
+    parts.forEach((g) => {
+      g.deleteAttribute("uv");
+      g.computeVertexNormals();
+    });
+    return mergeGeometries(parts);
+  })();
+  const fishM = new sd({ vertexColors: true, metalness: 0.25, roughness: 0.42, side: p });
   const pmrem = new Oa(renderer);
   const sky = new Sky();
   sky.scale.setScalar(2e3);
@@ -19028,20 +19212,18 @@ vec2 waveG(float x, float s) {
   }
   const PILE_N = 24, pileFloor = { 0: 0.16, 1: 0.16, 2: 0.2, 3: 0.24 };
   const PILE = (() => {
-    const body = new jc(new Zu(0.4, 12, 8), new sd({ color: 9085864, metalness: 0.35, roughness: 0.38, emissive: 660502 }), PILE_N);
-    const tail = new jc(new au(0.3, 0.45, 3), new sd({ color: 5204594, metalness: 0.3, roughness: 0.45 }), PILE_N);
-    body.castShadow = tail.castShadow = true;
-    body.count = tail.count = 0;
-    body.frustumCulled = tail.frustumCulled = false;
+    const body = new jc(FISH_GEO, fishM, PILE_N);
+    body.castShadow = true;
+    body.count = 0;
+    body.frustumCulled = false;
     const slots = [];
-    for (let layer = 0; layer < 3; layer++) for (const z of [0.85, 1.15, 1.45, 1.75, -0.85, -1.15, -1.45, -1.75]) {
+    for (let layer = 0; layer < 3; layer++) for (const z of [0.7, 1.05, 1.4, 1.75, -0.7, -1.05, -1.4, -1.75]) {
       if (slots.length >= PILE_N) break;
-      const lx = layer % 2 ? 0 : slots.length % 2 ? 0.1 : -0.1;
-      slots.push({ x: lx + rnd(-0.06, 0.06), z: z + rnd(-0.06, 0.06), y: layer * 0.085, yaw: rnd(-0.5, 0.5) + (layer % 2 ? Math.PI : 0), born: -9 });
+      slots.push({ x: (layer % 2 ? 0.04 : -0.04) + rnd(-0.07, 0.07), z: z + rnd(-0.08, 0.08), y: layer * 0.1, yaw: rnd(-0.6, 0.6) + (Math.random() < 0.5 ? Math.PI : 0), side: Math.random() < 0.5 ? 1 : -1, tilt: rnd(-0.25, 0.25), sc: rnd(0.62, 0.78), born: -9 });
     }
-    return { body, tail, slots, n: 0 };
+    return { body, slots, n: 0 };
   })();
-  const _pm = new cr(), _pq = new Ii(), _pe = new xr(), _pv = new Ui(), _ps = new Ui(), _po = new Ui();
+  const _pm = new cr(), _pq = new Ii(), _pe = new xr(), _pv = new Ui(), _ps = new Ui();
   const S = { running: false, paused: false, shop: false, phase: "river", score: 0, lives: 3, fish: 0, x: 0, vx: 0, y: 0, vy: 0, inv: 0, nextSpawn: 40, trans: 0, shake: 0, t: 0, freed: 0, count: 0, countShown: "", cine: -1, boost: 0, slow: 0, stam: 2.5, sprint: false, finished: false, rank: 1, earned: 0 };
   let objs = [], props = [];
   const keys = { l: false, r: false, act: false };
@@ -19281,6 +19463,7 @@ vec2 waveG(float x, float s) {
     }
   });
   const WRECKS = [], _wn = new Ui();
+  const FLOATS = [];
   let MAP = null;
   const pause = (v) => {
     if (!S.running || S.shop) return;
