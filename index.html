@@ -237,7 +237,9 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 #obj{background:var(--cream)!important;color:#3a1a08;border:0!important;overflow:hidden;padding-top:14px!important}
 #obj::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--kente)}
 #obj b{color:var(--terra)!important}
-.objs li{background:rgba(122,52,18,.08);border:1px solid rgba(122,52,18,.22);color:#3a1a08}.objs li i{color:#b89a70}.objs li.ok i{color:var(--terra)}
+.objs li{background:rgba(42,22,10,.94);border:1px solid rgba(242,209,107,.3);color:#f3e4c6}.objs li i{color:#a89070}.objs li.ok i{color:var(--gold)}.objs li em{color:#f3e4c6;opacity:.85}
+#obj .objs li{background:rgba(122,52,18,.08);border:1px solid rgba(122,52,18,.22);color:#3a1a08}#obj .objs li i{color:#b89a70}#obj .objs li.ok i{color:var(--terra)}#obj .objs li em{color:#3a1a08}
+#paused .card,#over .card{background:rgba(30,15,6,.92);border:1px solid rgba(242,209,107,.3);border-radius:22px;padding:22px 20px;max-width:min(560px,92vw)}#paused .sub,#over .sub{color:#f3e4c6}
 #say{background:var(--cream);color:#3a1a08;border:2px solid var(--gold)}
 .ov{background:radial-gradient(ellipse at 50% -10%,rgba(232,163,23,.35),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(196,80,30,.25),transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23f2dcae' stroke-width='3' opacity='.06'%3E%3Cpath d='M0 15l10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10'/%3E%3Cpath d='M0 105l10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10'/%3E%3Ccircle cx='30' cy='60' r='9'/%3E%3Ccircle cx='90' cy='60' r='9'/%3E%3Cpath d='M55 50h10M60 45v30M55 70h10'/%3E%3C/g%3E%3Cg fill='%23f2dcae' opacity='.05'%3E%3Ccircle cx='30' cy='60' r='3'/%3E%3Ccircle cx='90' cy='60' r='3'/%3E%3Ccircle cx='15' cy='35' r='2'/%3E%3Ccircle cx='45' cy='35' r='2'/%3E%3Ccircle cx='75' cy='85' r='2'/%3E%3Ccircle cx='105' cy='85' r='2'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(180deg,rgba(48,22,8,.92),rgba(22,10,4,.97))}
 .ov .tag{background:rgba(232,163,23,.16);color:var(--gold);border:1px solid rgba(242,209,107,.5)}
@@ -7522,6 +7524,15 @@ var ic = class _ic {
     return void 0 === t2.interleavedBuffers && (t2.interleavedBuffers = {}), void 0 === t2.interleavedBuffers[this.data.uuid] && (t2.interleavedBuffers[this.data.uuid] = this.data.toJSON(t2)), { isInterleavedBufferAttribute: true, itemSize: this.itemSize, data: this.data.uuid, offset: this.offset, normalized: this.normalized };
   }
 };
+var rc = class extends ts {
+  constructor(t2) {
+    super(), this.isSpriteMaterial = true, this.type = "SpriteMaterial", this.color = new Kr(16777215), this.map = null, this.alphaMap = null, this.rotation = 0, this.sizeAttenuation = true, this.transparent = true, this.fog = true, this.setValues(t2);
+  }
+  copy(t2) {
+    return super.copy(t2), this.color.copy(t2.color), this.map = t2.map, this.alphaMap = t2.alphaMap, this.rotation = t2.rotation, this.sizeAttenuation = t2.sizeAttenuation, this.fog = t2.fog, this;
+  }
+};
+var sc;
 var ac = new Ui();
 var oc = new Ui();
 var lc = new Ui();
@@ -7534,6 +7545,34 @@ var mc = new Ui();
 var fc = new ti();
 var gc = new ti();
 var _c = new ti();
+var vc = class extends Nr {
+  constructor(t2 = new rc()) {
+    if (super(), this.isSprite = true, this.type = "Sprite", void 0 === sc) {
+      sc = new As();
+      const t3 = new Float32Array([-0.5, -0.5, 0, 0, 0, 0.5, -0.5, 0, 1, 0, 0.5, 0.5, 0, 1, 1, -0.5, 0.5, 0, 0, 1]), e = new ec(t3, 5);
+      sc.setIndex([0, 1, 2, 0, 2, 3]), sc.setAttribute("position", new ic(e, 3, 0, false)), sc.setAttribute("uv", new ic(e, 2, 3, false));
+    }
+    this.geometry = sc, this.material = t2, this.center = new ti(0.5, 0.5);
+  }
+  raycast(t2, e) {
+    null === t2.camera && console.error('THREE.Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.'), oc.setFromMatrixScale(this.matrixWorld), uc.copy(t2.camera.matrixWorld), this.modelViewMatrix.multiplyMatrices(t2.camera.matrixWorldInverse, this.matrixWorld), lc.setFromMatrixPosition(this.modelViewMatrix), t2.camera.isPerspectiveCamera && false === this.material.sizeAttenuation && oc.multiplyScalar(-lc.z);
+    const n = this.material.rotation;
+    let i, r;
+    0 !== n && (r = Math.cos(n), i = Math.sin(n));
+    const s = this.center;
+    xc(dc.set(-0.5, -0.5, 0), lc, s, oc, i, r), xc(pc.set(0.5, -0.5, 0), lc, s, oc, i, r), xc(mc.set(0.5, 0.5, 0), lc, s, oc, i, r), fc.set(0, 0), gc.set(1, 0), _c.set(1, 1);
+    let a = t2.ray.intersectTriangle(dc, pc, mc, false, ac);
+    if (null === a && (xc(pc.set(-0.5, 0.5, 0), lc, s, oc, i, r), gc.set(0, 1), a = t2.ray.intersectTriangle(dc, mc, pc, false, ac), null === a)) return;
+    const o = t2.ray.origin.distanceTo(ac);
+    o < t2.near || o > t2.far || e.push({ distance: o, point: ac.clone(), uv: jr.getInterpolation(ac, dc, pc, mc, fc, gc, _c, new ti()), face: null, object: this });
+  }
+  copy(t2, e) {
+    return super.copy(t2, e), void 0 !== t2.center && this.center.copy(t2.center), this.material = t2.material, this;
+  }
+};
+function xc(t2, e, n, i, r, s) {
+  cc.subVectors(t2, n).addScalar(0.5).multiply(i), void 0 !== r ? (hc.x = s * cc.x - r * cc.y, hc.y = r * cc.x + s * cc.y) : hc.copy(cc), t2.copy(e), t2.x += hc.x, t2.y += hc.y, t2.applyMatrix4(uc);
+}
 var yc = new Ui();
 var Mc = new Ui();
 var bc = new Ui();
@@ -14687,18 +14726,18 @@ function parallelTraverse(a, b, callback) {
       c2.scale.x = 0.8;
       s.add(c2);
       for (let k = 0; k < 2; k++) {
-        const sc = mesh(new au(0.05, 0.14, 4), skin);
-        sc.position.set(0, r0 * 0.75, len * (0.25 + k * 0.5));
-        s.add(sc);
+        const sc2 = mesh(new au(0.05, 0.14, 4), skin);
+        sc2.position.set(0, r0 * 0.75, len * (0.25 + k * 0.5));
+        s.add(sc2);
       }
       s.len = len;
       segs.push(s);
       par = s;
     }
     for (let i = 0; i < 9; i++) for (const sd2 of [-1, 1]) {
-      const sc = mesh(new au(0.045, 0.12, 4), skin);
-      sc.position.set(sd2 * 0.16, 0.28 - Math.abs(i - 4) * 0.012, -0.9 + i * 0.24);
-      body.add(sc);
+      const sc2 = mesh(new au(0.045, 0.12, 4), skin);
+      sc2.position.set(sd2 * 0.16, 0.28 - Math.abs(i - 4) * 0.012, -0.9 + i * 0.24);
+      body.add(sc2);
     }
     const head = new Wl();
     head.position.z = -1.25;
@@ -15541,6 +15580,26 @@ function parallelTraverse(a, b, callback) {
     }
     g.scale.setScalar(rnd(0.9, 1.3));
     return g;
+  }, torch = function() {
+    const g = new Wl();
+    const st2 = new Xs(new su(0.03, 0.04, 1.3, 6), new sd({ color: 4860434, roughness: 1 }));
+    st2.position.y = 0.65;
+    g.add(st2);
+    const cup = new Xs(new su(0.09, 0.05, 0.14, 8), new sd({ color: 2759178, roughness: 1 }));
+    cup.position.y = 1.32;
+    g.add(cup);
+    const fl2 = new Xs(new au(0.1, 0.34, 8), new es({ color: 16756800 }));
+    fl2.geometry.translate(0, 0.17, 0);
+    fl2.position.y = 1.38;
+    g.add(fl2);
+    const gl2 = new vc(new rc({ map: glowTex, color: 16777215, transparent: true, opacity: 0, depthWrite: false, blending: _, fog: false }));
+    gl2.scale.setScalar(2.4);
+    gl2.position.y = 1.5;
+    g.add(gl2);
+    g.userData = { flame: fl2, glow: gl2 };
+    g.visible = false;
+    TORCHES.push(g);
+    return g;
   }, stepDay = function(dt2, playing) {
     if (S.phase !== "river" || !WX.base0) {
       stars.material.opacity = 0;
@@ -15551,7 +15610,10 @@ function parallelTraverse(a, b, callback) {
     if (playing) DAY.tod = (DAY.tod + dt2 * DAY.rate) % 24;
     const t2 = THEME, e = Math.sin((DAY.tod - 6) / 12 * Math.PI) * 72;
     const dF = sstep((e - 8) / 22), nF = sstep((-e - 1) / 8);
-    su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(90 - Math.max(e, -10)), Math.PI + 0.3 + (DAY.tod < 12 ? -0.6 : 0.6));
+    const az = Math.PI + 0.3 + (DAY.tod - 12) / 6 * 0.8;
+    su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(90 - Math.max(e, -10)), az);
+    DAY.light.setFromSphericalCoords(60, Qn.degToRad(90 - (nF > 0.5 ? 45 : Math.max(e, 10))), nF > 0.5 ? az + Math.PI : az);
+    waterM.envMapIntensity = 1.5 - 1.15 * nF;
     const fogC = mixC(13666904, t2.fog[0], 792102, dF, nF);
     const B = WX.base0;
     WX.base = { h: (0.36 + (t2.hemi[2] - 0.36) * dF) * (1 - nF) + 0.2 * nF, s: (2.6 + (t2.sun[1] - 2.6) * dF) * (1 - nF) + 0.45 * nF, e: t2.exp * (1 - 0.3 * nF), c: fogC, f: B.f * (1 - 0.25 * nF), n: B.n };
@@ -15561,11 +15623,19 @@ function parallelTraverse(a, b, callback) {
     moon.material.opacity = nF;
     stars.position.copy(camera.position);
     moon.position.copy(camera.position).add(MOON_OFF);
-    lantern.intensity = nF * 3.2;
+    lantern.intensity = nF * (3 + Math.sin(S.t * 17) * 0.4 + Math.sin(S.t * 7.3) * 0.3);
+    TORCHES.forEach((t3, i) => {
+      t3.visible = nF > 0.05;
+      if (t3.visible) {
+        const f = t3.userData.flame, k = 1 + Math.sin(S.t * 15 + i * 2) * 0.12 + Math.sin(S.t * 9.7 + i) * 0.08;
+        f.scale.set(1, k, 1);
+        t3.userData.glow.material.opacity = nF * 0.75 * k;
+      }
+    });
     const ph2 = DAY.tod >= 5 && DAY.tod < 7 ? "aube" : DAY.tod >= 17 && DAY.tod < 19 ? "couchant" : DAY.tod >= 19.5 || DAY.tod < 4.5 ? "nuit" : "jour";
     if (ph2 !== DAY.ph) {
       if (DAY.ph && playing && (ph2 === "aube" || ph2 === "couchant") && MIST.target === 0 && Math.random() < 0.55) MIST.start = S.t + rnd(2, 6);
-      if (DAY.ph && playing) toast(ph2 === "aube" ? "Le soleil se l\xE8ve sur le fleuve" : ph2 === "couchant" ? "Le soleil se couche\u2026" : ph2 === "nuit" ? "La nuit tombe : la lanterne s\u2019allume" : "Grand jour sur le fleuve");
+      if (DAY.ph && playing) toast(ph2 === "aube" ? "Le soleil se l\xE8ve sur le fleuve" : ph2 === "couchant" ? "Le soleil se couche\u2026" : ph2 === "nuit" ? "La nuit tombe : les torches s\u2019allument" : "Grand jour sur le fleuve");
       DAY.ph = ph2;
     }
   }, applyTheme = function(t2) {
@@ -15585,7 +15655,11 @@ function parallelTraverse(a, b, callback) {
     mudM.color.set(t2.mud);
     WX.base = null;
     WX.base0 = { f: t2.fog[2], n: t2.fog[1] };
-    DAY.tod = pick([5.4, 8, 12, 15.5, 16.8, 17.6, 19.8]);
+    if (DAILY) DAY.tod = [6, 9, 13, 17.2, 20.5][DAILY.seed % 5];
+    else if (DAY.fresh !== false) {
+      DAY.tod = 7;
+      DAY.fresh = false;
+    }
     DAY.ph = null;
   }, deco = function(list, group, make, lMin, lMax, y, count, th2) {
     if (low) count = Math.ceil(count * 0.6);
@@ -15659,6 +15733,13 @@ function parallelTraverse(a, b, callback) {
       return b;
     }, 11.5, 40, 0.5, 45, "baobab");
     deco(list, g, reed, 8.8, 10.8, 0.2, 60);
+    deco(list, g, () => {
+      const w = new Wl(), t2 = torch();
+      t2.userData.bank = 1;
+      t2.scale.setScalar(1.25);
+      w.add(t2);
+      return w;
+    }, 11.4, 12.4, 0.4, 26);
     deco(list, g, () => {
       const r = rock();
       r.scale.multiplyScalar(0.5);
@@ -15896,6 +15977,7 @@ function parallelTraverse(a, b, callback) {
     props.push({ m, s, l: l2, y, rot });
     return m;
   }, clearAll = function() {
+    for (let i = TORCHES.length - 1; i >= 0; i--) if (TORCHES[i].userData.fan) TORCHES.splice(i, 1);
     objs.forEach((o) => scene.remove(o.mesh));
     props.forEach((p2) => scene.remove(p2.m));
     objs = [];
@@ -16154,6 +16236,13 @@ function parallelTraverse(a, b, callback) {
       prop(p2, e.s + (i - n / 2) * 1.6 + rnd(-0.4, 0.4), e.side * (e.l0 || 9.6) + e.side * rnd(0, 1), 0.05, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
       e.people.push(p2);
     }
+    for (const dz of [-4.5, 4.5]) {
+      const w = new Wl(), t2 = torch();
+      t2.userData.fan = 1;
+      t2.scale.setScalar(1.3);
+      w.add(t2);
+      prop(w, e.s + dz, e.side * ((e.l0 || 9.6) + 0.6), 0.05, 0);
+    }
     for (let i = 0; i < 2; i++) {
       const f = flag(pick(FAN_C));
       prop(f, e.s + (i ? 3 : -3), e.side * ((e.l0 || 9.4) + 0.8), 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -16248,12 +16337,12 @@ function parallelTraverse(a, b, callback) {
     say.t = setTimeout(() => e.classList.remove("on"), extra ? 3600 : 2600);
   }, rivalryLine = function() {
     if (!rivals.length) return;
-    let best = rivals[0], sc = -99;
+    let best = rivals[0], sc2 = -99;
     for (const r of rivals) {
       const [y2, t3] = record(r.name);
       const v = t3 - y2 + (r.role === "champ" ? 0.5 : 0) + Math.random() * 0.4;
-      if (v > sc) {
-        sc = v;
+      if (v > sc2) {
+        sc2 = v;
         best = r;
       }
     }
@@ -16265,6 +16354,7 @@ function parallelTraverse(a, b, callback) {
     rivals.forEach((r) => scene.remove(r.g));
     $2("tags").innerHTML = "";
     const n = SV.stage;
+    for (let i = TORCHES.length - 1; i >= 0; i--) if (TORCHES[i].userData.rival) TORCHES.splice(i, 1);
     rivals = RIVALS.map((d2, i) => {
       const tier = n >= 7 && i === 0 ? 3 : n >= 3 && i === 0 || n >= 5 && i === 1 ? 2 : n >= 2 ? 1 : 0;
       const g = new Wl();
@@ -16276,6 +16366,12 @@ function parallelTraverse(a, b, callback) {
       h2.rotation.y = Math.PI;
       g.add(h2);
       shadowAll(g);
+      {
+        const t2 = torch();
+        t2.userData.rival = 1;
+        t2.position.set(0.32, 0.1, 1.45);
+        g.add(t2);
+      }
       scene.add(g);
       const tag = document.createElement("div");
       tag.className = "tag";
@@ -16328,15 +16424,15 @@ function parallelTraverse(a, b, callback) {
           if (Math.abs(gap) < 45) say(r, "fish");
         }
       }
-      const sc = scAt(r.p, 70);
+      const sc2 = scAt(r.p, 70);
       let take = false;
-      if (sc) {
-        if (!r.decided.has(sc)) {
-          r.decided.set(sc, Math.random() < (r.role === "champ" ? 0.65 : r.role === "brute" ? 0.35 : 0.2));
-          if (r.decided.get(sc) && Math.abs(sc.s0 - P2) < 90) say(r, "short");
+      if (sc2) {
+        if (!r.decided.has(sc2)) {
+          r.decided.set(sc2, Math.random() < (r.role === "champ" ? 0.65 : r.role === "brute" ? 0.35 : 0.2));
+          if (r.decided.get(sc2) && Math.abs(sc2.s0 - P2) < 90) say(r, "short");
         }
-        take = r.decided.get(sc);
-        if (take && r.p > sc.s0 + 25 && r.inSc) f *= 1.3;
+        take = r.decided.get(sc2);
+        if (take && r.p > sc2.s0 + 25 && r.inSc) f *= 1.3;
       }
       r.v = racing ? sp2 * f : S.cine >= 0 ? sp2 * 0.6 : 0;
       r.p += r.v * dt2;
@@ -16371,9 +16467,9 @@ function parallelTraverse(a, b, callback) {
           if (Math.abs(r.p - P2) < 45) say(r, "hit");
         }
       }
-      if (target === null && sc && take) {
-        const G = scGeo(sc, Math.max(r.p + 6, sc.s0 + 8));
-        target = sc.side * (danger && danger.sc ? Math.abs(danger.l) > G.c ? G.c - 1.4 : G.c + 1.4 : r.p < sc.s0 + 20 ? Math.max(G.c, 9) : G.c);
+      if (target === null && sc2 && take) {
+        const G = scGeo(sc2, Math.max(r.p + 6, sc2.s0 + 8));
+        target = sc2.side * (danger && danger.sc ? Math.abs(danger.l) > G.c ? G.c - 1.4 : G.c + 1.4 : r.p < sc2.s0 + 20 ? Math.max(G.c, 9) : G.c);
       }
       if (target === null && racing && r.role === "brute" && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
       if (target !== null) r.tx = target;
@@ -16387,8 +16483,8 @@ function parallelTraverse(a, b, callback) {
       r.bvx = (r.bvx || 0) * Math.exp(-dt2 * 3.5);
       r.roll = (r.roll || 0) * Math.exp(-dt2 * 3);
       {
-        const G = sc && take ? scGeo(sc, r.p) : null, sd2 = sc ? sc.side : 0, a = r.x * sd2;
-        if (G && r.p > sc.s0 - 2) {
+        const G = sc2 && take ? scGeo(sc2, r.p) : null, sd2 = sc2 ? sc2.side : 0, a = r.x * sd2;
+        if (G && r.p > sc2.s0 - 2) {
           r.inSc = a > half || r.inSc && a > half - 0.5;
           if (G.inner > half + 0.4 && r.inSc) r.x = sd2 * Math.max(G.inner + 0.8, Math.min(G.outer - 0.8, a));
           else r.x = sd2 * Math.min(G.outer - 0.8, Math.max(a, -half));
@@ -17837,7 +17933,7 @@ function parallelTraverse(a, b, callback) {
     if (S.phase === "river") waterBoats([{ g: player, b: boat }, ...rivals.map((r) => ({ g: r.g, b: r.b }))].concat(boatProps));
     else waterBoats([]);
     sun.target.position.set(S.x, 0, -12);
-    sun.position.copy(sun.target.position).add(w.sunPos);
+    sun.position.copy(sun.target.position).add(S.phase === "river" && WX.base0 ? DAY.light : w.sunPos);
     if (cine) {
       const k = Math.min(1, S.cine / 2);
       camPos.set(S.x - 3 - k * 5, 5.4 - k * 2.8, 10.5 - k * 4);
@@ -18215,11 +18311,11 @@ function parallelTraverse(a, b, callback) {
   const occM = new es({ visible: false });
   let PIRO_FIT = null;
   if (PIRO) {
-    const sc = PIRO.scene, b = new Oi(), v = new Ui();
-    sc.updateMatrixWorld(true);
+    const sc2 = PIRO.scene, b = new Oi(), v = new Ui();
+    sc2.updateMatrixWorld(true);
     let n = 0, mx = 0, mz = 0, cxx = 0, czz = 0, cxz = 0;
     const pts = [];
-    sc.traverse((o) => {
+    sc2.traverse((o) => {
       if (!o.isMesh) return;
       const a = o.geometry.attributes.position;
       for (let i = 0; i < a.count; i += 3) {
@@ -18241,18 +18337,18 @@ function parallelTraverse(a, b, callback) {
       cxz += dx * dz;
     }
     const ang = 0.5 * Math.atan2(2 * cxz, cxx - czz);
-    sc.rotation.y = ang - Math.PI / 2;
-    sc.updateMatrixWorld(true);
-    b.setFromObject(sc, true);
+    sc2.rotation.y = ang - Math.PI / 2;
+    sc2.updateMatrixWorld(true);
+    b.setFromObject(sc2, true);
     if (b.max.x - b.min.x > b.max.z - b.min.z) {
-      sc.rotation.y += Math.PI / 2;
-      sc.updateMatrixWorld(true);
-      b.setFromObject(sc, true);
+      sc2.rotation.y += Math.PI / 2;
+      sc2.updateMatrixWorld(true);
+      b.setFromObject(sc2, true);
     }
     const sz = b.getSize(new Ui()), c2 = b.getCenter(new Ui());
     let midTop = -1e9;
-    sc.updateMatrixWorld(true);
-    sc.traverse((o) => {
+    sc2.updateMatrixWorld(true);
+    sc2.traverse((o) => {
       if (!o.isMesh) return;
       const a = o.geometry.attributes.position;
       for (let i = 0; i < a.count; i++) {
@@ -18260,8 +18356,8 @@ function parallelTraverse(a, b, callback) {
         if (Math.abs(v.z - c2.z) < sz.z * 0.08) midTop = Math.max(midTop, v.y);
       }
     });
-    PIRO_FIT = { rot: sc.rotation.y, sx: 1.3 / sz.x, sy: 0.66 / sz.y, sz: 5.7 / sz.z, c: c2, top: midTop };
-    sc.traverse((o) => {
+    PIRO_FIT = { rot: sc2.rotation.y, sx: 1.3 / sz.x, sy: 0.66 / sz.y, sz: 5.7 / sz.z, c: c2, top: midTop };
+    sc2.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = o.receiveShadow = true;
         o.material.color.set(12098176);
@@ -18409,7 +18505,20 @@ vec2 waveG(float x, float s) {
   scene.add(stars, moon);
   const lantern = new rp(16756832, 0, 22, 1.6);
   lantern.position.set(0, 1.8, 1);
-  const DAY = { tod: 17, rate: 0.05 }, MOON_OFF = new Ui(-500, 800, -1100);
+  const TORCHES = [];
+  const glowTex = (() => {
+    const c2 = document.createElement("canvas");
+    c2.width = c2.height = 64;
+    const x = c2.getContext("2d");
+    const gr2 = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr2.addColorStop(0, "rgba(255,220,140,1)");
+    gr2.addColorStop(0.35, "rgba(255,150,40,.55)");
+    gr2.addColorStop(1, "rgba(255,120,20,0)");
+    x.fillStyle = gr2;
+    x.fillRect(0, 0, 64, 64);
+    return new Uh(c2);
+  })();
+  const DAY = { tod: 7, rate: 0.022, light: new Ui() }, MOON_OFF = new Ui(-500, 800, -1100);
   const _c1 = new Kr(), _c2 = new Kr(), _c3 = new Kr();
   const mixC = (gold, day, night, dF, nF) => _c1.set(gold).lerp(_c2.set(day), dF).lerp(_c3.set(night), nF).clone();
   worlds.river = buildRiver();
@@ -18421,6 +18530,12 @@ vec2 waveG(float x, float s) {
   const player = new Wl();
   scene.add(player);
   player.add(lantern);
+  {
+    const t2 = torch();
+    t2.position.set(0.32, 0.1, 1.45);
+    player.add(t2);
+    lantern.position.set(0.32, 1.7, 1.45);
+  }
   let boat = boatModel(SV.boat);
   boat.position.y = 0.2;
   player.add(boat);
