@@ -297,6 +297,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 .popb{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 15px/1 system-ui,sans-serif;color:#2a1405;background:linear-gradient(#f2d16b,#e8a317);padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:popb 1.6s ease-out forwards;white-space:nowrap}@keyframes popb{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}@media (pointer:coarse) and (max-width:700px){.popb{top:auto;bottom:150px;font-size:13px}}
 .pbtns{display:flex;justify-content:center;gap:14px;margin-top:14px}.pic{width:58px;height:58px;min-width:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1.5px solid rgba(242,209,107,.55);color:#f7ead0;cursor:pointer}.pic.go{background:linear-gradient(180deg,#f2b632,#d98a12);color:#2a1405;border-color:#f7ead0}.pic:active{transform:scale(.94)}@media (max-width:700px){.pic{width:52px;height:52px}}
 #jmap{display:grid;place-items:center}#jmap[hidden]{display:none}.jcard{background:rgba(30,15,6,.94);border:1px solid rgba(242,209,107,.4);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:96vh}.jt{text-align:center;color:#f7ead0}.jt b{display:block;font-size:20px;color:#f2d16b}.jt span{font-size:13px;opacity:.85}#jcv{border-radius:14px;max-height:62vh;width:auto!important;aspect-ratio:4/5}
+.jpl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:10px 0 4px;text-align:center}
 </style>
 </head>
 <body class="river">
@@ -15888,9 +15889,9 @@ function parallelTraverse(a, b, callback) {
     const dots = LEGS.map((name, i) => `<i class="${i < n - 1 ? "done" : i === n - 1 ? "cur" : ""}" title="${name}"></i>`).join("");
     const chips2 = PAINTS.map((p2) => {
       const ok = tot >= p2.need;
-      return `<button class="paint${META.paint === p2.k ? " on" : ""}" data-k="${p2.k}" ${ok ? "" : "disabled"} style="--pc:${p2.c ? "#" + p2.c.toString(16).padStart(6, "0") : "#8a5a32"}" aria-label="Peinture ${p2.n}${ok ? "" : ` : ${p2.need} \xE9toiles`}"><span></span>${ok ? p2.n : "\u2605" + p2.need}</button>`;
+      return `<button class="paint${META.paint === p2.k ? " on" : ""}" data-k="${p2.k}" ${ok ? "" : "disabled"} style="--pc:${p2.c ? "#" + p2.c.toString(16).padStart(6, "0") : "#8a5a32"}" aria-label="Peinture ${p2.n}${ok ? "" : ` : ${p2.need} \xE9toiles`}"><span></span>${ok ? p2.n : `${p2.n} \u{1F512}\u2605${p2.need}`}</button>`;
     }).join("");
-    el2.innerHTML = `<div class="jt">Voyage sur le fleuve \xB7 <b>\u2605 ${tot}</b></div><div class="jl">${dots}</div><div class="jn">\xC9tape ${n} \xB7 ${legName(n)}</div><div class="jp">${chips2}</div>`;
+    el2.innerHTML = `<div class="jt">Voyage sur le fleuve \xB7 <b>\u2605 ${tot}</b></div><div class="jl">${dots}</div><div class="jn">\xC9tape ${n} \xB7 ${legName(n)}</div><div class="jpl">Couleur de ta pirogue \xB7 gagne des \u2605 en course</div><div class="jp">${chips2}</div>`;
     el2.querySelectorAll(".paint").forEach((b) => b.addEventListener("click", () => {
       META.paint = b.dataset.k;
       saveMeta();
