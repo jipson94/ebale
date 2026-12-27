@@ -302,6 +302,7 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 #journey .bsv.on{border:2px solid #f2d16b;box-shadow:0 0 16px rgba(242,209,107,.35)}#journey .bsok{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#f2d16b;color:#2a1606;font:900 16px/26px system-ui;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.5)}#journey .bsd i.on{box-shadow:0 0 0 2px #f2d16b}#journey .bsc0{height:6px}
 .touch .dg{width:70px!important;height:70px!important;font-size:12px!important;font-weight:800}.touch #tl{margin-right:22px}.touch #tr{margin-left:22px}
 body.river .touch .dg{display:none!important}
+#journey .bsv{width:min(330px,74vw)!important;height:190px!important}#start .btns{display:flex!important;flex-direction:row!important;gap:10px;justify-content:center;align-items:stretch;flex-wrap:nowrap}#start .btns button{flex:1 1 0;min-width:0;width:auto!important;max-width:200px;margin:0!important;padding:12px 10px!important;font-size:15px!important;line-height:1.15}#start .btns button[hidden]{display:none}#cont small{display:block;font:600 11.5px var(--bd);opacity:.8;margin-top:2px}
 </style>
 </head>
 <body class="river">
@@ -15975,9 +15976,10 @@ function parallelTraverse(a, b, callback) {
     const p2 = PAINTS.find((q) => q.k === (k || META.paint));
     boatBand(b, p2 && (k || META.stars >= p2.need) ? p2.band : null);
     if (!p2 || !p2.c || !k && META.stars < p2.need) return;
-    const pc2 = new Kr(p2.c);
+    const pc2 = new Kr(p2.c), skip = /* @__PURE__ */ new Set();
+    if (b.userData.motor) b.userData.motor.traverse((o) => skip.add(o));
     b.traverse((o) => {
-      if (!o.isMesh || o.isInstancedMesh || !o.material || o.material.visible === false) return;
+      if (!o.isMesh || o.isInstancedMesh || skip.has(o) || !o.material || o.material.visible === false) return;
       o.material = o.material.clone();
       o.material.color.copy(pc2).multiplyScalar(o.material.map ? 1.9 : 1);
     });
@@ -16007,15 +16009,17 @@ function parallelTraverse(a, b, callback) {
       wt2.scale.set(1.6, 3.6, 1);
       wt2.position.y = -0.5;
       sc2.add(wt2);
+      PVwt = wt2;
       const cam = new ta(30, (cv.clientWidth || 300) / (cv.clientHeight || 150), 0.1, 50);
-      cam.position.set(4.3, 2.1, 4.7);
-      cam.lookAt(0, -0.25, 0);
+      cam.position.set(5.6, 2.6, 6.1);
+      cam.lookAt(0, -0.2, 0);
       PV = { cv, r, sc: sc2, cam, boat: null, k: null, t: 0, raf: 0 };
       const loop2 = () => {
         if (!PV || PV.cv !== cv || !document.body.contains(cv)) return;
         PV.t += 0.016;
         if (PV.boat) {
           PV.boat.rotation.y = PV.t * 0.45;
+          if (PVwt) PVwt.rotation.z = PV.boat.rotation.y;
           PV.boat.position.y = Math.sin(PV.t * 1.6) * 0.04;
           PV.boat.rotation.z = Math.sin(PV.t * 1.2) * 0.03;
         }
@@ -16044,7 +16048,7 @@ function parallelTraverse(a, b, callback) {
     const i = Math.max(0, PAINTS.findIndex((p3) => p3.k === selK)), p2 = PAINTS[i], ok = tot >= p2.need, on = META.paint === p2.k;
     el2.innerHTML = `<div class="jt">Voyage sur le fleuve \xB7 <b>\u2605 ${tot}</b></div><div class="jl">${dots}</div><div class="jn">\xC9tape ${n} \xB7 ${legName(n)}</div>
   <div class="bsel"><button class="bsa" data-d="-1" aria-label="Pirogue pr\xE9c\xE9dente">\u2039</button><div class="bsv${on ? " on" : ""}"><canvas id="bsCv"></canvas>${on ? '<i class="bsok">\u2713</i>' : ""}${ok ? "" : `<div class="bsl">\u{1F512} ${p2.need} \u2605${tot ? ` \xB7 encore ${p2.need - tot}` : ""}</div>`}</div><button class="bsa" data-d="1" aria-label="Pirogue suivante">\u203A</button></div>
-  <div class="bsn"><b>${p2.n}</b><span>${p2.d}</span></div><div class="bsd">${PAINTS.map((q) => `<i class="${q.k === p2.k ? "cur" : ""}${tot >= q.need ? "" : " lk"}" style="--pc:${q.c ? "#" + q.c.toString(16).padStart(6, "0") : "#8a5a32"}"></i>`).join("")}</div>
+  <div class="bsn"><b>${p2.n}</b><span>${p2.d}</span></div>
   ${ok && !on ? '<button class="bsc">Choisir</button>' : '<div class="bsc0"></div>'}`;
     el2.querySelectorAll(".bsa").forEach((b) => b.addEventListener("click", () => {
       selK = PAINTS[(i + +b.dataset.d + PAINTS.length) % PAINTS.length].k;
@@ -19817,7 +19821,7 @@ vec2 waveG(float x, float s) {
     }
   };
   paintBoat(boat);
-  let PV = null;
+  let PV = null, PVwt = null;
   let selK = null;
   const GC_CODE = "";
   let lastRes = null;
@@ -20315,7 +20319,7 @@ vec2 waveG(float x, float s) {
     renderJourney();
     const c2 = $2("cont");
     c2.hidden = !(SV.stage > 1 || SV.money > 0 || SV.boat > 0);
-    c2.textContent = `Continuer \xB7 \xE9tape ${SV.stage} \xB7 ${fmt(SV.money)} F`;
+    c2.innerHTML = `Continuer \xB7 \xE9tape ${SV.stage}<small>${fmt(SV.money)} F</small>`;
     $2("starsTot").textContent = SV.stars ? `\u2605 ${SV.stars} \xE9toile${SV.stars > 1 ? "s" : ""} gagn\xE9e${SV.stars > 1 ? "s" : ""}` : "";
   };
   window.__snap = () => ({ save: SV });
