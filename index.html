@@ -301,7 +301,6 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 
 <div class="ov" id="start">
   <div class="card">
-    <div class="tag">COURSE DE PIROGUES</div>
     <h1>EBALE</h1>
     <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p>
     <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive · P : pause</p>
@@ -18796,7 +18795,8 @@ vec2 waveG(float x, float s) {
   window.__ebaleReady = true;
   const enablePlay = () => {
     if (!texReady) return setTimeout(enablePlay, 200);
-    $2("load").textContent = HERO ? "Pr\xEAt." : "Pr\xEAt (mod\xE8les simplifi\xE9s).";
+    $2("load").textContent = "";
+    $2("load").style.display = "none";
     $2("play").disabled = false;
     $2("daily").disabled = false;
   };
