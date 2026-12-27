@@ -15526,7 +15526,7 @@ function parallelTraverse(a, b, callback) {
     }
   }, applyTheme = function(t2) {
     THEME = t2;
-    for (const d2 of worlds.river.list) d2.m.visible = !d2.th || d2.th === t2.k;
+    for (const d2 of worlds.river.list) d2.m.visible = d2.tv = !d2.th || d2.th === t2.k;
     su2.sunPosition.value.setFromSphericalCoords(1, Qn.degToRad(t2.el), Math.PI + 0.3);
     su2.turbidity.value = t2.turb;
     su2.rayleigh.value = t2.ray;
@@ -15845,13 +15845,6 @@ function parallelTraverse(a, b, callback) {
     scene.add(holder);
     const obj = { mesh: holder, inner: m, s: P2 + 150, l: 0, w: 0.8, d: 0.8, h: 99, y0: 0, t: Math.random() * 6, id: Math.random(), ...o };
     objs.push(obj);
-    if (S.phase === "river" && !obj.sc) {
-      const sc = scAt(obj.s, 6);
-      if (sc) {
-        const lim = SC_WALL - 0.6 - (obj.w > 1.5 ? obj.w : 0.4);
-        if (obj.l * sc.side > lim) obj.l = sc.side * lim;
-      }
-    }
     return obj;
   }, prop = function(m, s, l2, y = 0, rot = 0) {
     shadowAll(m);
@@ -16033,34 +16026,66 @@ function parallelTraverse(a, b, callback) {
       scene.add(g);
       props.push({ m: g, s: s + rnd(0, 8), l: rnd(-7, 7), y: 0, rot: 0 });
     }
-  }, buildShortcut = function(e) {
-    const sd2 = e.side;
-    for (let s = e.s0 + 12; s < e.s1; s += 2.4) {
-      const r = rock();
-      r.scale.set(0.72, 0.85, 1.05);
-      prop(r, s + rnd(-0.3, 0.3), sd2 * (SC_WALL + rnd(-0.12, 0.12)), 0.02, rnd(0, 6));
-      if (Math.random() < 0.6) {
-        const q = reed();
-        q.scale.multiplyScalar(0.8);
-        prop(q, s + 1.2, sd2 * (SC_WALL + 0.1), 0.15, 0);
+  }, scGeo = function(e, s) {
+    const u2 = s - e.s0, v = e.s1 - s, k = Math.min(sstep(u2 / 30), sstep(v / 30)), ki2 = Math.min(sstep((u2 - 18) / 25), sstep((v - 18) / 25));
+    _scG.inner = 6.4 + 8.2 * ki2;
+    _scG.outer = 11 + 12.2 * k;
+    _scG.c = (_scG.inner + _scG.outer) / 2;
+    return _scG;
+  }, scSegment = function(e, s, len) {
+    const g = new Wl(), cols = 8, rows = 4, pos = [], idx = [], uv = [];
+    for (let j = 0; j < rows; j++) {
+      const ds = j / (rows - 1) * len, G = scGeo(e, s + ds), a = Math.max(G.inner - 0.4, 8.2), b = G.outer + 0.4;
+      for (let i = 0; i < cols; i++) {
+        const l2 = e.side * (a + (b - a) * (i / (cols - 1)));
+        pos.push(l2, wLift(l2) + 0.035, -ds);
+        uv.push(l2 / 4, (s + ds) / 4);
       }
     }
-    const b1 = buoy();
-    prop(b1, e.s0 + 10, sd2 * SC_WALL, 0);
-    const b2 = buoy();
-    prop(b2, e.s1 + 1, sd2 * SC_WALL, 0);
-    prop(signBoard("Raccourci", "Courant rapide \xB7 rochers !"), e.s0 - 45, sd2 * 10.5, 0.45, sd2 > 0 ? -0.5 : 0.5);
-    for (let s = e.s0 + 14; s < e.s1; s += 7) {
-      const f = new Xs(new ru(rnd(0.6, 1.1), 12), new sd({ map: T.foam, transparent: true, opacity: 0.55, roughness: 0.4, depthWrite: false }));
-      f.rotation.x = -Math.PI / 2;
-      f.scale.y = 2.4;
-      const g = new Wl();
-      f.position.y = 0.05;
-      g.add(f);
-      scene.add(g);
-      props.push({ m: g, s: s + rnd(0, 5), l: sd2 * rnd(6.1, 7.8), y: 0, rot: 0 });
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const q = j * cols + i;
+      if (e.side > 0) idx.push(q, q + 1, q + cols, q + 1, q + cols + 1, q + cols);
+      else idx.push(q, q + cols, q + 1, q + 1, q + cols, q + cols + 1);
     }
-    for (let s = e.s0 + 30; s < e.s1 - 12; s += trnd(17, 27)) add(rock(), { kind: "bad", s, l: sd2 * trnd(6.1, 7.7), w: 0.8, d: 0.9, y0: 0.05, sc: 1 });
+    const geo = new As();
+    geo.setAttribute("position", new vs(pos, 3));
+    geo.setAttribute("uv", new vs(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const w = new Xs(geo, scWaterM);
+    w.receiveShadow = true;
+    g.add(w);
+    for (const ed2 of ["inner", "outer"]) {
+      const G0 = scGeo(e, s)[ed2], G1 = scGeo(e, s + len)[ed2];
+      if (Math.min(G0, G1) < 11.6) continue;
+      const bk2 = new Xs(new qs(0.9, 0.22, len + 0.4), scMudM);
+      const lm = (G0 + G1) / 2 + (ed2 === "inner" ? -0.35 : 0.35);
+      bk2.position.set(e.side * lm, 0.5, -len / 2);
+      bk2.rotation.y = -Math.atan2((G1 - G0) * e.side, len);
+      g.add(bk2);
+    }
+    if (g.children.length) g.children[0].geometry.computeBoundingSphere();
+    return g;
+  }, buildShortcut = function(e) {
+    const sd2 = e.side, SEG = 4;
+    for (let s = e.s0; s < e.s1; s += SEG) prop(scSegment(e, s, SEG + 0.35), s, 0, 0, 0);
+    for (let s = e.s0 + 40; s < e.s1 - 40; s += rnd(3, 6)) {
+      const G = scGeo(e, s);
+      for (const ed2 of [G.inner - 0.8, G.outer + 0.8]) if (Math.random() < 0.55) {
+        const q = reed();
+        q.scale.multiplyScalar(rnd(0.8, 1.2));
+        prop(q, s, sd2 * ed2, 0.5, 0);
+      }
+    }
+    prop(signBoard("Raccourci", "Bras d\u2019eau \xB7 rochers !"), e.s0 - 12, sd2 * 12.6, 0.45, sd2 > 0 ? -0.6 : 0.6);
+    const b1 = buoy();
+    prop(b1, e.s0 + 4, sd2 * 7.2, 0);
+    const b2 = buoy();
+    prop(b2, e.s0 + 14, sd2 * 7.4, 0);
+    for (let s = e.s0 + 45; s < e.s1 - 40; s += trnd(18, 28)) {
+      const G = scGeo(e, s);
+      add(rock(), { kind: "bad", s, l: sd2 * (G.c + trnd(-1.3, 1.3)), w: 0.8, d: 0.9, y0: 0.55, sc: 1 });
+    }
   }, flag = function(c2) {
     const g = new Wl();
     const pole = mesh(new su(0.03, 0.03, 2.4, 6), mat(14207392));
@@ -16265,7 +16290,7 @@ function parallelTraverse(a, b, callback) {
           if (r.decided.get(sc) && Math.abs(sc.s0 - P2) < 90) say(r, "short");
         }
         take = r.decided.get(sc);
-        if (take && r.p > sc.s0 + 12) f *= 1.3;
+        if (take && r.p > sc.s0 + 25 && r.inSc) f *= 1.3;
       }
       r.v = racing ? sp2 * f : S.cine >= 0 ? sp2 * 0.6 : 0;
       r.p += r.v * dt2;
@@ -16300,7 +16325,10 @@ function parallelTraverse(a, b, callback) {
           if (Math.abs(r.p - P2) < 45) say(r, "hit");
         }
       }
-      if (target === null && sc && take) target = danger && danger.sc ? sc.side * (danger.l * sc.side > 6.9 ? 6.2 : 7.6) : sc.side * 6.9;
+      if (target === null && sc && take) {
+        const G = scGeo(sc, Math.max(r.p + 6, sc.s0 + 8));
+        target = sc.side * (danger && danger.sc ? Math.abs(danger.l) > G.c ? G.c - 1.4 : G.c + 1.4 : r.p < sc.s0 + 20 ? Math.max(G.c, 9) : G.c);
+      }
       if (target === null && racing && r.role === "brute" && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
       if (target !== null) r.tx = target;
       else if (danger) {
@@ -16312,18 +16340,23 @@ function parallelTraverse(a, b, callback) {
       r.x += Math.max(-1, Math.min(1, r.tx - r.x)) * dt2 * 6.5 + (r.bvx || 0) * dt2;
       r.bvx = (r.bvx || 0) * Math.exp(-dt2 * 3.5);
       r.roll = (r.roll || 0) * Math.exp(-dt2 * 3);
-      r.x = Math.max(-half - 0.6 - (sc && sc.side < 0 ? 1.2 : 0), Math.min(half + 0.6 + (sc && sc.side > 0 ? 1.2 : 0), r.x));
-      if (sc && r.p > sc.s0 + 12) {
-        const a = r.x * sc.side;
-        r.x = sc.side * (take ? Math.max(5.9, Math.min(8, a)) : Math.min(4.5, a));
-        if (!take && r.tx * sc.side > 4.5) r.tx = sc.side * 4.3;
+      {
+        const G = sc && take ? scGeo(sc, r.p) : null, sd2 = sc ? sc.side : 0, a = r.x * sd2;
+        if (G && r.p > sc.s0 - 2) {
+          r.inSc = a > half || r.inSc && a > half - 0.5;
+          if (G.inner > half + 0.4 && r.inSc) r.x = sd2 * Math.max(G.inner + 0.8, Math.min(G.outer - 0.8, a));
+          else r.x = sd2 * Math.min(G.outer - 0.8, Math.max(a, -half));
+        } else {
+          r.inSc = false;
+          if (Math.abs(r.x) > half + 0.6) r.x = Math.sign(r.x) * Math.max(half + 0.6, Math.abs(r.x) - dt2 * 9);
+        }
       }
       const ahead = r.p > P2;
       if (racing && r.prevAhead !== void 0 && ahead !== r.prevAhead && Math.abs(gap) < 12) say(r, ahead ? "pass" : "passed");
       r.prevAhead = ahead;
       W(r.g.position, r.p, r.x, 0);
       r.g.visible = r.p > P2 - 16 && r.p < P2 + 200;
-      const wr2 = waveH(r.x, r.p);
+      const wr2 = waveH(r.x, r.p) + wLift(r.x);
       r.g.position.y += wr2;
       r.g.rotation.set(Math.atan(dhs(r.p)) * 1.2 + (waveH(r.x, r.p + 2) - waveH(r.x, r.p - 2)) * 0.25, yaw(r.p) - (r.tx - r.x) * 0.04, (waveH(r.x - 0.6, r.p) - waveH(r.x + 0.6, r.p)) * 0.5 + r.roll, "YXZ");
       const u2 = r.h.userData;
@@ -17243,7 +17276,7 @@ function parallelTraverse(a, b, callback) {
     if (S.sprint) S.stam = Math.max(0, S.stam - dt2 * (1 + heavy * 0.6));
     else S.stam = Math.min(boatS().stam, S.stam + dt2 * 0.35);
     let v = S.running ? 0 : 6;
-    if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1) * (S.inSc && scE && P2 > scE.s0 + 12 ? 1.32 : 1) * (1 - heavy * 0.16);
+    if (playing) v = baseSpeed() * (S.trans > 0 ? 0.6 : 1) * (S.slow > 0 ? 0.55 : 1) * (S.boost > 0 ? 1.22 : 1) * (S.sprint ? 1.3 : 1) * (S.phase === "river" && inRapids(P2) ? 1.15 : 1) * (S.inSc && scE && P2 > scE.s0 + 25 ? 1.32 : 1) * (1 - heavy * 0.16);
     if (cine) v = baseSpeed() * stepCine(dt2);
     if (sinking) {
       S.sink += dt2;
@@ -17265,30 +17298,48 @@ function parallelTraverse(a, b, callback) {
       S.lean = (S.lean || 0) + (S.vx / 11 - (S.lean || 0)) * Math.min(1, dt2 * 5);
       if (S.phase === "river" && inRapids(P2)) S.x += Math.sin(S.t * 1.7) * dt2 * 1.8;
       {
-        const lim = w.half + (scE ? 1.2 : 0), ax = Math.abs(S.x);
+        const ax = Math.abs(S.x);
         let nx = S.x + (S.vx + (S.bvx || 0)) * dt2;
-        if (Math.abs(nx) > lim) nx = Math.sign(nx) * Math.max(lim, Math.min(Math.abs(nx), ax) - dt2 * 6);
-        if (scE && Math.sign(nx) !== scE.side && Math.abs(nx) > w.half) nx = Math.sign(nx) * w.half;
-        S.x = nx;
-      }
-      if (scE) {
-        const sd2 = scE.side, a = S.x * sd2;
-        if (P2 < scE.s0 + 12) S.inSc = a > 5.3;
-        else if (S.inSc) {
-          if (a < 5.9) S.x = sd2 * Math.min(5.9, a + dt2 * 8);
-          if (!scE.taken) {
-            scE.taken = 1;
-            toast("Raccourci : le courant t\u2019emporte !");
-          }
-        } else if (a > 4.5) {
-          S.x = sd2 * Math.max(4.5, a - dt2 * 8);
-          if (a > 4.9 && S.t - (S.wallT || 0) > 0.5) {
+        const knock = () => {
+          if (S.t - (S.wallT || 0) > 0.5) {
             S.wallT = S.t;
             sfx.knock();
             S.shake = 0.12;
           }
+          S.vx *= 0.3;
+        };
+        if (scE && w.half) {
+          const sd2 = scE.side, G = scGeo(scE, P2), open = G.inner <= w.half + 0.4;
+          let a = nx * sd2;
+          if (-a > w.half) nx = -sd2 * Math.max(w.half, ax - dt2 * 6);
+          else if (S.inSc) {
+            if (a > G.outer - 0.7) {
+              nx = sd2 * (G.outer - 0.7);
+              knock();
+            } else if (!open && a < G.inner + 0.7) {
+              nx = sd2 * (G.inner + 0.7);
+              knock();
+            } else if (open && a < w.half - 0.3) S.inSc = false;
+          } else {
+            if (!open && a > w.half) {
+              nx = sd2 * w.half;
+              knock();
+            } else if (open && a > w.half + 0.4) {
+              S.inSc = true;
+              if (!scE.taken) {
+                scE.taken = 1;
+                toast("Raccourci : tu quittes le fleuve par le bras d\u2019eau !");
+              }
+            }
+            if (a > G.outer - 0.7) nx = sd2 * (G.outer - 0.7);
+          }
+        } else {
+          const lim = w.half;
+          if (Math.abs(nx) > lim) nx = Math.sign(nx) * Math.max(lim, Math.min(Math.abs(nx), ax) - dt2 * 9);
         }
-      } else {
+        S.x = nx;
+      }
+      if (!scE) {
         if (S.inSc) {
           S.inSc = false;
           const done = TR.events.find((e) => e.type === "shortcut" && e.taken && !e.done && P2 >= e.s1);
@@ -17388,6 +17439,10 @@ function parallelTraverse(a, b, callback) {
         if (!d2.keepL) d2.l = pick([-1, 1]) * rnd(d2.lMin, d2.lMax);
       }
       place(d2.m, d2.s, d2.l, d2.y, 0);
+      if (S.phase === "river") {
+        const hid = d2.l * d2.l > 64 && scBlock(d2.s, d2.l);
+        d2.m.visible = !hid && d2.tv !== false;
+      }
     }
     for (const p2 of props) {
       const vis = p2.s > P2 - 40 && p2.s < P2 + 290;
@@ -17643,7 +17698,7 @@ function parallelTraverse(a, b, callback) {
         hud();
       }
     }
-    player.position.set(S.x, S.y, 0);
+    player.position.set(S.x, S.y + (S.phase === "river" ? wLift(S.x) : 0), 0);
     if (S.phase === "river" && S.sink >= 0) {
       const k = sstep(S.sink / 1.3), d2 = sstep((S.sink - 1) / 2.2);
       player.position.y = -d2 * 1.6;
@@ -17742,8 +17797,9 @@ function parallelTraverse(a, b, callback) {
       camPos.set(S.x - 3 - k * 5, 5.4 - k * 2.8, 10.5 - k * 4);
       look.set(S.x + k * 3, 1.2 + k * 0.2, -14 + k * 13);
     } else {
-      W(camPos, P2 - 10.5 - (S.chase ? 2.5 : 0), S.x * 0.6 - (S.lean || 0) * 1.2, S.phase === "river" ? 5.4 : S.chase ? 6.6 : 4.6);
-      W(look, P2 + 14, S.x * 0.35 + (S.lean || 0) * 1.6, 1.4);
+      S.camK = (S.camK || 0.6) + ((Math.abs(S.x) > 7 ? 0.92 : 0.6) - (S.camK || 0.6)) * Math.min(1, dt2 * 2);
+      W(camPos, P2 - 10.5 - (S.chase ? 2.5 : 0), S.x * S.camK - (S.lean || 0) * 1.2, S.phase === "river" ? 5.4 : S.chase ? 6.6 : 4.6);
+      W(look, P2 + 14, S.x * (S.camK - 0.25) + (S.lean || 0) * 1.6, 1.4);
     }
     camera.position.lerp(camPos, Math.min(1, dt2 * (cine ? 2.5 : 4.5)));
     S.dmgFlash = Math.max(0, (S.dmgFlash || 0) - dt2 * 1.6);
@@ -18437,6 +18493,14 @@ vec2 waveG(float x, float s) {
   };
   let boatProps = [];
   const scAt = (s, pad = 0) => TR.events.find((e) => e.type === "shortcut" && s > e.s0 - pad && s < e.s1);
+  const _scG = { inner: 0, outer: 0, c: 0 };
+  const wLift = (l2) => 0.5 * sstep((Math.abs(l2) - 9.2) / 2.2);
+  const scWaterM = new sd({ color: 3824204, roughness: 0.14, metalness: 0.25, normalMap: T.waterN, normalScale: new ti(0.6, 0.6), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const scMudM = mat(5127722, { roughness: 1 });
+  const scBlock = (s, l2) => TR.events.some((e) => e.type === "shortcut" && s > e.s0 - 3 && s < e.s1 + 3 && l2 * e.side > 0 && (() => {
+    const G = scGeo(e, s);
+    return Math.abs(l2) > G.inner - 1.8 && Math.abs(l2) < G.outer + 2.5 && Math.abs(l2) > 8.4;
+  })());
   const FAN_C = [14721056, 2779827, 13119530, 3115594, 15790320, 9054858, 16742938];
   const inEvent = (s, d2) => TR.events.some((e) => e.type === "village" && Math.abs(e.s - s) < d2 + 20 || e.type === "cascade" && s > e.s - d2 - 20 && s < e.s + e.len + d2);
   const inRapids = (s) => TR.events.some((e) => e.type === "rapids" && s > e.s0 && s < e.s1);
