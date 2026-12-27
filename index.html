@@ -289,6 +289,11 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
 #say{top:76px!important;bottom:auto!important;transform:translate(-50%,-10px);max-width:min(460px,60vw);font-size:12.5px;padding:6px 11px}
 #say.on{transform:translate(-50%,0)}
 @media (pointer:coarse) and (max-width:700px){#say{top:244px!important;width:max-content;max-width:86vw;font-size:11.5px;padding:5px 9px}}
+/* kilométrage sous la carte, annonce d'étape sous les tambours */
+.col.r .prog{display:block!important;position:static!important;transform:none!important;left:auto;top:auto;width:150px!important;max-width:150px;box-sizing:border-box;margin:6px 0 0 auto;border-radius:14px;padding:5px 9px 7px!important;clip-path:none}
+.col.r .prog .small{font-size:9.5px;line-height:1.25;letter-spacing:.02em}
+.banner.cd{top:calc(max(26%,270px) + 78px)}
+@media (pointer:coarse) and (max-width:700px){.col.r .prog{width:140px!important;max-width:140px}.banner.cd{top:338px}}
 </style>
 </head>
 <body class="river">
@@ -309,9 +314,9 @@ button:disabled{background:rgba(247,234,208,.08);color:rgba(247,234,208,.45);bor
       <button class="pause" id="pauseBtn" aria-label="Pause">II</button>
     </div>
     <div class="pill" id="mapBox"><canvas id="map" aria-label="Carte du parcours"></canvas><div class="small"><span style="color:#ff8a1a">● Port</span><span style="color:var(--cy)">■ Cascade</span><span style="color:var(--yel)">■ Rapides</span><span style="color:#2ee67f">■ Raccourci</span></div></div>
+    <div class="prog pill"><div class="small" id="phase">Étape 1</div><div class="bar" id="pbar"><i id="bar"></i></div></div>
   </div>
 </div>
-<div class="prog pill"><div class="small" id="phase">Étape 1</div><div class="bar" id="pbar"><i id="bar"></i></div></div>
 <div id="stam" class="pill"><div class="small">Endurance · Sprint</div><div class="bar"><i id="stambar" style="width:100%"></i></div></div>
 <div id="spd">0<small>KM/H</small></div>
 <div id="lights" aria-hidden="true"><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div></div>
@@ -16095,6 +16100,7 @@ function parallelTraverse(a, b, callback) {
   }, banner = function(t2, s, ms2 = 1800) {
     if (typeof t2 === "string" && /^(Crocodile|Cascade|Rapides|Raccourci|En route|Port de|Un buffle)/.test(t2)) return;
     const b = $2("banner");
+    b.classList.toggle("cd", S.count > 0);
     b.innerHTML = "";
     b.append(t2);
     if (s) {
@@ -16235,11 +16241,12 @@ function parallelTraverse(a, b, callback) {
     return g;
   }, dockSign = function(sd2) {
     const g = new Wl(), sp2 = new vc(new rc({ map: dockSignTex[sd2 > 0 ? 1 : 0], transparent: true, depthWrite: false, fog: false }));
-    sp2.scale.set(7.6, 2.97, 1);
+    sp2.scale.set(5, 1.95, 1);
+    sp2.material.opacity = 0.78;
     g.add(sp2);
     const pole = new Xs(new su(0.05, 0.05, 2.6, 6), new es({ color: 15913323, transparent: true, opacity: 0.6 }));
-    pole.position.y = -2.8;
-    pole.scale.y = 1.6;
+    pole.position.y = -2.1;
+    pole.scale.y = 1.2;
     g.add(pole);
     g.userData.sp = sp2;
     return g;
@@ -16247,7 +16254,7 @@ function parallelTraverse(a, b, callback) {
     const sd2 = v.side;
     {
       const s = dockSign(sd2);
-      prop(s, v.s - 4, sd2 * 7.6, 4.4, 0);
+      prop(s, v.s - 4, sd2 * 8, 3.4, 0);
       v.sign = s;
     }
     prop(dockModel(), v.s, sd2 * 10.6, 0, Math.PI / 2);
