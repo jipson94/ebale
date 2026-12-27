@@ -209,6 +209,8 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 @media (pointer:coarse) and (max-width:700px){#obj{top:auto;bottom:96px;min-width:min(300px,84vw);font-size:13px}#say{top:auto;bottom:232px}#lights{top:276px!important;transform:translateX(-50%) scale(.85)!important;transform-origin:top center}#toast{top:auto;bottom:300px;max-width:88vw;white-space:normal;text-align:center;font-size:13px}}
 #towerL li em{white-space:nowrap}
 @keyframes heal{0%{box-shadow:0 0 0 0 rgba(62,240,142,.9);transform:scale(1.08)}100%{box-shadow:0 0 0 14px rgba(62,240,142,0);transform:scale(1)}}.heal{animation:heal .8s ease-out}
+.touch .dg{font-size:11px;background:linear-gradient(180deg,#ffb347,#d9661a);border-color:#fff}body.river .touch .dg{display:none}
+#chaseW{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(200,40,20,.85);color:#fff;font:700 14px var(--hd,system-ui);padding:8px 16px;border-radius:99px;box-shadow:0 0 24px rgba(255,60,20,.6)}
 </style>
 </head>
 <body class="river">
@@ -242,17 +244,18 @@ button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);box
 <div id="fade"></div>
 <div id="hit"></div>
 <div id="flash"></div>
+<div id="chaseW">⚠ Le buffle est derrière toi !</div>
 
 <div class="touch">
-  <button id="tl" aria-label="Gauche">◀</button><button class="act" id="tj" aria-label="Action">Sprint</button><button id="tr" aria-label="Droite">▶</button>
+  <button id="tl" aria-label="Gauche">◀</button><button class="act" id="tj" aria-label="Action">Sprint</button><button class="dg" id="td" aria-label="Esquiver">Esquive</button><button id="tr" aria-label="Droite">▶</button>
 </div>
 
 <div class="ov" id="start">
   <div class="card">
     <div class="tag">COURSE DE PIROGUES</div>
     <h1>EBALE</h1>
-    <p class="sub">Course de pirogues sur le fleuve, puis évasion en forêt.</p>
-    <p class="small keys hint">← → diriger · Espace : sprint / saut · P : pause</p>
+    <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p>
+    <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive · P : pause</p>
     <p class="small" id="load">Chargement du jeu…</p>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
     <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p>
@@ -14789,6 +14792,169 @@ function parallelTraverse(a, b, callback) {
     g.rotation.y = Math.PI;
     g.scale.setScalar(1.15);
     return g;
+  }, archer = function(side) {
+    const g = poacher();
+    const u2 = g.userData;
+    g.userData.side = side;
+    g.traverse((c2) => {
+      if (c2.isMesh && c2.geometry && c2.geometry.type === "CylinderGeometry" && c2.parent && c2.parent.children.length === 2 && c2.geometry.parameters.height === 0.9) c2.parent.visible = false;
+    });
+    const bow = new Wl();
+    const arc = mesh(new Ku(0.55, 0.03, 6, 20, Math.PI), mat(5911832, { roughness: 0.8 }));
+    arc.rotation.z = -Math.PI / 2;
+    bow.add(arc);
+    const str = mesh(new su(6e-3, 6e-3, 1.1, 4), mat(15261904));
+    bow.add(str);
+    if (u2.rig && u2.bones.LeftHand) {
+      g.updateMatrixWorld(true);
+      attachToBone(u2.bones.LeftHand, bow, u2.bones.LeftHand.getWorldPosition(new Ui()));
+      setAnim(g, "idle", { t0: rnd(0, 3) });
+    } else {
+      bow.position.set(0.45, 1.4, 0.3);
+      g.add(bow);
+    }
+    g.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    return g;
+  }, arrowMesh = function() {
+    const g = new Wl();
+    const sh2 = mesh(new su(0.018, 0.018, 1, 5), mat(9071162));
+    sh2.rotation.x = Math.PI / 2;
+    g.add(sh2);
+    const tip = mesh(new au(0.05, 0.16, 6), mat(2763306, { metalness: 0.6 }));
+    tip.rotation.x = Math.PI / 2;
+    tip.position.z = 0.56;
+    g.add(tip);
+    for (let k = 0; k < 2; k++) {
+      const f = mesh(new ma(0.02, 0.18), new sd({ color: 16730666, emissive: 11149328, side: p }));
+      f.scale.x = 6;
+      f.rotation.set(0, 0, k * Math.PI / 2);
+      f.position.z = -0.45;
+      g.add(f);
+    }
+    const tr2 = new Xs(new su(4e-3, 0.03, 2.2, 5), new es({ color: 16773328, transparent: true, opacity: 0.35, depthWrite: false }));
+    tr2.rotation.x = Math.PI / 2;
+    tr2.position.z = -1.5;
+    g.add(tr2);
+    return g;
+  }, stepArcher = function(o, m, dt2, playing) {
+    if (m.userData.rig && o.mesh.visible) stepRig(m, dt2);
+    const d2 = o.s - P2;
+    if (playing && !o.shot && d2 < 26 && d2 > 6) {
+      o.shot = 1;
+      const ti2 = 0.85 + Math.random() * 0.25, v = Math.max(8, S.v || baseSpeed());
+      const ts2 = P2 + v * ti2, tl2 = S.x + rnd(-0.3, 0.3);
+      const a = add(arrowMesh(), { kind: "arrow", s: o.s, l: o.l, y0: 1.25, vs: (ts2 - o.s) / ti2, vl: (tl2 - o.l) / ti2, life: ti2 + 1.2, w: 0.3, d: 0.3 });
+      a.inner.rotation.y = Math.atan2(-a.vl, -a.vs) + Math.PI;
+      sfx.bow();
+      a.inner.scale.setScalar(1.8);
+      if (!SV.dodgeTip) {
+        SV.dodgeTip = 1;
+        persist();
+        toast("Fl\xE8che ! Appuie sur \xAB Esquive \xBB (\u2193) pour te baisser");
+      }
+    }
+  }, stepArrow = function(o, m, dt2, playing, i) {
+    o.s += o.vs * dt2;
+    o.l += o.vl * dt2;
+    o.life -= dt2;
+    place(o.mesh, o.s, o.l, 0, 0);
+    m.position.y = o.y0;
+    if (o.life <= 0 || Math.abs(o.l) > 12) {
+      scene.remove(o.mesh);
+      objs.splice(i, 1);
+      return;
+    }
+    if (playing && !o.done && Math.abs(o.s - P2) < 0.9 && Math.abs(o.l - S.x) < 0.6 && S.y < 1.6) {
+      if (S.dodge > 0) {
+        o.done = true;
+        S.score += 40;
+        toast("Esquiv\xE9 ! +40");
+        sfx.whoosh();
+      } else {
+        o.done = true;
+        scene.remove(o.mesh);
+        objs.splice(i, 1);
+        hurt();
+        hud();
+      }
+    }
+  }, buffalo = function() {
+    const g = new Wl(), hide = mat(2761248, { roughness: 1 }), horn = mat(10127984, { roughness: 0.6 });
+    const body = mesh(new Zu(0.9, 16, 12), hide);
+    body.scale.set(0.85, 0.85, 1.55);
+    body.position.y = 1.35;
+    g.add(body);
+    const hump = mesh(new Zu(0.6, 12, 10), hide);
+    hump.position.set(0, 1.85, 0.6);
+    g.add(hump);
+    const head = new Wl();
+    head.position.set(0, 1.3, 1.55);
+    g.add(head);
+    const hd = mesh(new qs(0.6, 0.6, 0.8), hide);
+    hd.position.z = 0.2;
+    head.add(hd);
+    const muz = mesh(new qs(0.5, 0.4, 0.3), mat(1709074));
+    muz.position.set(0, -0.12, 0.65);
+    head.add(muz);
+    for (const s of [-1, 1]) {
+      const h2 = mesh(new Ku(0.42, 0.09, 6, 12, Math.PI * 0.9), horn);
+      h2.position.set(s * 0.32, 0.32, 0.05);
+      h2.rotation.set(0, s > 0 ? 0 : Math.PI, -0.3);
+      head.add(h2);
+      const e = mesh(new Zu(0.05, 6, 6), mat(16726554, { emissive: 8392704 }));
+      e.position.set(s * 0.22, 0.12, 0.6);
+      head.add(e);
+    }
+    g.userData.legs = [];
+    for (const [x, z] of [[-0.42, 0.8], [0.42, 0.8], [-0.42, -0.8], [0.42, -0.8]]) {
+      const l2 = new Wl();
+      l2.position.set(x, 1.05, z);
+      const lg = mesh(new su(0.12, 0.09, 1.05, 8), hide);
+      lg.position.y = -0.52;
+      l2.add(lg);
+      g.add(l2);
+      g.userData.legs.push(l2);
+    }
+    g.userData.head = head;
+    g.scale.setScalar(1.1);
+    return g;
+  }, startChase = function() {
+    S.chase = { d: 13, t: 0, dur: 14 + Math.min(6, SV.stage), g: buffalo() };
+    shadowAll(S.chase.g);
+    scene.add(S.chase.g);
+    banner("Un buffle te charge !", "Cours sans t\u2019arr\xEAter : chaque obstacle le rapproche", 2200);
+    play("hippo", 1, 0.6) || sfx.hit();
+    S.shake = 0.5;
+  }, stepChase = function(dt2, playing) {
+    const c2 = S.chase;
+    if (!c2) return;
+    c2.t += dt2;
+    if (playing) {
+      c2.d += ((S.slow > 0 ? -7.5 : -0.35) + (c2.t > c2.dur ? 9 : 0)) * dt2;
+      c2.d = Math.min(c2.d, 30);
+    }
+    if (playing && c2.d < 1.6) {
+      hurt();
+      c2.d = 9;
+      S.shake = 0.7;
+      toast("Le buffle t\u2019a encorn\xE9 !");
+    }
+    if (c2.t > c2.dur && c2.d > 26) {
+      scene.remove(c2.g);
+      S.chase = null;
+      toast("Le buffle abandonne la poursuite");
+      return;
+    }
+    const k = c2.t * 13, g = c2.g;
+    c2.side = c2.side || (S.x > 0 ? -1 : 1);
+    c2.lx = (c2.lx ?? S.x + c2.side * 2.4) + (S.x + c2.side * 2.3 - (c2.lx ?? S.x)) * Math.min(1, dt2 * 3);
+    W(g.position, P2 - c2.d, c2.lx, 0);
+    g.rotation.set(Math.sin(k) * 0.04, yaw(P2 - c2.d), 0, "YXZ");
+    g.userData.legs.forEach((l2, i) => {
+      l2.rotation.x = Math.sin(k + (i % 2 ? Math.PI : 0) + (i > 1 ? 1.2 : 0)) * 0.7;
+    });
+    g.userData.head.rotation.x = 0.25 + Math.sin(k * 0.5) * 0.12;
+    $2("chaseW").style.opacity = c2.d < 6 ? 1 : 0;
   }, animal = function() {
     const kind = pick(["gorille", "perroquet", "pangolin"]);
     const g = new Wl();
@@ -15156,7 +15322,7 @@ function parallelTraverse(a, b, callback) {
       return ramp * (amp * Math.sin(s / 140 + a) + amp * 0.5 * Math.sin(s / 77 + b) + amp * 0.16 * Math.sin(s / 41 + c2)) - ramp * amp * Math.sin(a) * 0;
     };
   }, genRiver = function(n) {
-    const len = Math.min(950 + 150 * n, 2200), ev = [];
+    const len = Math.min(1300 + 200 * n, 3e3), ev = [];
     const nv = DAILY ? 0 : n >= 3 ? 3 : 2, names = [...VILLAGES].sort(() => trng() - 0.5);
     for (let i = 0; i < nv; i++) ev.push({ type: "village", s: Math.round(len * (i + 1) / (nv + 1) + trnd(-60, 60)), side: i % 2 ? -1 : 1, name: names[i], price: Math.round(trnd(400, 720) / 10) * 10 });
     const span = (e) => [e.s0 ?? e.s, e.s1 ?? e.s + (e.len || 0)];
@@ -15164,7 +15330,7 @@ function parallelTraverse(a, b, callback) {
       const [a, b] = span(e);
       return s < a - d2 || s > b + d2;
     });
-    const nsc = n >= 4 ? 2 : 1;
+    const nsc = n >= 4 ? 3 : 2, sd0 = tpick([-1, 1]);
     for (let i = 0, tries = 0; i < nsc && tries < 300; tries++) {
       const L2 = Math.round(trnd(130, 190)), s0 = Math.round(trnd(230, len - L2 - 170));
       const ok = s0 > 220 && s0 + L2 < len - 160 && ev.every((e) => {
@@ -15173,7 +15339,7 @@ function parallelTraverse(a, b, callback) {
         return s0 + L2 < a - d2 || s0 > b + d2;
       });
       if (ok) {
-        ev.push({ type: "shortcut", s0, s1: s0 + L2, side: tpick([-1, 1]) });
+        ev.push({ type: "shortcut", s0, s1: s0 + L2, side: i % 2 ? -sd0 : sd0 });
         i++;
       }
     }
@@ -15216,6 +15382,8 @@ function parallelTraverse(a, b, callback) {
     TR.cx = makeCurve(Math.min(12 + n * 2, 22), rnd(0, 6));
     TR.h = () => 0;
     TR.events = [{ type: "hamlet", s: Math.round(TR.len * 0.45), side: pick([-1, 1]) }];
+    for (let s = 40, i = 0; s < TR.len - 30; s += rnd(150, 210), i++) if (Math.abs(s - TR.len * 0.45) > 40) TR.events.push({ type: "fans", s: Math.round(s), side: i % 2 ? 1 : -1, l0: 6.6 });
+    TR.events.push({ type: "fans", s: TR.len - 20, side: 1, l0: 6.6 }, { type: "fans", s: TR.len - 14, side: -1, l0: 6.6 });
   }, ribbon = function(cols, material, tile, recv = true, range = null) {
     const n = cols.length, geo = new As(), ROWS = range ? range[2] : ROWS_D;
     const pos = new Float32Array(ROWS * n * 3), uv = new Float32Array(ROWS * n * 2), idx = [];
@@ -15534,26 +15702,100 @@ function parallelTraverse(a, b, callback) {
     props = [];
     boatProps = [];
   }, finishLine = function() {
-    const g = new Wl();
-    const pole = mat(15261904, { roughness: 0.6 });
+    const g = new Wl(), wood = mat(4860436, { roughness: 0.9 }), dark = mat(2364426, { roughness: 0.9 }), leaf2 = mat(4160042, { roughness: 0.8, side: p });
     for (const s of [-1, 1]) {
-      const p2 = mesh(new su(0.12, 0.14, 6.5, 8), pole);
-      p2.position.set(s * 9, 3, 0);
-      g.add(p2);
+      const post = new Wl();
+      post.position.x = s * 9.2;
+      g.add(post);
+      const p2 = mesh(new su(0.28, 0.36, 6.6, 10), wood);
+      p2.position.y = 3.3;
+      post.add(p2);
+      for (let k = 0; k < 5; k++) {
+        const r = mesh(new Ku(0.33, 0.05, 6, 14), k % 2 ? mat(14196768) : mat(12071450));
+        r.rotation.x = Math.PI / 2;
+        r.position.y = 1 + k * 1.1;
+        post.add(r);
+      }
+      const mask = mesh(new Zu(0.42, 12, 10), dark);
+      mask.scale.set(0.8, 1.15, 0.45);
+      mask.position.set(0, 4.3, 0.3);
+      post.add(mask);
+      for (const ex of [-0.13, 0.13]) {
+        const e = mesh(new Zu(0.06, 8, 6), mat(15787720));
+        e.position.set(ex, 4.4, 0.48);
+        post.add(e);
+      }
+      for (let k = 0; k < 7; k++) {
+        const f = mesh(new ma(0.5, 2.4, 1, 3), leaf2);
+        f.position.y = 6.9;
+        f.rotation.set(0.9, k / 7 * Math.PI * 2, 0, "YXZ");
+        f.geometry.translate(0, 1.1, 0);
+        post.add(f);
+      }
+      for (let k = 0; k < 2; k++) {
+        const d2 = new Wl();
+        const body = mesh(new su(0.42, 0.26, 1.1, 14), mat(6961688, { roughness: 0.7 }));
+        body.position.y = 0.55;
+        d2.add(body);
+        const skin = mesh(new su(0.43, 0.43, 0.04, 14), mat(15259312));
+        skin.position.y = 1.11;
+        d2.add(skin);
+        d2.position.set(s * (k ? 0.9 : -0.9) - s * 0, 0, 1.1 + k * 0.4);
+        post.add(d2);
+      }
     }
     const c2 = document.createElement("canvas");
-    c2.width = 512;
-    c2.height = 64;
+    c2.width = 1024;
+    c2.height = 128;
     const x = c2.getContext("2d");
-    for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) {
-      x.fillStyle = (i + j) % 2 ? "#111" : "#fff";
-      x.fillRect(i * 16, j * 16, 16, 16);
+    const cols = ["#e8a317", "#b8321a", "#1f7a3a", "#111", "#f2d16b"];
+    for (let i = 0; i < 64; i++) {
+      x.fillStyle = cols[i % 5];
+      x.fillRect(i * 16, 0, 16, 128);
     }
+    for (let i = 0; i < 32; i++) {
+      x.fillStyle = i % 2 ? "#111" : "#f2d16b";
+      x.beginPath();
+      x.moveTo(i * 32, 0);
+      x.lineTo(i * 32 + 16, 16);
+      x.lineTo(i * 32 + 32, 0);
+      x.fill();
+      x.beginPath();
+      x.moveTo(i * 32, 128);
+      x.lineTo(i * 32 + 16, 112);
+      x.lineTo(i * 32 + 32, 128);
+      x.fill();
+    }
+    x.fillStyle = "rgba(30,14,6,.88)";
+    x.fillRect(250, 22, 524, 84);
+    x.strokeStyle = "#f2d16b";
+    x.lineWidth = 5;
+    x.strokeRect(250, 22, 524, 84);
+    x.fillStyle = "#f7e7b8";
+    x.font = "bold 62px system-ui,sans-serif";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText("ARRIV\xC9E", 512, 66);
     const t2 = new Uh(c2);
     t2.colorSpace = qe;
-    const b = new Xs(new ma(18, 1.4), new sd({ map: t2, side: p, roughness: 0.8 }));
-    b.position.y = 5.8;
+    const b = new Xs(new ma(18, 2.2, 24, 1), new sd({ map: t2, side: p, roughness: 0.85 }));
+    {
+      const a = b.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) a.setY(i, a.getY(i) - (1 - (a.getX(i) / 9) ** 2) * 0.5);
+      a.needsUpdate = true;
+    }
+    b.position.y = 5.6;
     g.add(b);
+    const rope = mesh(new su(0.04, 0.04, 18.4, 6), mat(13148778));
+    rope.rotation.z = Math.PI / 2;
+    rope.position.y = 6.75;
+    g.add(rope);
+    for (let i = 0; i < 11; i++) {
+      const xx = -7.5 + i * 1.5, cal = mesh(new Zu(0.22, 10, 8), mat(i % 2 ? 13144106 : 10115610, { roughness: 0.6 }));
+      cal.scale.y = 1.25;
+      cal.position.set(xx, 4.15 - (1 - (xx / 9) ** 2) * 0.5, 0.05);
+      g.add(cal);
+    }
     return g;
   }, buildVillage = function(v) {
     const sd2 = v.side;
@@ -15676,12 +15918,12 @@ function parallelTraverse(a, b, callback) {
       if (p2.userData.rig) {
         setAnim(p2, i % 2 ? "jump" : "idle", { ts: rnd(0.75, 1.1), t0: rnd(0, 1) });
       }
-      prop(p2, e.s + (i - n / 2) * 1.6 + rnd(-0.4, 0.4), e.side * rnd(9.4, 10.6), 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      prop(p2, e.s + (i - n / 2) * 1.6 + rnd(-0.4, 0.4), e.side * (e.l0 || 9.4) + e.side * rnd(0, 1.2), 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
       e.people.push(p2);
     }
     for (let i = 0; i < 2; i++) {
       const f = flag(pick(FAN_C));
-      prop(f, e.s + (i ? 3 : -3), e.side * 10.2, 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      prop(f, e.s + (i ? 3 : -3), e.side * ((e.l0 || 9.4) + 0.8), 0, e.side > 0 ? -Math.PI / 2 : Math.PI / 2);
       e.flags.push(f);
     }
   }, buildHamlet = function(e) {
@@ -15740,13 +15982,19 @@ function parallelTraverse(a, b, callback) {
     }
   }, spawnForest = function(s) {
     if (TR.events.some((e) => e.type === "hamlet" && Math.abs(e.s - s) < 20)) return;
+    if (S.chase) {
+      if (Math.random() < 0.5) add(log(9.5), { kind: "bad", s, l: 0, w: 5, d: 0.5, h: 0.95, y0: 0.45 });
+      return;
+    }
     const half = worlds.forest.half, r = Math.random();
     if (r < 0.22) add(log(9.5), { kind: "bad", s, l: 0, w: 5, d: 0.5, h: 0.95, y0: 0.45 });
     else if (r < 0.42) {
       const n = Math.random() < 0.5 ? 2 : 1;
       for (let i = 0; i < n; i++) add(trap(), { kind: "bad", s, l: rnd(-half, half), w: 0.75, d: 0.75, h: 0.5, y0: 0.05 });
-    } else if (r < 0.6) add(poacher(), { kind: "bad", s, l: rnd(-half, half), w: 0.7, d: 0.6, y0: 0, walker: rnd(1.2, 2.4) * pick([-1, 1]) });
-    else if (r < 0.78) add(cage(), { kind: "cage", pts: 150, s, l: rnd(-half + 0.5, half - 0.5), w: 1, d: 1, y0: 0 });
+    } else if (r < 0.6) {
+      const sd2 = pick([-1, 1]);
+      add(archer(sd2), { kind: "archer", s, l: sd2 * (half + 1.9), w: 0, d: 0, y0: 0 });
+    } else if (r < 0.78) add(cage(), { kind: "cage", pts: 150, s, l: rnd(-half + 0.5, half - 0.5), w: 1, d: 1, y0: 0 });
     else {
       const l2 = rnd(-half, half);
       for (let i = 0; i < 4; i++) add(mango(), { kind: "good", pts: 25, s: s + i * 3.2, l: l2, w: 0.6, d: 0.6, y0: 1.2, spin: 1 });
@@ -16134,7 +16382,7 @@ function parallelTraverse(a, b, callback) {
     persist();
     sfx.coin();
     hud();
-    banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars)}${"\u2606".repeat(3 - stars)}  \xB7  ${fmt(prize + bonus)} F gagn\xE9s \xB7 direction la for\xEAt`, 3200);
+    banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars)}${"\u2606".repeat(3 - stars)}  \xB7  ${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}`, 3200);
     objs.forEach((o) => scene.remove(o.mesh));
     objs = [];
     S.cine = 0;
@@ -16143,7 +16391,13 @@ function parallelTraverse(a, b, callback) {
     clearAll();
     genForest(SV.stage);
     applyWorld("forest");
-    for (const e of TR.events) if (e.type === "hamlet") buildHamlet(e);
+    for (const e of TR.events) {
+      if (e.type === "hamlet") buildHamlet(e);
+      if (e.type === "fans") buildFans(e);
+    }
+    if (S.chase) scene.remove(S.chase.g);
+    S.chase = null;
+    S.chaseAt = TR.len * rnd(0.5, 0.62);
     S.nextSpawn = 30;
     S.cine = -1;
     S.trans = 1.6;
@@ -16488,6 +16742,22 @@ function parallelTraverse(a, b, callback) {
   }, stepCine = function(dt2) {
     S.cine += dt2;
     const c2 = S.cine, u2 = hero.userData;
+    if (!FOREST_ON) {
+      paddlePose(hero, c2 * 5, 1, !!boat.userData.motor);
+      if (c2 > 3.4 && !S.ending) {
+        S.ending = true;
+        openShop({ title: "Port de " + pick(VILLAGES), sub: `\xC9tape ${SV.stage} termin\xE9e : vends ton poisson et pr\xE9pare la suivante.`, price: Math.round(rnd(380, 600) / 10) * 10, leave: `Partir pour l\u2019\xE9tape ${SV.stage + 1}`, onLeave: () => {
+          SV.stage++;
+          persist();
+          fade(true);
+          setTimeout(() => {
+            startRace();
+            fade(false);
+          }, 600);
+        } });
+      }
+      return Math.max(0, 1 - c2 / 1.8);
+    }
     if (c2 < 2.2) S.x += (7.4 - S.x) * Math.min(1, dt2 * 1.6);
     if (c2 < 1.8) paddlePose(hero, c2 * 6.5, 1, !!boat.userData.motor);
     else if (c2 < 2.6) {
@@ -16827,7 +17097,13 @@ function parallelTraverse(a, b, callback) {
         }
       }
       S.bvx = (S.bvx || 0) * Math.exp(-dt2 * 3.5);
+      if (S.phase === "forest" && !S.chase && S.chaseAt && P2 > S.chaseAt) {
+        S.chaseAt = 0;
+        startChase();
+      }
       if (S.phase === "forest") {
+        S.dodge = Math.max(0, (S.dodge || 0) - dt2);
+        S.dodgeCd = Math.max(0, (S.dodgeCd || 0) - dt2);
         S.fT = (S.fT || 0) + dt2;
         S.vy -= 32 * dt2;
         S.y = Math.max(0, S.y + S.vy * dt2);
@@ -16876,6 +17152,12 @@ function parallelTraverse(a, b, callback) {
     WU.uCx.value = cxP;
     WU.uAmp.value += ((S.phase === "river" && inRapids(P2) ? 2.1 : 1) * (1 + WX.r * 0.5) - WU.uAmp.value) * Math.min(1, dt2);
     stepWeather(dt2, active || !S.running ? mv : 0, playing);
+    if (S.phase === "forest") stepChase(dt2, playing);
+    else if (S.chase) {
+      scene.remove(S.chase.g);
+      S.chase = null;
+    }
+    if (!S.chase) $2("chaseW").style.opacity = 0;
     if (S.phase === "river" && active) {
       stepRivals(dt2, playing);
       boatCollide(dt2, active && !cine && !sinking);
@@ -16997,6 +17279,15 @@ function parallelTraverse(a, b, callback) {
       }
       if (o.kind === "croc") {
         stepCroc(o, m, dt2, playing);
+        continue;
+      }
+      if (o.kind === "archer") {
+        place(o.mesh, o.s, o.l, 0, 0);
+        stepArcher(o, m, dt2, playing);
+        continue;
+      }
+      if (o.kind === "arrow") {
+        stepArrow(o, m, dt2, playing, i);
         continue;
       }
       if (o.jumpFish) {
@@ -17176,7 +17467,9 @@ function parallelTraverse(a, b, callback) {
     } else {
       u2.paddle.visible = false;
       if (u2.rig) {
-        hero.position.y = 0;
+        const dg = S.dodge > 0 ? Math.sin(Math.min(1, (0.65 - S.dodge) / 0.65) * Math.PI) : 0;
+        hero.position.y = -dg * 0.55;
+        hero.rotation.x = dg * 0.75;
         if (S.y > 0) setAnim(hero, "jump", { t0: 0.45, once: true, ts: 1.3, fade: 0.1 });
         else setAnim(hero, "run", { ts: playing ? 0.9 + v * 0.01 : 0.6 });
       } else {
@@ -17200,7 +17493,7 @@ function parallelTraverse(a, b, callback) {
       camPos.set(S.x - 3 - k * 5, 5.4 - k * 2.8, 10.5 - k * 4);
       look.set(S.x + k * 3, 1.2 + k * 0.2, -14 + k * 13);
     } else {
-      W(camPos, P2 - 10.5, S.x * 0.6 - (S.lean || 0) * 1.2, S.phase === "river" ? 5.4 : 4.6);
+      W(camPos, P2 - 10.5 - (S.chase ? 2.5 : 0), S.x * 0.6 - (S.lean || 0) * 1.2, S.phase === "river" ? 5.4 : S.chase ? 6.6 : 4.6);
       W(look, P2 + 14, S.x * 0.35 + (S.lean || 0) * 1.6, 1.4);
     }
     camera.position.lerp(camPos, Math.min(1, dt2 * (cine ? 2.5 : 4.5)));
@@ -17813,6 +18106,12 @@ vec2 waveG(float x, float s) {
       tone(70, 0.5, "sawtooth", 0.12);
       tone(55, 0.6, "square", 0.06);
     }
+  }, bow: () => {
+    tone(320, 0.05, "triangle", 0.08);
+    setTimeout(() => tone(900, 0.12, "sine", 0.05), 30);
+  }, whoosh: () => {
+    tone(420, 0.18, "sine", 0.06);
+    setTimeout(() => tone(220, 0.15, "sine", 0.05), 70);
   }, thunder: (v) => {
     if (!play("thunder", v, rnd(0.85, 1.1))) {
       tone(55, 1.2, "sawtooth", 0.12 * v);
@@ -17926,6 +18225,7 @@ vec2 waveG(float x, float s) {
       $2("resume").focus();
     }
   };
+  const FOREST_ON = false;
   const BOAT_L = 5.5, BOAT_W = 1.35;
   const clock = new Ap();
   let hudT = 0;
@@ -17946,6 +18246,12 @@ vec2 waveG(float x, float s) {
   const _fogC = new Kr(), _stormC = new Kr(4871520);
   const tagV = new Ui();
   let fpsT = 0, fpsN = 0;
+  const dodge = () => {
+    if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.cine >= 0 || S.dodge > 0 || (S.dodgeCd || 0) > 0) return;
+    S.dodge = 0.65;
+    S.dodgeCd = 0.95;
+    sfx.whoosh();
+  };
   const jump = () => {
     if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.y > 0 || S.cine >= 0) return;
     S.vy = bikeS().jump;
@@ -17963,6 +18269,8 @@ vec2 waveG(float x, float s) {
     else if (k === "arrowright" || k === "d") keys.r = true;
     else if (k === " " || k === "arrowup" || k === "w" || k === "z") {
       if (!e.repeat) actDown();
+    } else if (k === "arrowdown" || k === "s" || k === "shift") {
+      if (!e.repeat) dodge();
     } else if (k === "p" || k === "escape") pause(!S.paused);
     else return;
     e.preventDefault();
@@ -17993,6 +18301,10 @@ vec2 waveG(float x, float s) {
   hold("tl", "l");
   hold("tr", "r");
   hold("tj", "act");
+  $2("td").addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    dodge();
+  });
   const zones = /* @__PURE__ */ new Map();
   const syncZones = () => {
     const v = [...zones.values()];
