@@ -349,6 +349,8 @@ html.intro .ov,html.intro .hud,html.intro #tags,html.intro #metag{opacity:0!impo
 #introSkip{position:absolute;right:16px;bottom:calc(11vh + 14px);pointer-events:auto;font:700 14px var(--bd);color:#f7ead0;background:rgba(12,6,3,.55);border:1px solid rgba(242,209,107,.4);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:0;box-shadow:none;width:auto}
 #introOv h1::after,#introOv h1::before{content:none!important;display:none!important}html.intro .touch,html.intro #tj{opacity:0!important;pointer-events:none!important}#introOv::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 45%,rgba(10,5,2,.55),transparent 70%)}
 #resOv{z-index:32;background:rgba(20,11,4,.82)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#resOv .ncard{background:linear-gradient(180deg,#4a2c14,#2e1a0b);border:1.5px solid rgba(242,209,107,.35);border-radius:22px;padding:24px 18px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55);position:relative;overflow:hidden}#resOv .ncard::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#e8a317 0 18px,#c0392b 18px 30px,#1f7a3a 30px 44px,#111 44px 50px)}#resOv h2{font-size:24px;margin:4px 0 4px}#resOv .sub{margin:0 0 12px;font-size:13.5px}.rsh{display:flex;gap:8px;padding:0 10px 6px;font:700 11px var(--bd);letter-spacing:1px;text-transform:uppercase;color:rgba(247,234,208,.55)}.rsh span{flex:1;padding-left:36px;text-align:left}.rsh em{font-style:normal;width:62px;text-align:center}.rsh i{font-style:normal;width:78px;text-align:right}#resL{list-style:none;margin:0 0 14px;padding:0}#resL li{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;font:600 14.5px var(--bd);color:#f7ead0}#resL li:nth-child(odd){background:rgba(255,248,232,.05)}#resL li.me{background:#f2d16b;color:#2a1606}#resL li.out{opacity:.55}#resL li b{width:28px;text-align:center;flex:none}#resL li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#resL li em{font-style:normal;width:62px;text-align:center;flex:none}#resL li i{font-style:normal;font-weight:800;width:78px;text-align:right;flex:none}#resGo{width:100%}
+/* Étalonnage des couleurs + vignette + flou de vitesse (léger) */html.hq canvas{filter:contrast(1.07) saturate(1.12) sepia(.06)}#vign{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 75% 70% at 50% 46%,transparent 55%,rgba(20,10,2,.42) 100%)}#speed{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .35s;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,240,210,.0) 0deg 4deg,rgba(255,240,210,.09) 4.4deg 5deg);-webkit-mask:radial-gradient(ellipse 70% 62% at 50% 46%,transparent 52%,#000 100%);mask:radial-gradient(ellipse 70% 62% at 50% 46%,transparent 52%,#000 100%)}body.fast #speed{opacity:1;animation:spd .25s linear infinite}@keyframes spd{to{transform:rotate(2deg)}}
+#grade{position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(255,150,60,.55) 0%,rgba(255,190,110,.12) 42%,rgba(0,0,0,0) 55%,rgba(8,28,36,.55) 100%);mix-blend-mode:soft-light}html.intro #grade{opacity:.7}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -377,7 +379,7 @@ html.intro .ov,html.intro .hud,html.intro #tags,html.intro #metag{opacity:0!impo
 <div id="stam" class="pill"><div class="small">Endurance · Sprint</div><div class="bar"><i id="stambar" style="width:100%"></i></div></div>
 
 <div id="lights" aria-hidden="true"><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div></div>
-<div id="tags" aria-hidden="true"></div><div id="metag" aria-hidden="true"></div>
+<div id="grade" aria-hidden="true"></div><div id="vign" aria-hidden="true"></div><div id="speed" aria-hidden="true"></div><div id="tags" aria-hidden="true"></div><div id="metag" aria-hidden="true"></div>
 <div id="say" aria-live="polite"><b></b><span></span></div><div id="intro" aria-live="polite"></div>
 <div class="banner" id="banner"></div>
 <div id="wasted"><b></b><small></small></div>
@@ -14444,6 +14446,11 @@ function parallelTraverse(a, b, callback) {
     return t2;
   }, foliageMat = function(map, color = 16777215) {
     const m = new sd({ map, color, alphaTest: 0.45, side: p, roughness: 0.8, metalness: 0 });
+    m.onBeforeCompile = (sh2) => {
+      Object.assign(sh2.uniforms, SSSU);
+      sh2.fragmentShader = "uniform vec3 uSunV; uniform vec3 uSunC;\n" + sh2.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ float bl = pow(max(dot(normalize(-vViewPosition), uSunV), 0.0), 3.0); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.95, 0.6) * uSunC * (0.25 + 0.9 * bl); }");
+    };
+    m.customProgramCacheKey = () => "sss";
     m.userData.depth = new Fl({ depthPacking: Ge, map, alphaTest: 0.45, side: p });
     return m;
   }, crown = function(cx, cy, cz, rx, ry, rz, n, size) {
@@ -19554,9 +19561,25 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
       renderer.setPixelRatio(PR);
       resize();
     }
+  }, lookFx = function(dt2) {
+    _sv.copy(sun.position).sub(sun.target.position).normalize();
+    SSSU.uSunV.value.copy(_sv).transformDirection(camera.matrixWorldInverse);
+    SSSU.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1.2, sun.intensity * 0.22) * (_sv.y > 0 ? 1 : 0.15));
+    const M3 = MOTES, a = M3.a, t2 = performance.now() / 1e3;
+    M3.p.position.copy(camera.position);
+    M3.p.rotation.y = camera.rotation.y;
+    for (let i = 0; i < M3.n; i++) {
+      a[i * 3] += Math.sin(t2 * 0.4 + i) * dt2 * 0.15;
+      a[i * 3 + 1] += (Math.sin(t2 * 0.3 + i * 1.7) * 0.12 + 0.04) * dt2;
+      if (a[i * 3 + 1] > 6) a[i * 3 + 1] = 0.3;
+    }
+    M3.p.geometry.attributes.position.needsUpdate = true;
+    M3.p.material.opacity = (_sv.y > 0.05 ? 0.55 : 0.15) * (S.phase === "river" ? 1 : 0.8);
+    document.body.classList.toggle("fast", !!(S.running && !S.paused && (S.sprint || S.boost > 0)));
   }, loop = function() {
     const raw = clock.getDelta(), dt2 = Math.min(raw, 0.05);
     step(S.slow3 ? dt2 * 0.6 : dt2);
+    lookFx(dt2);
     renderer.render(scene, camera);
     adapt(raw);
     requestAnimationFrame(loop);
@@ -19780,6 +19803,7 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
   const MOB = matchMedia("(pointer: coarse) and (max-width: 700px)").matches;
   const small = Math.min(innerWidth, innerHeight) < 700;
   const low = small || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+  document.documentElement.classList.toggle("hq", !low);
   const renderer = new Jl({ antialias: true, powerPreference: "high-performance" });
   const PR_MAX = Math.min(devicePixelRatio, low ? 1.25 : 2);
   let PR = PR_MAX;
@@ -20033,6 +20057,7 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     }
   });
   palmBarkTex.wrapS = palmBarkTex.wrapT = pt;
+  const SSSU = { uSunV: { value: new Ui(0, 1, 0) }, uSunC: { value: new Kr(0, 0, 0) } };
   const canopyM = foliageMat(leafClusterTex, 16777215), canopyDarkM = foliageMat(leafClusterTex, 13690048);
   const palmM = foliageMat(palmTex), fernM = foliageMat(fernTex, 16777215), reedM = foliageMat(reedTex);
   const bark2M = mat(10126448, { map: barkTex, roughness: 0.95 }), palmBarkM = mat(11575432, { map: palmBarkTex, roughness: 0.9 });
@@ -20321,8 +20346,18 @@ vec2 waveG(float x, float s) {
   };
   const _bw = new Ui();
   const grassM = mat(10133616, { map: T.grass, normalMap: T.grassN, roughness: 0.95 });
+  const NOISE_GLSL = "float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);} float fbm(vec2 p){return vn(p)*0.55+vn(p*2.3+7.1)*0.3+vn(p*5.1+3.7)*0.15;}";
+  const noisy = (m, k, amt) => {
+    m.onBeforeCompile = (sh2) => {
+      sh2.vertexShader = "varying vec3 vWPn;\n" + sh2.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWPn = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      sh2.fragmentShader = "varying vec3 vWPn;\n" + NOISE_GLSL + "\n" + sh2.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{ float n = fbm(vWPn.xz * 0.06); float d = fbm(vWPn.xz * 0.6); diffuseColor.rgb *= mix(1.0 - " + amt + ", 1.0 + " + amt + ", n) * (0.93 + 0.14 * d); }");
+    };
+    m.customProgramCacheKey = () => k;
+  };
+  noisy(grassM, "nz-g", "0.22");
   const fgrassM = mat(6978128, { map: T.grass, normalMap: T.grassN, roughness: 0.95 });
   const mudM = mat(9075296, { map: T.mud, roughness: 0.65 });
+  noisy(mudM, "nz-m", "0.16");
   const dirtM = mat(16777215, { map: T.dirt, roughness: 0.95 });
   const SPAN = 300;
   const worlds = {};
@@ -20873,6 +20908,20 @@ vec2 waveG(float x, float s) {
   meTag.className = "tag me";
   document.getElementById("metag").append(meTag);
   let fpsT = 0, fpsN = 0;
+  const MOTES = (() => {
+    const n = low ? 60 : 160, g = new As(), a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      a[i * 3] = rnd(-14, 14);
+      a[i * 3 + 1] = rnd(0.3, 6);
+      a[i * 3 + 2] = rnd(-30, 6);
+    }
+    g.setAttribute("position", new cs(a, 3));
+    const m = new Mh({ color: 16769696, size: 0.07, transparent: true, opacity: 0.7, depthWrite: false, blending: _, fog: false }), p2 = new wh(g, m);
+    p2.frustumCulled = false;
+    scene.add(p2);
+    return { p: p2, a, n };
+  })();
+  const _sv = new Ui();
   const dodge = () => {
     if (S.phase === "river") return;
     if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.cine >= 0 || S.dodge > 0 || (S.dodgeCd || 0) > 0) return;
