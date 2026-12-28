@@ -312,6 +312,7 @@ body.river .touch .dg{display:none!important}
 #start .btns{margin:16px auto 6px!important;gap:12px!important;max-width:340px}#start .btns button{max-width:160px!important;min-height:48px;padding:8px 8px!important;font-size:14px!important;border-radius:99px}#cont small{font-size:10.5px!important}#start .daily{margin-top:16px!important;padding-top:14px!important}#start .daily button{padding:10px 26px!important;font-size:15px!important;min-height:0}#journey .jt{white-space:nowrap;font-size:12.5px}
 #start .jt,#start .jt b{display:inline!important;white-space:nowrap}#start .jt b{margin-left:4px}#start .btns button{min-height:44px!important;font-size:13.5px!important;max-width:150px!important}#dailyRec{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #start .jt b{font-size:15px!important}#start .daily button{padding:8px 24px!important;font-size:14px!important}
+.banner small{display:table!important;margin:12px auto 0!important;white-space:pre-line;line-height:1.35!important}.banner.win{top:42%!important;font-size:clamp(46px,13vw,84px)!important;color:#3ee07f!important;text-shadow:0 3px 0 #0a5a2c,0 0 30px rgba(46,230,130,.55),0 10px 30px rgba(0,0,0,.6)!important}.banner.win small{font-size:16px!important;font-weight:700!important;padding:8px 22px!important}.pill.money{max-width:calc(100vw - 150px);overflow:hidden;white-space:nowrap}.pill.money .full::after{content:''}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -17314,7 +17315,10 @@ function parallelTraverse(a, b, callback) {
     persist();
     sfx.coin();
     hud();
-    banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars2)}${"\u2606".repeat(3 - stars2)}  \xB7  ${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}`, 3200);
+    $2("banner").classList.toggle("win", pos === 1);
+    setTimeout(() => $2("banner").classList.remove("win"), 3500);
+    banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars2)}${"\u2606".repeat(3 - stars2)}
+${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}`, 3200);
     objs.forEach((o) => scene.remove(o.mesh));
     objs = [];
     S.cine = 0;
