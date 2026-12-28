@@ -326,6 +326,8 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 .sell .sfish{flex:1;min-width:0}.sell button{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis}.sell button[hidden]{display:none}#sellTxt{font-size:13px;line-height:1.25}
 #legT span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nameOv{z-index:30}.ncard{max-width:340px;text-align:center}.ncard h2{margin:0 0 6px;color:#f2d16b}.ncard .sub{margin:0 0 16px}#nameIn{width:100%;box-sizing:border-box;font:700 20px var(--bd);text-align:center;padding:12px 14px;border-radius:14px;border:2px solid rgba(242,209,107,.5);background:rgba(255,248,232,.95);color:#2a1606;outline:none;margin-bottom:14px}#nameIn:focus{border-color:#f2d16b}#nameIn.err{border-color:#e0453a;animation:nshake .3s}@keyframes nshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}#nameGo{width:100%}#pilot{margin:4px 0 0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px}#pilot b{color:#f2d16b}#pilot u{opacity:.65;font-size:11.5px;margin-left:4px}#metag{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#metag .tag{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:800 13px/1.1 var(--bd);color:#2a1606;background:#f2d16b;padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.nsrc{margin:0 0 8px;font:700 13px var(--bd);color:#f3e4c6}.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:16px}.chips button{padding:7px 12px!important;min-height:0!important;font:600 13px var(--bd)!important;border-radius:99px!important;background:rgba(255,248,232,.08)!important;color:#f7ead0!important;border:1.5px solid rgba(242,209,107,.35)!important;box-shadow:none!important;width:auto!important}.chips button.on{background:#f2d16b!important;color:#2a1606!important;border-color:#f2d16b!important}.chips.err{animation:nshake .3s}.ncard #nameIn{margin-bottom:12px}
+#towerL .toi{font-size:.72em;font-weight:700;opacity:.75;margin-left:2px;text-transform:none}#towerL span{white-space:nowrap}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -368,7 +370,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
   <button id="tl" aria-label="Gauche">◀</button><button class="act" id="tj" aria-label="Action">Sprint</button><button class="dg" id="td" aria-label="Esquiver">Esquive</button><button id="tr" aria-label="Droite">▶</button>
 </div>
 
-<div class="ov" id="nameOv" hidden><div class="card ncard"><h2>Bienvenue, piroguier !</h2><p class="sub">Comment t’appelles-tu ? Ton nom sera porté par ta pirogue et affiché dans le classement.</p><input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="Ton prénom" aria-label="Ton nom"><button id="nameGo" class="go">C’est mon nom</button></div></div>
+<div class="ov" id="nameOv" hidden><div class="card ncard"><h2>Bienvenue, piroguier !</h2><p class="sub">Comment t’appelles-tu ? Ton nom sera porté par ta pirogue et affiché dans le classement.</p><input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="Ton prénom" aria-label="Ton nom"><p class="nsrc">Comment as-tu connu le jeu ?</p><div id="srcIn" class="chips" role="radiogroup"><button type="button" data-v="WhatsApp">WhatsApp</button><button type="button" data-v="Facebook">Facebook</button><button type="button" data-v="TikTok">TikTok</button><button type="button" data-v="Un ami">Un ami</button><button type="button" data-v="Instagram">Instagram</button><button type="button" data-v="Autre">Autre</button></div><button id="nameGo" class="go">C’est mon nom</button></div></div>
 <div class="ov" id="start">
   <div class="card">
     <h1>EBALE</h1>
@@ -17987,7 +17989,7 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     dot(Math.min(TR.len, P2), "#ffd23a", 5.6, true);
   }, drawTower = function() {
     if (S.phase !== "river") return;
-    const L2 = [{ code: pName().slice(0, 9).toUpperCase(), p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.dead ? -1e6 : r.p, out: r.dead, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
+    const L2 = [{ code: META.name ? META.name.slice(0, 7).toUpperCase().replace(/[&<>"]/g, "") + '<small class="toi">(toi)</small>' : "TOI", p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.dead ? -1e6 : r.p, out: r.dead, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
     const lead = L2[0].p, sp2 = Math.max(12, baseSpeed());
     $2("towerL").innerHTML = L2.map((e, i) => `<li class="${e.me ? "me" : ""}"><b>${i + 1}</b><i style="background:${e.col}"></i><span>${e.code}</span><em>${e.out ? "D\xC9VOR\xC9" : i ? "+" + ((lead - e.p) / sp2).toFixed(1) + "s" : "EN T\xCATE"}</em></li>`).join("");
     $2("towerT").textContent = "PLACE";
@@ -19541,6 +19543,17 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     inp.value = META.name || "";
     ov.hidden = false;
     setTimeout(() => inp.focus(), 50);
+    const ch = $2("srcIn");
+    let src = META.src || "";
+    const mark = () => ch.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === src));
+    mark();
+    ch.querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        src = b.dataset.v;
+        ch.classList.remove("err");
+        mark();
+      };
+    });
     const ok = () => {
       const v = inp.value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
       if (v.length < 2) {
@@ -19548,12 +19561,22 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
         inp.focus();
         return;
       }
+      if (!src) {
+        ch.classList.remove("err");
+        void ch.offsetWidth;
+        ch.classList.add("err");
+        return;
+      }
       const first = !META.name;
       META.name = v;
+      META.src = src;
       saveMeta();
       ov.hidden = true;
       showPilot();
-      if (first) track("joueur/inscrit");
+      if (first) {
+        track("joueur/inscrit");
+        track("source/" + src.toLowerCase().replace(/\s+/g, "-"));
+      }
     };
     $2("nameGo").onclick = ok;
     inp.onkeydown = (e) => {
