@@ -334,6 +334,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 #nameOv{background:linear-gradient(180deg,rgba(30,16,6,0) 0%,rgba(30,16,6,.15) 35%,rgba(30,16,6,.85) 62%,#1e1006 100%),var(--hv,none) center top/cover no-repeat,#26150a!important;place-items:end center;padding-bottom:22px}#nameOv .ncard{background:linear-gradient(180deg,rgba(74,44,20,.94),rgba(46,26,11,.96))}@media(min-aspect-ratio:1/1){#nameOv{background:linear-gradient(90deg,rgba(30,16,6,0) 0%,rgba(30,16,6,0) 38%,rgba(30,16,6,.6) 60%,rgba(30,16,6,.85) 100%),var(--hh,none) center/cover no-repeat,#26150a!important;place-items:center end;padding:18px 7vw}}
 #start #pilot{margin:10px 0 14px!important;line-height:1.3;display:block}#start #pilot u{margin-left:8px}#start .keys{margin-top:6px!important;line-height:1.5}
 @media(max-aspect-ratio:1/1){#nameOv{background-position:0 0,center -30px,0 0!important;padding-bottom:16px}#nameOv .ncard{padding:20px 18px 16px}#nameOv .ncard h2{font-size:26px;margin-bottom:6px}#nameOv .ncard .sub{margin-bottom:14px;line-height:1.4}#nameOv #nameIn{padding:10px 14px;font-size:18px}#nameOv .chips{margin-bottom:14px}#nameOv .npriv{margin-top:10px}}
+#fbOv,#lbOv{background:rgba(20,11,4,.82)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#fbOv .ncard,#lbOv .ncard{background:linear-gradient(180deg,#4a2c14,#2e1a0b);border:1.5px solid rgba(242,209,107,.35);border-radius:22px;padding:24px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55);position:relative;overflow:hidden}#fbOv .ncard::before,#lbOv .ncard::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#e8a317 0 18px,#c0392b 18px 30px,#1f7a3a 30px 44px,#111 44px 50px)}#fbOv h2{font-size:25px;margin:4px 0 8px}#fbOv .sub{font-size:14.5px;line-height:1.45;margin-bottom:12px}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -378,7 +379,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 
 <div class="ov" id="nameOv" hidden><div class="card ncard"><h2>Bienvenue, piroguier !</h2><p class="sub">Ton prénom sera affiché sur ta pirogue et au classement.</p><input id="nameIn" maxlength="30" autocomplete="name" placeholder="Prénom et nom" aria-label="Ton prénom et ton nom"><p class="nsrc">Comment as-tu connu le jeu ?</p><div id="srcIn" class="chips" role="radiogroup"><button type="button" data-v="WhatsApp">WhatsApp</button><button type="button" data-v="Facebook">Facebook</button><button type="button" data-v="TikTok">TikTok</button><button type="button" data-v="Un ami">Un ami</button><button type="button" data-v="Instagram">Instagram</button><button type="button" data-v="Autre">Autre</button></div><button id="nameGo" class="go">C’est parti</button><p class="npriv">Ton nom et ton temps de jeu sont transmis à l’équipe Ebale pour améliorer le jeu.</p></div></div>
 <div class="ov" id="lbOv" hidden><div class="card ncard lbc"><h2>🏆 Meilleurs piroguiers</h2><p class="sub">Classés par étape atteinte, puis par score.</p><ol id="lbList"></ol><p id="lbMe" class="lbme"></p><button id="lbClose" class="go">Fermer</button></div></div>
-<div class="ov" id="fbOv" hidden><div class="card ncard"><h2>Ton avis compte</h2><p class="sub">Qu’as-tu pensé d’Ebale ?</p><div id="fbStars" class="fbst"></div><textarea id="fbTxt" maxlength="1000" rows="4" placeholder="Ce qui t’a plu, ce qui t’a gêné, tes idées…"></textarea><p id="fbMsg" class="fbmsg"></p><div class="btns"><button id="fbSend" class="go">Envoyer</button><button id="fbClose" class="alt">Plus tard</button></div></div></div>
+<div class="ov" id="fbOv" hidden><div class="card ncard"><h2 id="fbTitle">Ta boîte à idées</h2><p class="sub">Dis-nous tout : ce que tu as remarqué, ce qui t’a gêné, ce qu’on devrait ajouter ou changer.</p><p class="nsrc">Ta note</p><div id="fbStars" class="fbst"></div><textarea id="fbTxt" maxlength="1000" rows="4" placeholder="Ex. : les hippos sont trop durs, ajouter un mode à deux joueurs…"></textarea><p id="fbMsg" class="fbmsg"></p><div class="btns"><button id="fbSend" class="go">Envoyer</button><button id="fbClose" class="alt">Plus tard</button></div></div></div>
 <div class="ov" id="start">
   <div class="card">
     <h1>EBALE</h1>
@@ -387,7 +388,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
     <p class="small" id="load" aria-label="Chargement du jeu"></p>
     <div id="journey"></div>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
-    <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p><p class="small fbl" id="lbOpen">🏆 Classement</p><p class="small fbl" id="fbOpen">💬 Donner mon avis</p>
+    <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p><p class="small fbl" id="lbOpen">🏆 Classement</p><p class="small fbl" id="fbOpen">💡 Boîte à idées</p>
   </div>
 </div>
 
@@ -396,7 +397,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
     <h2 id="overTitle">Fin de l'aventure</h2>
     <p class="sub" id="overTxt"></p>
     <div class="btns"><button id="again">Réessayer l’étape</button><button id="newgame" class="alt">Nouvelle aventure</button></div>
-    <button id="share" class="alt share">Partager sur WhatsApp</button><div class="btns2"><button id="lbOver" class="alt fbb">🏆 Classement</button><button id="fbOver" class="alt fbb">💬 Mon avis</button></div>
+    <button id="share" class="alt share">Partager sur WhatsApp</button><div class="btns2"><button id="lbOver" class="alt fbb">🏆 Classement</button><button id="fbOver" class="alt fbb">💡 Idées</button></div>
   </div>
 </div>
 
@@ -17386,6 +17387,11 @@ function parallelTraverse(a, b, callback) {
     sfx.coin();
     hud();
     api("race", { stage: SV.stage, pos, score: S.score });
+    if (!META.fbAskRace && !DAILY) {
+      META.fbAskRace = 1;
+      saveMeta();
+      setTimeout(() => askIdeas("race"), 4200);
+    }
     $2("banner").classList.toggle("win", pos === 1);
     $2("banner").classList.add("fin");
     setTimeout(() => $2("banner").classList.remove("win", "fin"), 3500);
@@ -17661,6 +17667,12 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     hud();
   }, gameOver = function() {
     $2("wasted").classList.remove("on");
+    if (!askIdeas.dead && (META.fbAskDead || 0) < 3) {
+      askIdeas.dead = 1;
+      META.fbAskDead = (META.fbAskDead || 0) + 1;
+      saveMeta();
+      setTimeout(() => askIdeas("dead"), 1400);
+    }
     if (S.running) api("race", { stage: SV.stage, pos: 0, score: S.score });
     if (!DAILY) {
       SV.lives = LIVES;
@@ -19608,7 +19620,11 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
       inp.classList.remove("err");
       if (e.key === "Enter") ok();
     };
-  }, openFb = function() {
+  }, askIdeas = function(why) {
+    if (!$2("fbOv").hidden || !$2("nameOv").hidden) return;
+    openFb(why);
+  }, openFb = function(why) {
+    $2("fbTitle").textContent = why === "dead" ? "Dommage ! Une id\xE9e pour nous ?" : why === "race" ? "Bravo ! Ta bo\xEEte \xE0 id\xE9es" : "Ta bo\xEEte \xE0 id\xE9es";
     const ov = $2("fbOv");
     let rt2 = 0;
     const st2 = $2("fbStars");
@@ -20738,6 +20754,7 @@ vec2 waveG(float x, float s) {
     jump();
   };
   addEventListener("keydown", (e) => {
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !$2("fbOv").hidden || !$2("lbOv").hidden || !$2("nameOv").hidden) return;
     if (!$2("shop").hidden || !$2("start").hidden || !$2("over").hidden) return;
     const k = e.key.toLowerCase();
     if (k === "arrowleft" || k === "a" || k === "q") keys.l = true;
