@@ -7,6 +7,7 @@ export async function db(env) {
       d.prepare(`CREATE TABLE IF NOT EXISTS players (pid TEXT PRIMARY KEY, name TEXT, src TEXT, first INTEGER, last INTEGER, secs INTEGER DEFAULT 0, sessions INTEGER DEFAULT 0, races INTEGER DEFAULT 0, best_stage INTEGER DEFAULT 0, best_score INTEGER DEFAULT 0, device TEXT)`),
       d.prepare(`CREATE TABLE IF NOT EXISTS races (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT, stage INTEGER, pos INTEGER, score INTEGER, at INTEGER)`),
       d.prepare(`CREATE TABLE IF NOT EXISTS saves (pid TEXT PRIMARY KEY, code TEXT UNIQUE, data TEXT, at INTEGER)`),
+      d.prepare(`CREATE TABLE IF NOT EXISTS steps (pid TEXT, step TEXT, at INTEGER, PRIMARY KEY (pid, step))`),
       d.prepare(`CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT, name TEXT, rating INTEGER, comment TEXT, stage INTEGER, at INTEGER)`),
     ]);
     ready = true;

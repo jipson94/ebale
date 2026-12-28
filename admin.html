@@ -52,6 +52,7 @@ input{font:15px inherit;font-family:inherit;padding:11px 14px;border-radius:12px
 .empty{color:var(--mut);padding:10px 0}
 #q{max-width:240px;margin:0 0 10px;padding:8px 12px;font-size:13px}
 .hl{width:36px;height:36px}.ll{width:110px;height:110px;display:block;margin:0 auto 8px}
+.hint{font-size:12px;opacity:.7;margin:-4px 0 10px}section.wide{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -68,6 +69,7 @@ input{font:15px inherit;font-family:inherit;padding:11px 14px;border-radius:12px
   <main>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
+      <section class="wide"><h2>Où les joueurs décrochent</h2><p class="hint">Chaque visiteur est compté une fois par étape. Le pourcentage est calculé par rapport aux visiteurs qui ont ouvert le jeu.</p><div id="fun"></div></section>
       <section><h2>Comment ils ont connu le jeu</h2><div id="src"></div></section>
       <section><h2>Étapes jouées</h2><div id="stg"></div></section>
     </div>
@@ -96,6 +98,9 @@ function render() {
   $('kpis').innerHTML = [[P.length, 'joueurs inscrits'], [active, 'en jeu maintenant'], [day, 'actifs sur 24 h'], [dur(tot), 'temps de jeu total'], [dur(P.length ? Math.round(tot / P.length) : 0), 'temps moyen / joueur'], [avg + (rated.length ? ' ★' : ''), `note moyenne (${rated.length} avis)`]].map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const src = {}; P.forEach((p) => { const k = p.src || 'Non précisé'; src[k] = (src[k] || 0) + 1; }); const sm = Math.max(1, ...Object.values(src));
   $('src').innerHTML = Object.entries(src).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${(n / sm) * 70}%"></i><em>${n}</em></div>`).join('') || '<div class="empty">Aucune donnée</div>';
+  { const st = {}; (DATA.steps || []).forEach((x) => { st[x.step] = x.n; }); const base = st.ouvert || 0;
+    const FUN = [['ouvert', 'Ont ouvert le jeu'], ['charge', 'Chargement terminé'], ['inscrit', 'Se sont inscrits'], ['course_lancee', 'Ont lancé une course'], ['course_finie', 'Ont fini une course'], ['etape1_finie', 'Étape 1 finie'], ['etape2_finie', 'Étape 2 finie'], ['etape3_finie', 'Étape 3 finie'], ['naufrage', 'Ont fait naufrage au moins une fois'], ['revenu', 'Sont revenus un autre jour']];
+    $('fun').innerHTML = base ? FUN.map(([k, l]) => { const n = st[k] || 0, pc = Math.round((n / base) * 100); return `<div class="bar"><span>${l}</span><i style="width:${Math.min(100, pc) * 0.7}%"></i><em>${n} · ${pc} %</em></div>`; }).join('') : '<div class="empty">Pas encore de données : elles arrivent avec les prochains visiteurs.</div>'; }
   const xm = Math.max(1, ...S.map((s) => s.n));
   $('stg').innerHTML = S.map((s) => `<div class="bar"><span>Étape ${s.stage}</span><i style="width:${(s.n / xm) * 70}%"></i><em>${s.n} courses · ${s.wins} victoires</em></div>`).join('') || '<div class="empty">Aucune course terminée</div>';
   const q = $('q').value.trim().toLowerCase(), cols = [['name', 'Nom'], ['src', 'Connu par'], ['secs', 'Temps de jeu'], ['sessions', 'Visites'], ['races', 'Courses'], ['best_stage', 'Étape max'], ['best_score', 'Meilleur score'], ['device', 'Appareil'], ['first', 'Inscrit le'], ['last', 'Dernière visite']];

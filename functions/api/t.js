@@ -23,6 +23,9 @@ export async function onRequestPost({ request, env }) {
   } else if (d.t === 'save') {
     const code = str(d.code, 10).toUpperCase(), data = String(d.data ?? '').slice(0, 12000); if (!/^[A-Z0-9]{7}$/.test(code) || !data) return res('bad save', 400);
     try { await D.prepare(`INSERT INTO saves (pid,code,data,at) VALUES (?1,?2,?3,?4) ON CONFLICT(pid) DO UPDATE SET data=excluded.data, at=excluded.at`).bind(pid, code, data, now).run(); } catch { return res('code taken', 409); }
+  } else if (d.t === 'step') {
+    const st = str(d.step, 24); if (!/^[a-z0-9_]+$/.test(st)) return res('bad step', 400);
+    await D.prepare(`INSERT OR IGNORE INTO steps (pid,step,at) VALUES (?1,?2,?3)`).bind(pid, st, now).run();
   } else if (d.t === 'fb') {
     const comment = str(d.comment, 1000), rating = num(d.rating, 0, 5); if (!comment && !rating) return res('empty', 400);
     await D.prepare(`INSERT INTO feedback (pid,name,rating,comment,stage,at) VALUES (?1,?2,?3,?4,?5,?6)`).bind(pid, name, rating, comment, stage, now).run();
