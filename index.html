@@ -17077,11 +17077,13 @@ function parallelTraverse(a, b, callback) {
           r.wantRam = Math.random() < (r.role === "brute" ? 0.5 : r.role === "champ" ? 0.15 : 0.1);
         }
       }
-      if (target === null && racing && r.wantRam && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = S.x;
+      if (target === null && racing && r.wantRam && !danger && !r.ramCd && gap > -4 && gap < 6 && Math.abs(S.x - r.x) < 3.5) target = Math.round(S.x * 2) / 2;
       if (target === null && goodie && !danger) target = Math.max(-half, Math.min(half, goodie.l));
       if (target !== null) r.tx = target;
       else if (danger) {
-        const side2 = r.x >= danger.l ? 1 : -1;
+        const side2 = r.dgId === danger.id && r.dgSide ? r.dgSide : r.x >= danger.l ? 1 : -1;
+        r.dgId = danger.id;
+        r.dgSide = side2;
         let t2 = danger.l + side2 * (danger.w + 1.9);
         if (Math.abs(t2) > half) t2 = danger.l - side2 * (danger.w + 1.9);
         r.tx = Math.max(-half, Math.min(half, t2));
@@ -17090,7 +17092,11 @@ function parallelTraverse(a, b, callback) {
         const t2 = rnd(-half * 0.8, half * 0.8);
         if (Math.abs(gap) > BOAT_L + 3 || Math.sign(t2 - S.x) === Math.sign(r.x - S.x)) r.tx = t2;
       }
-      r.x += Math.max(-1, Math.min(1, r.tx - r.x)) * dt2 * 6.5 + (r.bvx || 0) * dt2;
+      {
+        const want = Math.max(-1, Math.min(1, r.tx - r.x)) * 6.5;
+        r.vx = (r.vx || 0) + (want - (r.vx || 0)) * Math.min(1, dt2 * 4);
+        r.x += r.vx * dt2 + (r.bvx || 0) * dt2;
+      }
       r.bvx = (r.bvx || 0) * Math.exp(-dt2 * 3.5);
       r.roll = (r.roll || 0) * Math.exp(-dt2 * 3);
       {
@@ -17109,9 +17115,16 @@ function parallelTraverse(a, b, callback) {
       r.prevAhead = ahead;
       W(r.g.position, r.p, r.x, 0);
       r.g.visible = r.p > P2 - 16 && r.p < P2 + 200;
-      const wr2 = waveH(r.x, r.p) * (1 - 0.85 * wLift(r.x) / 0.95) + wLift(r.x);
+      const wr0 = waveH(r.x, r.p) * (1 - 0.85 * wLift(r.x) / 0.95) + wLift(r.x);
+      r.wy = r.wy === void 0 ? wr0 : r.wy + (wr0 - r.wy) * Math.min(1, dt2 * 8);
+      const wr2 = r.wy;
       r.g.position.y += wr2;
-      r.g.rotation.set(Math.atan(dhs(r.p)) * 1.2 + (waveH(r.x, r.p + 2) - waveH(r.x, r.p - 2)) * 0.25, yaw(r.p) - (r.tx - r.x) * 0.04, (waveH(r.x - 0.6, r.p) - waveH(r.x + 0.6, r.p)) * 0.5 + r.roll, "YXZ");
+      {
+        const k2 = Math.min(1, dt2 * 6), tx = Math.atan(dhs(r.p)) * 1.2 + (waveH(r.x, r.p + 2) - waveH(r.x, r.p - 2)) * 0.25, tz = (waveH(r.x - 0.6, r.p) - waveH(r.x + 0.6, r.p)) * 0.5 + r.roll;
+        r.rx = r.rx === void 0 ? tx : r.rx + (tx - r.rx) * k2;
+        r.rz = r.rz === void 0 ? tz : r.rz + (tz - r.rz) * k2;
+        r.g.rotation.set(r.rx, yaw(r.p) - (r.vx || 0) * 0.025, r.rz, "YXZ");
+      }
       const u2 = r.h.userData;
       r.k = (r.k || r.seed) + dt2 * (racing ? 5.6 + (r.v || 0) * 0.08 : 3);
       const k = r.k, side = Math.sin(S.t * 0.45 + r.seed * 2) > 0 ? 1 : -1;
