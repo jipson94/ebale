@@ -321,13 +321,15 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 .touch::before,.touch::after{font:700 30px var(--hd);color:rgba(255,255,255,.55);text-shadow:0 1px 4px rgba(0,0,0,.5);padding:0 26px}.touch::before{content:'‹'}.touch::after{content:'›'}
 .touch::before,.touch::after{font-size:44px!important;color:rgba(255,255,255,.8)!important;padding:0 34px!important}
 .touch::before,.touch::after{content:none!important;display:none!important}body.river .hud #rank{display:none!important}
+#legT{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:34vw;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.7)}#legT b{display:block;font:800 11px var(--hd);letter-spacing:1.2px;text-transform:uppercase;color:#f2d16b}#legT span{display:block;font:700 12.5px var(--bd);color:#fff}body:not(.river) #legT{display:none}
+#legT{transform:none!important;max-width:none!important}#legT span{font-size:11.5px!important}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
 <body class="river">
 <div id="game"></div>
 
-<div class="hud">
+<div class="hud"><div id="legT"></div>
   <div class="col">
     <div class="pill"><div class="score" id="score">0</div><div class="lv" id="lives" aria-label="Vies">♥♥♥</div><div class="small" id="best">Record : 0</div></div>
     <div class="pill money"><span><i class="coin"></i><span id="money">0</span> F</span><span><i class="fishi"></i><span id="fish">0/6</span></span></div>
@@ -16115,6 +16117,13 @@ function parallelTraverse(a, b, callback) {
       });
     }
     requestAnimationFrame(() => boatPreview(p2.k));
+  }, placeLeg = function() {
+    const lg = $2("legT"), a = $2("score").closest(".pill"), b = $2("hull");
+    if (!lg || !a || !b || !b.offsetParent) return;
+    const ra2 = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), L2 = ra2.right + 6, R = rb.left - 6;
+    lg.style.left = L2 + "px";
+    lg.style.width = Math.max(60, R - L2) + "px";
+    lg.style.top = ra2.top + 4 + "px";
   }, flashTag = function(t2) {
     if (S.finished) return;
     const d2 = document.createElement("div");
@@ -17945,7 +17954,16 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     const L2 = [{ code: "TOI", p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.dead ? -1e6 : r.p, out: r.dead, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
     const lead = L2[0].p, sp2 = Math.max(12, baseSpeed());
     $2("towerL").innerHTML = L2.map((e, i) => `<li class="${e.me ? "me" : ""}"><b>${i + 1}</b><i style="background:${e.col}"></i><span>${e.code}</span><em>${e.out ? "D\xC9VOR\xC9" : i ? "+" + ((lead - e.p) / sp2).toFixed(1) + "s" : "EN T\xCATE"}</em></li>`).join("");
-    $2("towerT").textContent = DAILY ? "DU JOUR" : "\xC9TAPE " + SV.stage;
+    $2("towerT").textContent = "PLACE";
+    {
+      const lg = $2("legT");
+      const t2 = DAILY ? "Course du jour" : `\xC9tape ${SV.stage}`, u2 = DAILY ? "" : legName(SV.stage);
+      if (lg.dataset.k !== t2 + u2) {
+        lg.dataset.k = t2 + u2;
+        lg.innerHTML = `<b>${t2}</b>${u2 ? `<span>${u2}</span>` : ""}`;
+        requestAnimationFrame(placeLeg);
+      }
+    }
   }, hud = function() {
     drawTower();
     drawMap();
@@ -20137,6 +20155,7 @@ vec2 waveG(float x, float s) {
   let PV = null, PVwt = null;
   let selK = null;
   const GC_CODE = "";
+  addEventListener("resize", () => requestAnimationFrame(placeLeg));
   let lastRes = null;
   async function shareResult() {
     const r = lastRes || { big: "EBALE", line: `${fmt(S.score)} points \xB7 \xE9tape ${SV.stage}` };
