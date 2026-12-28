@@ -16808,6 +16808,14 @@ function parallelTraverse(a, b, callback) {
     if (S.t - (S.sayT || -9) < (MOB ? 9 : 2.2) || S.t - (r.sayT || -9) < (MOB ? 14 : 6)) return;
     S.sayT = r.sayT = S.t;
     const e = $2("say");
+    {
+      let y = 0;
+      for (const id of ["tower", "mapBox", "spd"]) {
+        const el2 = $2(id);
+        if (el2 && el2.offsetParent) y = Math.max(y, el2.getBoundingClientRect().bottom);
+      }
+      if (y) e.style.setProperty("top", y + 10 + "px", "important");
+    }
     e.querySelector("b").textContent = r.name;
     e.querySelector("b").style.background = hex(r.shirt);
     e.querySelector("span").textContent = "\xAB " + pick(L2) + " \xBB" + (extra ? "  " + extra : "");
