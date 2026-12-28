@@ -325,6 +325,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 #legT{transform:none!important;max-width:none!important}#legT span{font-size:11.5px!important}
 .sell .sfish{flex:1;min-width:0}.sell button{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis}.sell button[hidden]{display:none}#sellTxt{font-size:13px;line-height:1.25}
 #legT span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nameOv{z-index:30}.ncard{max-width:340px;text-align:center}.ncard h2{margin:0 0 6px;color:#f2d16b}.ncard .sub{margin:0 0 16px}#nameIn{width:100%;box-sizing:border-box;font:700 20px var(--bd);text-align:center;padding:12px 14px;border-radius:14px;border:2px solid rgba(242,209,107,.5);background:rgba(255,248,232,.95);color:#2a1606;outline:none;margin-bottom:14px}#nameIn:focus{border-color:#f2d16b}#nameIn.err{border-color:#e0453a;animation:nshake .3s}@keyframes nshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}#nameGo{width:100%}#pilot{margin:4px 0 0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px}#pilot b{color:#f2d16b}#pilot u{opacity:.65;font-size:11.5px;margin-left:4px}#metag{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#metag .tag{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:800 13px/1.1 var(--bd);color:#2a1606;background:#f2d16b;padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -353,7 +354,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 <div id="stam" class="pill"><div class="small">Endurance · Sprint</div><div class="bar"><i id="stambar" style="width:100%"></i></div></div>
 
 <div id="lights" aria-hidden="true"><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div><div class="drum"><i></i><b></b></div></div>
-<div id="tags" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div><div id="metag" aria-hidden="true"></div>
 <div id="say" aria-live="polite"><b></b><span></span></div><div id="intro" aria-live="polite"></div>
 <div class="banner" id="banner"></div>
 <div id="wasted"><b></b><small></small></div>
@@ -367,10 +368,11 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
   <button id="tl" aria-label="Gauche">◀</button><button class="act" id="tj" aria-label="Action">Sprint</button><button class="dg" id="td" aria-label="Esquiver">Esquive</button><button id="tr" aria-label="Droite">▶</button>
 </div>
 
+<div class="ov" id="nameOv" hidden><div class="card ncard"><h2>Bienvenue, piroguier !</h2><p class="sub">Comment t’appelles-tu ? Ton nom sera porté par ta pirogue et affiché dans le classement.</p><input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="Ton prénom" aria-label="Ton nom"><button id="nameGo" class="go">C’est mon nom</button></div></div>
 <div class="ov" id="start">
   <div class="card">
     <h1>EBALE</h1>
-    <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p>
+    <p class="sub">Course de pirogues sur le fleuve Congo, étape après étape.</p><p class="small" id="pilot"></p>
     <p class="small keys hint">← → diriger · Espace : sprint / saut · ↓ : esquive · P : pause</p>
     <p class="small" id="load" aria-label="Chargement du jeu"></p>
     <div id="journey"></div>
@@ -17985,7 +17987,7 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     dot(Math.min(TR.len, P2), "#ffd23a", 5.6, true);
   }, drawTower = function() {
     if (S.phase !== "river") return;
-    const L2 = [{ code: "TOI", p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.dead ? -1e6 : r.p, out: r.dead, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
+    const L2 = [{ code: pName().slice(0, 9).toUpperCase(), p: P2, col: "#ffd23a", me: 1 }, ...rivals.map((r) => ({ code: r.name.slice(0, 3).toUpperCase(), p: r.dead ? -1e6 : r.p, out: r.dead, col: "#" + r.shirt.toString(16).padStart(6, "0") }))].sort((a, b) => b.p - a.p);
     const lead = L2[0].p, sp2 = Math.max(12, baseSpeed());
     $2("towerL").innerHTML = L2.map((e, i) => `<li class="${e.me ? "me" : ""}"><b>${i + 1}</b><i style="background:${e.col}"></i><span>${e.code}</span><em>${e.out ? "D\xC9VOR\xC9" : i ? "+" + ((lead - e.p) / sp2).toFixed(1) + "s" : "EN T\xCATE"}</em></li>`).join("");
     $2("towerT").textContent = "PLACE";
@@ -19405,6 +19407,18 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     stepGhost(dt2, playing);
     syncMusic();
   }, updateTags = function() {
+    {
+      const on = S.phase === "river" && S.running && !S.finished && player.visible && !!META.name;
+      if (on) {
+        meTag.textContent = META.name;
+        tagV.copy(player.position);
+        tagV.y += 1.7;
+        tagV.project(camera);
+      }
+      const sh2 = on && tagV.z < 1;
+      meTag.style.opacity = sh2 ? 0.92 : 0;
+      if (sh2) meTag.style.transform = `translate(${((tagV.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - tagV.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-100%)`;
+    }
     if (ghost && ghost.userData.tag) {
       const tg = ghost.userData.tag, d2 = (S.ghostP || 0) - P2, on = ghost.visible && S.running && d2 > -6 && d2 < 80;
       if (on) {
@@ -19521,6 +19535,31 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
       track("pagaie");
       hud();
     }, 160);
+  }, askName = function(force) {
+    const ov = $2("nameOv"), inp = $2("nameIn");
+    if (META.name && !force) return;
+    inp.value = META.name || "";
+    ov.hidden = false;
+    setTimeout(() => inp.focus(), 50);
+    const ok = () => {
+      const v = inp.value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
+      if (v.length < 2) {
+        inp.classList.add("err");
+        inp.focus();
+        return;
+      }
+      const first = !META.name;
+      META.name = v;
+      saveMeta();
+      ov.hidden = true;
+      showPilot();
+      if (first) track("joueur/inscrit");
+    };
+    $2("nameGo").onclick = ok;
+    inp.onkeydown = (e) => {
+      inp.classList.remove("err");
+      if (e.key === "Enter") ok();
+    };
   };
   const $2 = (id) => document.getElementById(id);
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -20180,6 +20219,7 @@ vec2 waveG(float x, float s) {
   } catch (e) {
   }
   META.stars = Math.max(META.stars, SV.stars || 0);
+  const pName = () => META.name || "Toi";
   const saveMeta = () => {
     try {
       localStorage.setItem("ebale-meta", JSON.stringify(META));
@@ -20236,7 +20276,7 @@ vec2 waveG(float x, float s) {
     x.fillStyle = "#e8a317";
     x.font = "700 42px Inter, sans-serif";
     x.fillText("ebale.pages.dev", W2 / 2, H2 - 100);
-    const text = `${r.big} \xB7 ${r.line} \u2014 Ebale, course de pirogues sur le fleuve Congo. Bats-moi : https://ebale.pages.dev/`;
+    const text = `${META.name ? META.name + " : " : ""}${r.big} \xB7 ${r.line} \u2014 Ebale, course de pirogues sur le fleuve Congo. Bats-moi : https://ebale.pages.dev/`;
     track("partage");
     const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.86));
     try {
@@ -20594,6 +20634,9 @@ vec2 waveG(float x, float s) {
   const MIST = { r: 0, target: 0, start: 1e9, end: 1e9 };
   const _mistC = new Kr();
   const tagV = new Ui();
+  const meTag = document.createElement("div");
+  meTag.className = "tag me";
+  document.getElementById("metag").append(meTag);
   let fpsT = 0, fpsN = 0;
   const dodge = () => {
     if (S.phase === "river") return;
@@ -20715,6 +20758,15 @@ vec2 waveG(float x, float s) {
     $2("starsTot").textContent = SV.stars ? `\u2605 ${SV.stars} \xE9toile${SV.stars > 1 ? "s" : ""} gagn\xE9e${SV.stars > 1 ? "s" : ""}` : "";
   };
   window.__snap = () => ({ save: SV });
+  const showPilot = () => {
+    const e = $2("pilot");
+    if (!e) return;
+    e.innerHTML = META.name ? `Pilote : <b></b> <u>modifier</u>` : "";
+    if (META.name) e.querySelector("b").textContent = META.name;
+  };
+  $2("pilot").addEventListener("click", () => askName(true));
+  showPilot();
+  askName();
   const boot = (d2) => {
     if (d2 && d2.save && (d2.save.stage > SV.stage || d2.save.money > SV.money)) {
       SV = { ...SV, ...d2.save };
