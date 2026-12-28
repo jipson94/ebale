@@ -317,6 +317,9 @@ body.river .touch .dg{display:none!important}
 .hud .pill.money{font-size:13px!important;gap:7px!important;padding:5px 10px!important;min-height:0}.hud .pill.money .coin,.hud .pill.money .fishi{transform:scale(.82)}.hud .lv{font-size:11px;letter-spacing:0}
 .hud .lv{display:block;font-size:14px!important;letter-spacing:2px!important;line-height:1;margin-top:3px;text-align:center}.hud .lv[hidden]{display:none}
 body.river .hud #best{display:none}.hud .lv{margin-top:4px}
+#tl,#tr{display:none!important}.banner.fin{top:42%!important;font-size:clamp(42px,12vw,76px)!important}#tags.off{display:none}body::before,body::after{content:'';position:fixed;bottom:0;width:50%;height:42%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s}body::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,.12),transparent)}body::after{right:0;background:linear-gradient(270deg,rgba(255,255,255,.12),transparent)}body.stl::before,body.str::after{opacity:1}
+.touch::before,.touch::after{font:700 30px var(--hd);color:rgba(255,255,255,.55);text-shadow:0 1px 4px rgba(0,0,0,.5);padding:0 26px}.touch::before{content:'‹'}.touch::after{content:'›'}
+.touch::before,.touch::after{font-size:44px!important;color:rgba(255,255,255,.8)!important;padding:0 34px!important}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -16112,6 +16115,7 @@ function parallelTraverse(a, b, callback) {
     }
     requestAnimationFrame(() => boatPreview(p2.k));
   }, flashTag = function(t2) {
+    if (S.finished) return;
     const d2 = document.createElement("div");
     d2.className = "popb";
     d2.textContent = t2;
@@ -17298,7 +17302,6 @@ function parallelTraverse(a, b, callback) {
         S.sayT = -9;
         r.sayT = -9;
         const [y, t2] = record(r.name);
-        setTimeout(() => say(r, pos === 1 ? "lose" : "win", `Bilan : ${r.name} ${t2} \u2013 ${y} toi`), 1400);
       }
     }
     const prize = Math.round([0, 3e3, 1500, 700, 0][pos] * mult / 50) * 50, pts = [0, 500, 250, 100, 0][pos];
@@ -17310,7 +17313,7 @@ function parallelTraverse(a, b, callback) {
       META.legsDone = Math.max(META.legsDone, SV.stage);
       saveMeta();
       const nu2 = PAINTS.find((q) => q.need > before && q.need <= META.stars);
-      if (nu2) setTimeout(() => banner("Nouvelle peinture !", `${nu2.n} d\xE9bloqu\xE9e pour ta pirogue`, 2600), 3400);
+      if (nu2) S.newPaint = nu2.n;
     }
     lastRes = { big: pos === 1 ? "VICTOIRE" : `${pos}${pos === 1 ? "ER" : "E"} PLACE`, line: `\xC9tape ${SV.stage} \xB7 ${legName(SV.stage)} \xB7 ${"\u2605".repeat(stars2)}${"\u2606".repeat(3 - stars2)}` };
     track(`etape/${SV.stage}/rang${pos}/etoiles${stars2}`);
@@ -17320,9 +17323,14 @@ function parallelTraverse(a, b, callback) {
     sfx.coin();
     hud();
     $2("banner").classList.toggle("win", pos === 1);
-    setTimeout(() => $2("banner").classList.remove("win"), 3500);
+    $2("banner").classList.add("fin");
+    setTimeout(() => $2("banner").classList.remove("win", "fin"), 3500);
+    $2("tags").classList.add("off");
+    setTimeout(() => $2("tags").classList.remove("off"), 3500);
     banner(pos === 1 ? "Victoire !" : `${pos}${pos === 1 ? "er" : "e"} place`, `${"\u2605".repeat(stars2)}${"\u2606".repeat(3 - stars2)}
-${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}`, 3200);
+${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : ""}${S.newPaint ? `
+Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
+    S.newPaint = 0;
     objs.forEach((o) => scene.remove(o.mesh));
     objs = [];
     S.cine = 0;
@@ -20574,27 +20582,20 @@ vec2 waveG(float x, float s) {
   });
   const TB = [["tl", "l"], ["tj", "act"], ["tr", "r"]], PAD = 22, ptrs = /* @__PURE__ */ new Map();
   const hitBtn = (x, y) => {
-    let best = null, bd2 = 1e9;
-    for (const [id, k] of TB) {
-      const b = $2(id);
-      if (!b || !b.offsetParent) continue;
-      const r = b.getBoundingClientRect();
-      if (x > r.left - PAD && x < r.right + PAD && y > r.top - PAD && y < r.bottom + PAD) {
-        const d2 = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2);
-        if (d2 < bd2) {
-          bd2 = d2;
-          best = k;
-        }
-      }
-    }
-    return best;
+    const j = $2("tj");
+    if (!j || !j.offsetParent) return null;
+    const r = j.getBoundingClientRect();
+    if (x > r.left - PAD && x < r.right + PAD && y > r.top - PAD && y < r.bottom + PAD) return "act";
+    return x < (r.left + r.right) / 2 ? "l" : "r";
   };
   const syncPtr = () => {
     const v = [...ptrs.values()];
     keys.l = v.includes("l");
     keys.r = v.includes("r");
     keys.act = v.includes("act");
-    ["tl", "tj", "tr"].forEach((id, i) => $2(id).classList.toggle("down", v.includes(["l", "act", "r"][i])));
+    $2("tj").classList.toggle("down", keys.act);
+    document.body.classList.toggle("stl", keys.l);
+    document.body.classList.toggle("str", keys.r);
   };
   const ctlTarget = (e) => e.target === renderer.domElement || !!(e.target.closest && e.target.closest(".touch"));
   addEventListener("pointerdown", (e) => {
