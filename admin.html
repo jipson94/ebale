@@ -64,7 +64,7 @@ input{font:15px inherit;font-family:inherit;padding:11px 14px;border-radius:12px
   <button id="go">Entrer</button>
 </div>
 <div id="app" hidden>
-  <header><img src="admin-logo.png" alt="" class="hl"><h1>Ebale · Admin</h1><small id="upd"></small><span class="sp"></span><button class="alt" id="csv">Exporter CSV</button><button id="ref">Actualiser</button></header>
+  <header><img src="admin-logo.png" alt="" class="hl"><h1>Ebale · Admin</h1><small id="upd"></small><span class="sp"></span><button class="alt" id="csv">Exporter CSV</button><button id="ref">Actualiser</button><button class="alt" id="out">Se déconnecter</button></header>
   <main>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
@@ -81,12 +81,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const dur = (s) => { s = s || 0; if (s < 60) return s + ' s'; const m = Math.round(s / 60); if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
 const when = (t) => { if (!t) return '—'; const d = new Date(t); return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 const ago = (t, now) => { const m = Math.round((now - t) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
-let KEY = sessionStorage.getItem('ebale-admin') || '', DATA = null, sortK = 'last', sortD = -1;
+let KEY = localStorage.getItem('ebale-admin') || sessionStorage.getItem('ebale-admin') || '', DATA = null, sortK = 'last', sortD = -1;
 async function load() {
   const r = await fetch('/api/admin', { headers: { 'x-admin-key': KEY } }).catch(() => null);
   if (!r) throw new Error('Serveur injoignable');
   const j = await r.json().catch(() => ({ error: 'Réponse invalide' }));
-  if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
+  if (!r.ok) { const e = new Error(j.error || 'Erreur ' + r.status); e.auth = r.status === 401 || r.status === 403; throw e; }
   DATA = j; render();
 }
 function render() {
@@ -112,10 +112,11 @@ function csv() {
 }
 async function enter() {
   KEY = $('pw').value || KEY; $('err').textContent = '';
-  try { await load(); sessionStorage.setItem('ebale-admin', KEY); $('login').hidden = true; $('app').hidden = false; }
-  catch (e) { $('err').textContent = e.message; sessionStorage.removeItem('ebale-admin'); }
+  try { await load(); localStorage.setItem('ebale-admin', KEY); $('login').hidden = true; $('app').hidden = false; }
+  catch (e) { $('err').textContent = e.message; if (e.auth) { localStorage.removeItem('ebale-admin'); sessionStorage.removeItem('ebale-admin'); KEY = ''; } }
 }
 $('go').onclick = enter; $('pw').onkeydown = (e) => { if (e.key === 'Enter') enter(); };
+$('out').onclick = () => { localStorage.removeItem('ebale-admin'); sessionStorage.removeItem('ebale-admin'); KEY = ''; $('pw').value = ''; $('app').hidden = true; $('login').hidden = false; };
 $('ref').onclick = () => load().catch((e) => alert(e.message)); $('csv').onclick = csv; $('q').oninput = render;
 setInterval(() => { if (!$('app').hidden && !document.hidden) load().catch(() => {}); }, 60000);
 if (KEY) enter();
