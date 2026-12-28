@@ -16226,7 +16226,7 @@ function parallelTraverse(a, b, callback) {
     player.remove(boat);
     boat = boatModel(SV.boat);
     paintBoat(boat);
-    boat.position.y = 0.2;
+    boat.position.y = BOAT_Y;
     player.add(boat);
     boat.add(PILE.body);
     player.remove(bk);
@@ -19319,9 +19319,9 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     player.visible = true;
     const u2 = hero.userData;
     if (S.phase === "river") {
-      const wh2 = S.phase === "river" ? waveH(S.x, P2) * (1 - 0.85 * wLift(S.x) / 0.95) : waveH(S.x, P2), sk = hero.userData.stroke, dmg = 1 - S.hull / 100;
+      const wh2 = S.phase === "river" ? waveH(S.x, P2) * (1 - 0.85 * wLift(S.x) / 0.95) : waveH(S.x, P2), sk = hero.userData.stroke, dmg = 1 - (S.hull ?? 100) / 100;
       boatWear(dmg);
-      boat.position.y = 0.2 + wh2 - dmg * 0.14 - Math.min(1, (S.fish || 0) / boatS().cargo) * 0.13;
+      boat.position.y = BOAT_Y + wh2 - dmg * 0.14 - Math.min(1, (S.fish || 0) / boatS().cargo) * 0.13;
       boat.rotation.z = (waveH(S.x - 0.6, P2) - waveH(S.x + 0.6, P2)) * 0.5 + (S.roll || 0) + dmg * 0.09;
       {
         const ld = Math.min(1, (S.fish || 0) / boatS().cargo);
@@ -19339,7 +19339,7 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
       const motorOn = !!boat.userData.motor;
       if (motorOn) boat.userData.motor.userData.prop.rotation.z += dt2 * (10 + v * 2);
       if (!cine) {
-        hero.position.set(0, seatY(hero) + wh2, 0);
+        hero.position.set(0, seatY(hero) + wh2 + BOAT_Y - 0.2, 0);
         hero.rotation.set(0, Math.PI, 0);
         const prT = S.count > 0 ? 2.5 : (S.sprint ? 12.5 : S.boost > 0 ? 9.5 : 5.8) * (1 + Math.abs(S.lean || 0) * 0.25) * (S.stk > 0.5 ? 0.5 : 1);
         S.prS = (S.prS || prT) + (prT - (S.prS || prT)) * Math.min(1, dt2 * 6);
@@ -19401,9 +19401,9 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     sun.position.copy(sun.target.position).add(S.phase === "river" && WX.base0 ? DAY.light : w.sunPos);
     if (S.fly >= 0) {
       S.fly = (performance.now() - S.fly0) / 1e3;
-      const k = Math.min(1, S.fly / FLY), e = k * k * (3 - 2 * k), an = e * Math.PI, R = 24 - e * 13.5;
-      W(camPos, P2 + Math.cos(an) * R, Math.sin(an) * 5.5, 10 - e * 4.6);
-      W(look, P2 + e * 14, 0, 1 + e * 0.4);
+      const k = Math.min(1, S.fly / FLY), e = k * k * (3 - 2 * k), an = e * Math.PI, R = 15 - e * 4.5;
+      W(camPos, P2 + Math.cos(an) * R, Math.sin(an) * 7, 4.2 + Math.sin(an) * 2.2 + e * 1.2);
+      W(look, P2 + 0.5 + e * e * e * 13.5, 0, 0.9 + e * 0.5);
       camera.position.copy(camPos);
       camLook.copy(look);
       camera.lookAt(camLook);
@@ -20103,7 +20103,11 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     sc2.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = o.receiveShadow = true;
-        o.material.color.set(12098176);
+        o.material.color.set(13215880);
+        if (o.material.emissive) {
+          o.material.emissive.set(3809808);
+          o.material.emissiveIntensity = 0.35;
+        }
       }
     });
   }
@@ -20372,8 +20376,9 @@ vec2 waveG(float x, float s) {
     player.add(t2);
     lantern.position.set(0.32, 1.7, 1.45);
   }
+  const BOAT_Y = 0.32;
   let boat = boatModel(SV.boat);
-  boat.position.y = 0.2;
+  boat.position.y = BOAT_Y;
   player.add(boat);
   let bk = bike(1);
   bk.visible = false;
