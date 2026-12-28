@@ -313,6 +313,10 @@ body.river .touch .dg{display:none!important}
 #start .jt,#start .jt b{display:inline!important;white-space:nowrap}#start .jt b{margin-left:4px}#start .btns button{min-height:44px!important;font-size:13.5px!important;max-width:150px!important}#dailyRec{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #start .jt b{font-size:15px!important}#start .daily button{padding:8px 24px!important;font-size:14px!important}
 .banner small{display:table!important;margin:12px auto 0!important;white-space:pre-line;line-height:1.35!important}.banner.win{top:42%!important;font-size:clamp(46px,13vw,84px)!important;color:#3ee07f!important;text-shadow:0 3px 0 #0a5a2c,0 0 30px rgba(46,230,130,.55),0 10px 30px rgba(0,0,0,.6)!important}.banner.win small{font-size:16px!important;font-weight:700!important;padding:8px 22px!important}.pill.money{max-width:calc(100vw - 150px);overflow:hidden;white-space:nowrap}.pill.money .full::after{content:''}
+.touch button.down{filter:brightness(1.25);transform:scale(.94)}
+.hud .pill.money{font-size:13px!important;gap:7px!important;padding:5px 10px!important;min-height:0}.hud .pill.money .coin,.hud .pill.money .fishi{transform:scale(.82)}.hud .lv{font-size:11px;letter-spacing:0}
+.hud .lv{display:block;font-size:14px!important;letter-spacing:2px!important;line-height:1;margin-top:3px;text-align:center}.hud .lv[hidden]{display:none}
+body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -321,8 +325,8 @@ body.river .touch .dg{display:none!important}
 
 <div class="hud">
   <div class="col">
-    <div class="pill"><div class="score" id="score">0</div><div class="small" id="best">Record : 0</div></div>
-    <div class="pill money"><span id="lives" class="lv" aria-label="Vies">♥♥♥</span><span><i class="coin"></i><span id="money">0</span> F</span><span><i class="fishi"></i><span id="fish">0/6</span></span></div>
+    <div class="pill"><div class="score" id="score">0</div><div class="lv" id="lives" aria-label="Vies">♥♥♥</div><div class="small" id="best">Record : 0</div></div>
+    <div class="pill money"><span><i class="coin"></i><span id="money">0</span> F</span><span><i class="fishi"></i><span id="fish">0/6</span></span></div>
     <div class="pill" id="tower"><div class="th"><span id="towerT">ÉTAPE 1</span><span>ÉCART</span></div><ol id="towerL"></ol></div>
   </div>
   <div class="col r">
@@ -19108,10 +19112,17 @@ ${fmt(prize + bonus)} F gagn\xE9s${FOREST_ON ? " \xB7 direction la for\xEAt" : "
             track("pomme/volee");
           }
           if (S.phase === "river" && !DAILY && lives() < LIVES) {
-            SV.lives = lives() + 1;
+            SV.apples = (SV.apples || 0) + 1;
+            if (SV.apples >= 3) {
+              SV.apples = 0;
+              SV.lives = lives() + 1;
+              flashTag("3 pommes : +1 vie \u2665");
+              sfx.coin();
+            } else {
+              flashTag(`Pomme ${SV.apples}/3 \u2192 +1 vie`);
+              sfx.pick();
+            }
             persist();
-            flashTag("Pomme : +1 vie \u2665");
-            sfx.coin();
             hud();
           } else if (S.phase === "river" && S.hull < 100) {
             const gain = Math.min(100 - S.hull, 30);
@@ -20557,50 +20568,61 @@ vec2 waveG(float x, float s) {
     if (k === "arrowright" || k === "d") keys.r = false;
     if (k === " " || k === "arrowup" || k === "w" || k === "z") keys.act = false;
   });
-  const hold = (id, key) => {
-    const b = $2(id);
-    const on = (e) => {
-      e.preventDefault();
-      keys[key] = true;
-      if (key !== "act") tHold[key] = true;
-      if (key === "act") jump();
-    }, off = (e) => {
-      e.preventDefault();
-      keys[key] = false;
-      if (key !== "act") tHold[key] = false;
-    };
-    b.addEventListener("pointerdown", on);
-    b.addEventListener("pointerup", off);
-    b.addEventListener("pointerleave", off);
-    b.addEventListener("pointercancel", off);
-  };
-  hold("tl", "l");
-  hold("tr", "r");
-  hold("tj", "act");
   $2("td").addEventListener("pointerdown", (e) => {
     e.preventDefault();
     dodge();
   });
-  const zones = /* @__PURE__ */ new Map();
-  const syncZones = () => {
-    const v = [...zones.values()];
-    keys.l = v.includes("l") || tHold.l;
-    keys.r = v.includes("r") || tHold.r;
+  const TB = [["tl", "l"], ["tj", "act"], ["tr", "r"]], PAD = 22, ptrs = /* @__PURE__ */ new Map();
+  const hitBtn = (x, y) => {
+    let best = null, bd2 = 1e9;
+    for (const [id, k] of TB) {
+      const b = $2(id);
+      if (!b || !b.offsetParent) continue;
+      const r = b.getBoundingClientRect();
+      if (x > r.left - PAD && x < r.right + PAD && y > r.top - PAD && y < r.bottom + PAD) {
+        const d2 = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2);
+        if (d2 < bd2) {
+          bd2 = d2;
+          best = k;
+        }
+      }
+    }
+    return best;
   };
-  const tHold = { l: false, r: false };
-  renderer.domElement.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse") return;
-    zones.set(e.pointerId, e.clientX < innerWidth / 2 ? "l" : "r");
-    syncZones();
+  const syncPtr = () => {
+    const v = [...ptrs.values()];
+    keys.l = v.includes("l");
+    keys.r = v.includes("r");
+    keys.act = v.includes("act");
+    ["tl", "tj", "tr"].forEach((id, i) => $2(id).classList.toggle("down", v.includes(["l", "act", "r"][i])));
+  };
+  const ctlTarget = (e) => e.target === renderer.domElement || !!(e.target.closest && e.target.closest(".touch"));
+  addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || !ctlTarget(e)) return;
+    const k = hitBtn(e.clientX, e.clientY);
+    if (!k) return;
+    e.preventDefault();
+    ptrs.set(e.pointerId, k);
+    if (k === "act") jump();
+    syncPtr();
+  }, { passive: false });
+  addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const was = ptrs.get(e.pointerId), k = hitBtn(e.clientX, e.clientY);
+    const nk = k === "act" ? was === "act" ? "act" : null : k;
+    if (nk !== was) {
+      if (nk) ptrs.set(e.pointerId, nk);
+      else ptrs.set(e.pointerId, null);
+      syncPtr();
+    }
   });
-  const zEnd = (e) => {
-    if (!zones.has(e.pointerId)) return;
-    zones.delete(e.pointerId);
-    syncZones();
+  const pEnd = (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    syncPtr();
   };
-  renderer.domElement.addEventListener("pointerup", zEnd);
-  renderer.domElement.addEventListener("pointercancel", zEnd);
-  renderer.domElement.addEventListener("pointerleave", zEnd);
+  addEventListener("pointerup", pEnd);
+  addEventListener("pointercancel", pEnd);
   $2("intro").addEventListener("click", () => {
     if (S.intro > 0) endIntro();
   });
