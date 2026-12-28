@@ -20,6 +20,9 @@ export async function onRequestPost({ request, env }) {
       D.prepare(`UPDATE players SET races=races+1, last=?1, best_stage=MAX(best_stage,?2), best_score=MAX(best_score,?3) WHERE pid=?4`).bind(now, stage, score, pid),
       D.prepare(`INSERT INTO races (pid,stage,pos,score,at) VALUES (?1,?2,?3,?4,?5)`).bind(pid, stage, num(d.pos, 0, 9), score, now),
     ]);
+  } else if (d.t === 'save') {
+    const code = str(d.code, 10).toUpperCase(), data = String(d.data ?? '').slice(0, 12000); if (!/^[A-Z0-9]{7}$/.test(code) || !data) return res('bad save', 400);
+    try { await D.prepare(`INSERT INTO saves (pid,code,data,at) VALUES (?1,?2,?3,?4) ON CONFLICT(pid) DO UPDATE SET data=excluded.data, at=excluded.at`).bind(pid, code, data, now).run(); } catch { return res('code taken', 409); }
   } else if (d.t === 'fb') {
     const comment = str(d.comment, 1000), rating = num(d.rating, 0, 5); if (!comment && !rating) return res('empty', 400);
     await D.prepare(`INSERT INTO feedback (pid,name,rating,comment,stage,at) VALUES (?1,?2,?3,?4,?5,?6)`).bind(pid, name, rating, comment, stage, now).run();
