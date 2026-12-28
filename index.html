@@ -329,6 +329,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 .nsrc{margin:0 0 8px;font:700 13px var(--bd);color:#f3e4c6}.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:16px}.chips button{padding:7px 12px!important;min-height:0!important;font:600 13px var(--bd)!important;border-radius:99px!important;background:rgba(255,248,232,.08)!important;color:#f7ead0!important;border:1.5px solid rgba(242,209,107,.35)!important;box-shadow:none!important;width:auto!important}.chips button.on{background:#f2d16b!important;color:#2a1606!important;border-color:#f2d16b!important}.chips.err{animation:nshake .3s}.ncard #nameIn{margin-bottom:12px}
 #towerL .toi{font-size:.72em;font-weight:700;opacity:.75;margin-left:2px;text-transform:none}#towerL span{white-space:nowrap}
 .npriv{margin:12px 0 0;font-size:11px;opacity:.6;line-height:1.35}#fbOv{z-index:31}.fbst{display:flex;justify-content:center;gap:6px;margin-bottom:12px}.fbst button{width:44px!important;height:44px;min-height:0!important;padding:0!important;font-size:26px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:rgba(247,234,208,.3)!important}.fbst button.on{color:#f2d16b!important}#fbTxt{width:100%;box-sizing:border-box;font:15px var(--bd);padding:10px 12px;border-radius:12px;border:2px solid rgba(242,209,107,.4);background:rgba(255,248,232,.95);color:#2a1606;resize:none;outline:none}.fbmsg{min-height:18px;margin:6px 0;font-size:13px;color:#f2d16b}#fbOv .btns{display:flex;gap:10px;justify-content:center}#fbOv .btns button{flex:1;max-width:150px}.fbb{margin-top:8px}.fbl{cursor:pointer;text-decoration:underline;opacity:.75;margin-top:6px}
+#lbOv{z-index:31}.lbc{max-width:380px;width:92vw}#lbList{list-style:none;margin:0 0 10px;padding:0;max-height:52vh;overflow-y:auto;text-align:left}#lbList li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font:600 14px var(--bd);color:#f7ead0}#lbList li:nth-child(odd){background:rgba(255,248,232,.05)}#lbList li.me{background:#f2d16b;color:#2a1606}#lbList li b{width:28px;text-align:center;flex:none}#lbList li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbList li em{font-style:normal;font-size:12px;opacity:.75;flex:none}#lbList li i{font-style:normal;font-weight:800;min-width:56px;text-align:right;flex:none}#lbList .lbw{justify-content:center;opacity:.7;background:none!important}.lbme{margin:0 0 12px;font:700 13px var(--bd);color:#f2d16b}.lbc #lbClose{width:100%}.fbl{display:inline-block;margin:6px 8px 0}.btns2{display:flex;gap:8px;justify-content:center}.btns2 .fbb{flex:1}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -372,6 +373,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 </div>
 
 <div class="ov" id="nameOv" hidden><div class="card ncard"><h2>Bienvenue, piroguier !</h2><p class="sub">Comment t’appelles-tu ? Ton prénom sera porté par ta pirogue et affiché dans le classement.</p><input id="nameIn" maxlength="30" autocomplete="name" placeholder="Prénom et nom" aria-label="Ton prénom et ton nom"><p class="nsrc">Comment as-tu connu le jeu ?</p><div id="srcIn" class="chips" role="radiogroup"><button type="button" data-v="WhatsApp">WhatsApp</button><button type="button" data-v="Facebook">Facebook</button><button type="button" data-v="TikTok">TikTok</button><button type="button" data-v="Un ami">Un ami</button><button type="button" data-v="Instagram">Instagram</button><button type="button" data-v="Autre">Autre</button></div><button id="nameGo" class="go">C’est parti</button><p class="npriv">Ton nom et ton temps de jeu sont transmis à l’équipe Ebale pour améliorer le jeu.</p></div></div>
+<div class="ov" id="lbOv" hidden><div class="card ncard lbc"><h2>🏆 Meilleurs piroguiers</h2><p class="sub">Classés par étape atteinte, puis par score.</p><ol id="lbList"></ol><p id="lbMe" class="lbme"></p><button id="lbClose" class="go">Fermer</button></div></div>
 <div class="ov" id="fbOv" hidden><div class="card ncard"><h2>Ton avis compte</h2><p class="sub">Qu’as-tu pensé d’Ebale ?</p><div id="fbStars" class="fbst"></div><textarea id="fbTxt" maxlength="1000" rows="4" placeholder="Ce qui t’a plu, ce qui t’a gêné, tes idées…"></textarea><p id="fbMsg" class="fbmsg"></p><div class="btns"><button id="fbSend" class="go">Envoyer</button><button id="fbClose" class="alt">Plus tard</button></div></div></div>
 <div class="ov" id="start">
   <div class="card">
@@ -381,7 +383,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
     <p class="small" id="load" aria-label="Chargement du jeu"></p>
     <div id="journey"></div>
     <div class="btns"><button id="play" disabled>Nouvelle aventure</button><button id="cont" class="alt" hidden>Continuer</button></div>
-    <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p><p class="small fbl" id="fbOpen">💬 Donner mon avis</p>
+    <div class="daily"><button id="daily" class="alt2" disabled>Course du jour</button><p class="small" id="dailyRec"></p></div><p class="small stars" id="starsTot"></p><p class="small fbl" id="lbOpen">🏆 Classement</p><p class="small fbl" id="fbOpen">💬 Donner mon avis</p>
   </div>
 </div>
 
@@ -390,7 +392,7 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
     <h2 id="overTitle">Fin de l'aventure</h2>
     <p class="sub" id="overTxt"></p>
     <div class="btns"><button id="again">Réessayer l’étape</button><button id="newgame" class="alt">Nouvelle aventure</button></div>
-    <button id="share" class="alt share">Partager sur WhatsApp</button><button id="fbOver" class="alt fbb">💬 Donner mon avis</button>
+    <button id="share" class="alt share">Partager sur WhatsApp</button><div class="btns2"><button id="lbOver" class="alt fbb">🏆 Classement</button><button id="fbOver" class="alt fbb">💬 Mon avis</button></div>
   </div>
 </div>
 
@@ -20833,10 +20835,12 @@ vec2 waveG(float x, float s) {
   const showPilot = () => {
     const e = $2("pilot");
     if (!e) return;
-    e.innerHTML = META.name ? `Pilote : <b></b> <u>modifier</u>` : "";
+    e.innerHTML = META.name ? `${(META.visits || 0) > 1 ? "Bon retour," : "Pilote :"} <b></b>${(META.visits || 0) > 1 ? " !" : ""} <u>modifier</u>` : "";
     if (META.name) e.querySelector("b").textContent = META.name;
   };
   $2("pilot").addEventListener("click", () => askName(true));
+  META.visits = (META.visits || 0) + (META.name ? 1 : 0);
+  saveMeta();
   showPilot();
   askName();
   if (META.name && !META.pid) {
@@ -20848,6 +20852,31 @@ vec2 waveG(float x, float s) {
     if (S.running && !S.paused && !document.hidden) api("beat", { sec: 30, stage: SV.stage, score: S.score });
   }, 3e4);
   $2("fbOpen").addEventListener("click", openFb);
+  async function openLb() {
+    const ov = $2("lbOv"), L2 = $2("lbList"), M3 = $2("lbMe");
+    ov.hidden = false;
+    L2.innerHTML = '<li class="lbw">Chargement\u2026</li>';
+    M3.textContent = "";
+    $2("lbClose").onclick = () => {
+      ov.hidden = true;
+    };
+    try {
+      const r = await fetch(API.replace(/t$/, "top") + "?pid=" + encodeURIComponent(META.pid || ""), { cache: "no-store" });
+      if (!r.ok) throw 0;
+      const d2 = await r.json();
+      const medal = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
+      L2.innerHTML = d2.top.length ? d2.top.map((p2) => `<li class="${p2.me ? "me" : ""}"><b>${medal[p2.rank - 1] || p2.rank}</b><span></span><em>\xC9tape ${p2.stage}</em><i>${p2.score.toLocaleString("fr-FR")}</i></li>`).join("") : '<li class="lbw">Personne encore\u2026 sois le premier !</li>';
+      L2.querySelectorAll("li span").forEach((e, i) => {
+        e.textContent = d2.top[i].name + (d2.top[i].me ? " (toi)" : "");
+      });
+      M3.textContent = d2.me ? `Ta place : ${d2.me.rank}\u1D49 sur ${d2.total} joueurs` : "Termine une course pour entrer au classement.";
+      track("classement/vu");
+    } catch (e) {
+      L2.innerHTML = '<li class="lbw">Classement indisponible pour le moment. V\xE9rifie ta connexion.</li>';
+    }
+  }
+  $2("lbOpen").addEventListener("click", openLb);
+  $2("lbOver").addEventListener("click", openLb);
   $2("fbOver").addEventListener("click", openFb);
   const boot = (d2) => {
     if (d2 && d2.save && (d2.save.stage > SV.stage || d2.save.money > SV.money)) {
