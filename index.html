@@ -4,6 +4,7 @@
 <script>(function(){try{var L=localStorage,H=location;if(/github\.io$/.test(H.hostname)){var s=L.getItem('ebale-save-v1'),m=L.getItem('ebale-meta'),q=(s||m)?'#mig='+encodeURIComponent(JSON.stringify({s:s,m:m})):'';H.replace('https://ebale.pages.dev/'+q);return;}if(H.hash.indexOf('#mig=')===0){var d=JSON.parse(decodeURIComponent(H.hash.slice(5)));var cur=JSON.parse(L.getItem('ebale-meta')||'{}');if(!cur.name){if(d.s)L.setItem('ebale-save-v1',d.s);if(d.m)L.setItem('ebale-meta',d.m);}history.replaceState(null,'',H.pathname);}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta property="og:image" content="https://ebale.pages.dev/logo-512.png">
 <title>Ebale — le fleuve et la forêt</title>
 <meta name="claude:search" content="Jeu d'aventure en 3D dans le navigateur : course de pirogues contre l'IA sur un long fleuve sinueux avec cascades et rapides, pêche, vente du poisson dans des villages-ports, achat d'améliorations (pirogue à moteur, canot rapide, vélo, VTT), puis course dans la forêt équatoriale pour libérer des animaux. Progression sauvegardée, commandes clavier et tactiles. Genre runner, jeu de course et de gestion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14564,12 +14565,12 @@ function parallelTraverse(a, b, callback) {
       l2.rotation.z = rnd(-0.15, 0.15);
       g.add(l2);
     }
-    return g;
+    return withAO(g, big ? 3.2 : 1.8);
   }, palm = function() {
     const g = new Wl(), v = pick(VEG.palm);
     g.add(fmesh(v.wood, palmBarkM), fmesh(v.leaves, palmM));
     g.rotation.y = rnd(0, 6.28);
-    return g;
+    return withAO(g, 1.6);
   }, reed = function() {
     const g = new Wl();
     const m = fmesh(pick(VEG.reed), reedM);
@@ -15337,6 +15338,7 @@ function parallelTraverse(a, b, callback) {
     const w = mesh(new su(r, r * 1.05, h2, 16), mudWallM);
     w.position.y = h2 / 2;
     g.add(w);
+    withAO(g, r * 1.55, 0.6);
     const roof = mesh(jitter(new au(r * 1.45, h2 * 1.1, 16, 2), 0.08), thatchM);
     roof.position.y = h2 + h2 * 0.5;
     g.add(roof);
@@ -19548,6 +19550,9 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     const fps = fpsN / fpsT;
     fpsT = 0;
     fpsN = 0;
+    if (fps < 30 && REFL.on) {
+      REFL.on = false;
+    } else if (fps < 38 && REFL.sc > 0.22) REFL.sc = 0.22;
     if (fps < 42 && PR > 0.6) {
       PR = Math.max(0.6, PR - 0.15);
       renderer.setPixelRatio(PR);
@@ -19576,10 +19581,59 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     M3.p.geometry.attributes.position.needsUpdate = true;
     M3.p.material.opacity = (_sv.y > 0.05 ? 0.55 : 0.15) * (S.phase === "river" ? 1 : 0.8);
     document.body.classList.toggle("fast", !!(S.running && !S.paused && (S.sprint || S.boost > 0)));
+  }, renderRefl = function() {
+    WU.uRK.value = REFL.on && S.phase === "river" ? 1 : 0;
+    if (!WU.uRK.value) return;
+    if (low && REFL.n++ & 1) return;
+    const w = Math.max(64, Math.round(renderer.domElement.width * REFL.sc)), h2 = Math.max(64, Math.round(renderer.domElement.height * REFL.sc));
+    if (REFL.rt.width !== w || REFL.rt.height !== h2) REFL.rt.setSize(w, h2);
+    const c2 = REFL.cam;
+    camera.updateMatrixWorld();
+    c2.copy(camera);
+    _rP.setFromMatrixPosition(camera.matrixWorld);
+    camera.getWorldDirection(_rD);
+    _rT.copy(_rP).add(_rD);
+    c2.position.set(_rP.x, -_rP.y, _rP.z);
+    c2.up.set(0, -1, 0);
+    c2.lookAt(_rT.x, -_rT.y, _rT.z);
+    c2.projectionMatrix.copy(camera.projectionMatrix);
+    c2.updateMatrixWorld();
+    WU.uTexM.value.copy(reflBias).multiply(c2.projectionMatrix).multiply(c2.matrixWorldInverse);
+    const wv = waterM.visible, mv = MOTES.p.visible, au2 = renderer.shadowMap.autoUpdate;
+    waterM.visible = false;
+    MOTES.p.visible = false;
+    SHAFTS.g.visible = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.clippingPlanes = rClip;
+    renderer.setRenderTarget(REFL.rt);
+    renderer.clear();
+    renderer.render(scene, c2);
+    renderer.setRenderTarget(null);
+    renderer.clippingPlanes = [];
+    renderer.shadowMap.autoUpdate = au2;
+    waterM.visible = wv;
+    MOTES.p.visible = mv;
+    SHAFTS.g.visible = true;
+  }, stepShafts = function() {
+    const up = Math.max(0, _sv.y), vis = up > 0.08 && up < 0.85 ? Math.min(1, (up - 0.08) * 5) * Math.min(1, (0.85 - up) * 4) : 0, t2 = performance.now() / 1e3;
+    camera.getWorldDirection(_rD);
+    const fw = _rD.set(_rD.x, 0, _rD.z).normalize(), rt2 = _rT.set(-fw.z, 0, fw.x);
+    const tilt = Math.atan2(_sv.x * rt2.x + _sv.z * rt2.z, Math.max(0.2, _sv.y));
+    for (const m of SHAFTS.L) {
+      const u2 = m.userData;
+      m.position.copy(camera.position).addScaledVector(rt2, u2.x).addScaledVector(fw, -u2.z);
+      m.position.y = u2.h * 0.42;
+      m.scale.set(u2.w, u2.h, 1);
+      m.lookAt(camera.position.x, m.position.y, camera.position.z);
+      m.rotateZ(-tilt * 0.8);
+      m.material.opacity = vis * u2.k * (0.06 + 0.04 * Math.sin(t2 * 0.5 + u2.ph)) * (S.phase === "river" ? 1 : 1.4);
+    }
   }, loop = function() {
     const raw = clock.getDelta(), dt2 = Math.min(raw, 0.05);
     step(S.slow3 ? dt2 * 0.6 : dt2);
     lookFx(dt2);
+    stepShafts();
+    renderRefl();
     renderer.render(scene, camera);
     adapt(raw);
     requestAnimationFrame(loop);
@@ -20113,6 +20167,27 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     return mergeGeometries(q);
   });
   const leafyM = [3103268, 4024874, 4880944, 5669946].map((c2) => mat(c2, { roughness: 0.9, flatShading: true }));
+  const aoTex = (() => {
+    const c2 = document.createElement("canvas");
+    c2.width = c2.height = 64;
+    const x = c2.getContext("2d"), g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.55, "rgba(255,255,255,.55)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    return new Uh(c2);
+  })();
+  const aoM = new es({ color: 0, alphaMap: aoTex, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), aoG = new ma(1, 1).rotateX(-Math.PI / 2);
+  const withAO = (g, r, o = 0.5) => {
+    const d2 = new Xs(aoG, o === 0.5 ? aoM : aoM.clone());
+    if (o !== 0.5) d2.material.opacity = o;
+    d2.scale.set(r * 2, 1, r * 2);
+    d2.position.y = 0.04;
+    d2.renderOrder = 1;
+    g.add(d2);
+    return g;
+  };
   const occM = new es({ visible: false });
   let PIRO_FIT = null;
   if (PIRO) {
@@ -20318,7 +20393,8 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
   const sstep = (t2) => t2 <= 0 ? 0 : t2 >= 1 ? 1 : t2 * t2 * (3 - 2 * t2);
   const ROWS_D = 160, DS = 2;
   const waterM = new sd({ color: 1844760, roughness: 0.07, metalness: 0.05, normalMap: T.waterN, normalScale: new ti(0.6, 0.6), envMapIntensity: 1.5, transparent: true, opacity: 0.94 });
-  const WU = { uT: { value: 0 }, uP: { value: 0 }, uCx: { value: 0 }, uAmp: { value: 1 }, uB: { value: Array.from({ length: 8 }, () => new Ei(0, 0, 0, -1)) }, uF: { value: Array.from({ length: 8 }, () => new ti(0.6, 2.8)) } };
+  const REFL = { on: true, rt: new wi(16, 16, { type: Ut }), cam: new ta(), sc: low ? 0.28 : 0.45, n: 0 };
+  const WU = { tRefl: { value: REFL.rt.texture }, uTexM: { value: new cr() }, uRK: { value: 1 }, uT: { value: 0 }, uP: { value: 0 }, uCx: { value: 0 }, uAmp: { value: 1 }, uB: { value: Array.from({ length: 8 }, () => new Ei(0, 0, 0, -1)) }, uF: { value: Array.from({ length: 8 }, () => new ti(0.6, 2.8)) } };
   const WAVE_GLSL = `
 float wA(float x, float s) { return 0.55 * s - 1.6 * uT + 0.35 * x; }
 float wB(float x, float s) { return 0.9 * s + 2.1 * uT - 0.6 * x; }
@@ -20336,13 +20412,15 @@ vec2 waveG(float x, float s) {
   waterM.onBeforeCompile = (sh2) => {
     Object.assign(sh2.uniforms, WU);
     sh2.vertexShader = "uniform float uT, uP, uCx, uAmp;\nvarying vec3 vWp;\n" + WAVE_GLSL + "\n" + sh2.vertexShader.replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(normal);\n{ vec2 gr = waveG(position.x + uCx, uP - position.z); objectNormal = normalize(objectNormal + vec3(-gr.x, 0.0, gr.y)); }").replace("#include <begin_vertex>", "vec3 transformed = vec3(position);\ntransformed.y += waveH(position.x + uCx, uP - position.z);").replace("#include <project_vertex>", "#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    sh2.fragmentShader = "uniform float uT;\nuniform vec4 uB[8];\nuniform vec2 uF[8];\nvarying vec3 vWp;\n" + sh2.fragmentShader.replace("void main() {", `void main() {
+    sh2.fragmentShader = "uniform sampler2D tRefl;\nuniform mat4 uTexM;\nuniform float uRK;\nuniform float uT;\nuniform vec4 uB[8];\nuniform vec2 uF[8];\nvarying vec3 vWp;\n" + sh2.fragmentShader.replace("void main() {", `void main() {
   for (int i = 0; i < 8; i++) { vec4 b = uB[i]; if (b.w < 0.0) continue; vec2 d = vWp.xz - b.xy; float c = cos(b.z), sn = sin(b.z);
     float lx = d.x * c - d.y * sn, lz = d.x * sn + d.y * c; vec2 f = uF[i]; float u = abs(lz) / f.y;
     if (u < 1.0 && abs(lx) < f.x * pow(max(0.0, 1.0 - pow(u, 2.4)), 0.55)) discard; }`).replace(
       "vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;",
       "vec3 n1 = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0; vec3 n2 = texture2D( normalMap, vNormalMapUv * 0.43 + vec2( uT * 0.011, -uT * 0.027 ) ).xyz * 2.0 - 1.0;\n	vec3 mapN = normalize( vec3( n1.xy + n2.xy, n1.z * n2.z ) );"
-    );
+    ).replace("#include <opaque_fragment>", `if (uRK > 0.0) { vec4 rp = uTexM * vec4(vWp, 1.0); vec2 ruv = rp.xy / rp.w + normal.xy * 0.035; vec3 rc = texture2D(tRefl, clamp(ruv, 0.001, 0.999)).rgb;
+    vec3 V = normalize(cameraPosition - vWp); float fr = 0.18 + 0.82 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0); outgoingLight = mix(outgoingLight, rc * vec3(0.78, 0.84, 0.8), clamp(fr * 0.75, 0.0, 0.8) * uRK); }
+#include <opaque_fragment>`);
   };
   const _bw = new Ui();
   const grassM = mat(10133616, { map: T.grass, normalMap: T.grassN, roughness: 0.95 });
@@ -20922,6 +21000,37 @@ vec2 waveG(float x, float s) {
     return { p: p2, a, n };
   })();
   const _sv = new Ui();
+  const _rP = new Ui(), _rT = new Ui(), _rD = new Ui(), rClip = [new la(new Ui(0, 1, 0), 0.05)];
+  const reflBias = new cr().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  const SHAFTS = (() => {
+    const c2 = document.createElement("canvas");
+    c2.width = 32;
+    c2.height = 128;
+    const x = c2.getContext("2d"), gy = x.createLinearGradient(0, 0, 0, 128);
+    gy.addColorStop(0, "rgba(255,255,255,0)");
+    gy.addColorStop(0.25, "rgba(255,255,255,.9)");
+    gy.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = gy;
+    x.fillRect(0, 0, 32, 128);
+    const gx = x.createLinearGradient(0, 0, 32, 0);
+    gx.addColorStop(0, "rgba(0,0,0,1)");
+    gx.addColorStop(0.5, "rgba(0,0,0,0)");
+    gx.addColorStop(1, "rgba(0,0,0,1)");
+    x.globalCompositeOperation = "destination-out";
+    x.fillStyle = gx;
+    x.fillRect(0, 0, 32, 128);
+    const t2 = new Uh(c2), g = new Wl(), L2 = [];
+    for (let i = 0; i < (low ? 5 : 9); i++) {
+      const m = new Xs(new ma(1, 1), new es({ map: t2, color: 16767392, transparent: true, opacity: 0, depthWrite: false, blending: _, fog: false, side: p }));
+      m.userData = { x: rnd(-16, 16), z: rnd(-46, -12), w: rnd(1.6, 4), h: rnd(16, 26), k: rnd(0.5, 1), ph: rnd(0, 6) };
+      m.renderOrder = 3;
+      m.frustumCulled = false;
+      g.add(m);
+      L2.push(m);
+    }
+    scene.add(g);
+    return { g, L: L2 };
+  })();
   const dodge = () => {
     if (S.phase === "river") return;
     if (!S.running || S.paused || S.shop || S.phase !== "forest" || S.cine >= 0 || S.dodge > 0 || (S.dodgeCd || 0) > 0) return;

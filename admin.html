@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="admin-favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="admin-favicon-192.png">
 <title>Ebale · Admin</title>
 <style>
 :root{--bg:#160c05;--pan:#2a170a;--pan2:#341d0d;--line:rgba(242,209,107,.22);--gold:#f2d16b;--txt:#f7ead0;--mut:rgba(247,234,208,.6);--grn:#3ee07f;--red:#ff6b5a}
@@ -50,10 +51,12 @@ input{font:15px inherit;font-family:inherit;padding:11px 14px;border-radius:12px
 #err{color:var(--red);min-height:20px;margin:4px 0 8px;font-size:13px}
 .empty{color:var(--mut);padding:10px 0}
 #q{max-width:240px;margin:0 0 10px;padding:8px 12px;font-size:13px}
+.hl{width:36px;height:36px}.ll{width:110px;height:110px;display:block;margin:0 auto 8px}
 </style>
 </head>
 <body>
 <div id="login">
+  <img src="admin-logo.png" alt="Logo Ebale" class="ll">
   <h1>Ebale · Admin</h1>
   <p style="color:var(--mut);margin:6px 0 0">Accès réservé</p>
   <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
@@ -61,7 +64,7 @@ input{font:15px inherit;font-family:inherit;padding:11px 14px;border-radius:12px
   <button id="go">Entrer</button>
 </div>
 <div id="app" hidden>
-  <header><h1>Ebale · Admin</h1><small id="upd"></small><span class="sp"></span><button class="alt" id="csv">Exporter CSV</button><button id="ref">Actualiser</button></header>
+  <header><img src="admin-logo.png" alt="" class="hl"><h1>Ebale · Admin</h1><small id="upd"></small><span class="sp"></span><button class="alt" id="csv">Exporter CSV</button><button id="ref">Actualiser</button></header>
   <main>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
