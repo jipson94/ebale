@@ -323,6 +323,8 @@ body.river .hud #best{display:none}.hud .lv{margin-top:4px}
 .touch::before,.touch::after{content:none!important;display:none!important}body.river .hud #rank{display:none!important}
 #legT{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:34vw;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.7)}#legT b{display:block;font:800 11px var(--hd);letter-spacing:1.2px;text-transform:uppercase;color:#f2d16b}#legT span{display:block;font:700 12.5px var(--bd);color:#fff}body:not(.river) #legT{display:none}
 #legT{transform:none!important;max-width:none!important}#legT span{font-size:11.5px!important}
+.sell .sfish{flex:1;min-width:0}.sell button{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis}.sell button[hidden]{display:none}#sellTxt{font-size:13px;line-height:1.25}
+#legT span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script>(function(){var d=document.documentElement,p=4;d.classList.add('ld');d.style.setProperty('--lp',p+'%');window.__ldI=setInterval(function(){p+=(86-p)*0.06;d.style.setProperty('--lp',p.toFixed(1)+'%');window.__ldP=p;},120);})();</script>
 </head>
@@ -16120,10 +16122,20 @@ function parallelTraverse(a, b, callback) {
   }, placeLeg = function() {
     const lg = $2("legT"), a = $2("score").closest(".pill"), b = $2("hull");
     if (!lg || !a || !b || !b.offsetParent) return;
+    lg.dataset.p = 1;
     const ra2 = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), L2 = ra2.right + 6, R = rb.left - 6;
     lg.style.left = L2 + "px";
     lg.style.width = Math.max(60, R - L2) + "px";
     lg.style.top = ra2.top + 4 + "px";
+    const sp2 = lg.querySelector("span");
+    if (sp2) {
+      let f = 12.5;
+      sp2.style.setProperty("font-size", f + "px", "important");
+      while (sp2.scrollWidth > lg.clientWidth && f > 8.5) {
+        f -= 0.5;
+        sp2.style.setProperty("font-size", f + "px", "important");
+      }
+    }
   }, flashTag = function(t2) {
     if (S.finished) return;
     const d2 = document.createElement("div");
@@ -17396,6 +17408,7 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
     $2("sellImg").style.backgroundImage = `url(${__A["shop_fish.jpg"] || ""})`;
     $2("sellBtn").textContent = S.fish ? `Vendre +${fmt(S.fish * price)} F` : "Rien \xE0 vendre";
     $2("sellBtn").disabled = !S.fish;
+    $2("sellBtn").hidden = !S.fish;
     const nb = BOATS[SV.boat + 1], nk = BIKES[SV.bike + 1], ne2 = EXTRAS.find((e) => !e.consumable && !SV[e.id]), kit = EXTRAS.find((e) => e.id === "kit");
     const tiles = [
       nb ? { k: "Pirogue", icon: "boat", key: "boat", i: SV.boat + 1, ...nb, short: SHORT.boat[SV.boat + 1] } : { k: "Pirogue", icon: "boat", name: BOATS[SV.boat].name, short: "Meilleure embarcation", max: 1 },
@@ -17961,8 +17974,9 @@ Nouvelle peinture : ${S.newPaint}` : ""}`, 3200);
       if (lg.dataset.k !== t2 + u2) {
         lg.dataset.k = t2 + u2;
         lg.innerHTML = `<b>${t2}</b>${u2 ? `<span>${u2}</span>` : ""}`;
-        requestAnimationFrame(placeLeg);
+        lg.dataset.p = "";
       }
+      if (!lg.dataset.p) placeLeg();
     }
   }, hud = function() {
     drawTower();
