@@ -68,6 +68,12 @@ button.ib{display:inline-flex;align-items:center;gap:6px}
  #login{margin:12vh 16px;max-width:none}input{font-size:16px}
 }
 #fun .bar span{width:230px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:14px 16px;border-radius:14px;background:var(--pan);border:1px solid var(--line);color:var(--txt);text-decoration:none}
+.tile:hover,.tile:active{background:var(--pan2);border-color:rgba(242,209,107,.45)}.tile i{grid-row:1/3;font-style:normal;font-size:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(242,209,107,.1)}
+.tile b{font-size:15px}.tile small{grid-column:2;color:var(--mut);font-size:12px}.tile::after{content:"›";grid-column:3;grid-row:1/3;color:var(--gold);font-size:24px}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph h2{margin:0!important}.back{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);color:var(--gold);text-decoration:none;font-size:20px;line-height:1}.back:active{background:var(--pan2)}
+.page[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -82,14 +88,21 @@ button.ib{display:inline-flex;align-items:center;gap:6px}
 <div id="app" hidden>
   <header><img src="admin-logo.png" alt="" class="hl"><h1>Ebale · Admin</h1><small id="upd" class="upd"></small><span class="sp"></span><button class="alt ib" id="csv" title="Exporter CSV"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>Exporter CSV</span></button><button class="ib" id="ref" title="Actualiser"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg><span>Actualiser</span></button><button class="alt ib" id="out" title="Se déconnecter"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Se déconnecter</span></button></header>
   <main>
-    <div class="kpis" id="kpis"></div>
-    <div class="grid">
-      <section class="wide"><h2>Où les joueurs décrochent</h2><p class="hint">Chaque visiteur est compté une fois par étape. Le pourcentage est calculé par rapport aux visiteurs qui ont ouvert le jeu.</p><div id="fun"></div></section>
-      <section><h2>Comment ils ont connu le jeu</h2><div id="src"></div></section>
-      <section><h2>Étapes jouées</h2><div id="stg"></div></section>
+    <div id="home" class="page">
+      <div class="kpis" id="kpis"></div>
+      <nav class="menu">
+        <a href="#abandons" class="tile"><i>📉</i><b>Où les joueurs décrochent</b><small id="m-fun"></small></a>
+        <a href="#joueurs" class="tile"><i>👥</i><b>Joueurs</b><small id="m-pl"></small></a>
+        <a href="#avis" class="tile"><i>💬</i><b>Avis des joueurs</b><small id="m-fb"></small></a>
+        <a href="#origine" class="tile"><i>📣</i><b>Comment ils ont connu le jeu</b><small id="m-src"></small></a>
+        <a href="#etapes" class="tile"><i>🏁</i><b>Étapes jouées</b><small id="m-stg"></small></a>
+      </nav>
     </div>
-    <section><h2>Joueurs <small id="pn"></small></h2><div class="tools"><input id="q" placeholder="Rechercher un nom…"><select id="sortSel" aria-label="Trier"></select></div><div class="tw"><table id="pt"></table></div><div id="pcards"></div></section>
-    <section><h2>Avis des joueurs</h2><div id="fbs"></div></section>
+    <section class="page" id="p-abandons" hidden><div class="ph"><a href="#" class="back" aria-label="Retour">←</a><h2>Où les joueurs décrochent</h2></div><p class="hint">Chaque visiteur est compté une fois par étape. Le pourcentage est calculé par rapport aux visiteurs qui ont ouvert le jeu.</p><div id="fun"></div></section>
+    <section class="page" id="p-joueurs" hidden><div class="ph"><a href="#" class="back" aria-label="Retour">←</a><h2>Joueurs <small id="pn"></small></h2></div><div class="tools"><input id="q" placeholder="Rechercher un nom…"><select id="sortSel" aria-label="Trier"></select></div><div class="tw"><table id="pt"></table></div><div id="pcards"></div></section>
+    <section class="page" id="p-avis" hidden><div class="ph"><a href="#" class="back" aria-label="Retour">←</a><h2>Avis des joueurs</h2></div><div id="fbs"></div></section>
+    <section class="page" id="p-origine" hidden><div class="ph"><a href="#" class="back" aria-label="Retour">←</a><h2>Comment ils ont connu le jeu</h2></div><div id="src"></div></section>
+    <section class="page" id="p-etapes" hidden><div class="ph"><a href="#" class="back" aria-label="Retour">←</a><h2>Étapes jouées</h2></div><div id="stg"></div></section>
   </main>
 </div>
 <script>
@@ -126,8 +139,14 @@ function render() {
   $('pcards').innerHTML = rows.map((p) => `<div class="pc"><div class="t"><b><span class="dot${now - p.last < 5 * 60000 ? '' : ' off'}"></span>${esc(p.name)}</b><small>${ago(p.last, now)}</small></div><div class="g"><div><b>${dur(p.secs)}</b>temps de jeu</div><div><b>${p.races}</b>courses</div><div><b>${p.best_stage || '—'}</b>étape max</div><div><b>${p.sessions}</b>visites</div><div><b>${p.best_score || 0}</b>meilleur score</div><div><b>${esc(p.src || '—')}</b>connu par</div></div></div>`).join('') || '<div class="empty">Aucun joueur</div>';
   $('pt').querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
   $('fbs').innerHTML = F.map((f) => `<div class="fb"><div class="h"><b>${esc(f.name || 'Anonyme')}</b>${f.rating ? `<span class="st">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</span>` : ''}<small>étape ${f.stage || '—'} · ${when(f.at)}</small></div>${f.comment ? `<p>${esc(f.comment)}</p>` : ''}</div>`).join('') || '<div class="empty">Aucun avis pour l’instant</div>';
+  { const st = {}; (DATA.steps || []).forEach((x) => { st[x.step] = x.n; }); $('m-fun').textContent = st.ouvert ? `${st.ouvert} visiteurs · ${Math.round(((st.course_lancee || 0) / st.ouvert) * 100)} % lancent une course` : 'Pas encore de données';
+    $('m-pl').textContent = `${P.length} inscrits · ${active} en jeu`; $('m-fb').textContent = F.length ? `${F.length} avis · ${avg}${rated.length ? ' ★' : ''}` : 'Aucun avis'; const top = Object.entries(src).sort((a, b) => b[1] - a[1])[0]; $('m-src').textContent = top ? `Surtout : ${top[0]} (${top[1]})` : 'Aucune donnée';
+    $('m-stg').textContent = S.length ? `${S.reduce((a, x) => a + x.n, 0)} courses terminées` : 'Aucune course'; }
   $('upd').textContent = 'Mis à jour ' + new Date(now).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
+function route() { const k = (location.hash || '#').slice(1), ok = ['abandons', 'joueurs', 'avis', 'origine', 'etapes'].includes(k);
+  $('home').hidden = ok; document.querySelectorAll('section.page').forEach((s) => { s.hidden = s.id !== 'p-' + k; }); window.scrollTo(0, 0); }
+window.addEventListener('hashchange', route); let navIn = false; document.addEventListener('click', (e) => { if (e.target.closest('.tile')) navIn = true; const b = e.target.closest('.back'); if (b) { e.preventDefault(); if (navIn) { navIn = false; history.back(); } else history.replaceState(null, '', location.pathname), route(); } });
 function csv() {
   const cols = ['name', 'src', 'secs', 'sessions', 'races', 'best_stage', 'best_score', 'device', 'first', 'last'];
   const lines = [cols.join(';'), ...DATA.players.map((p) => cols.map((k) => { let v = p[k] ?? ''; if (k === 'first' || k === 'last') v = v ? new Date(v).toISOString() : ''; return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'))];
@@ -142,7 +161,7 @@ $('go').onclick = enter; $('pw').onkeydown = (e) => { if (e.key === 'Enter') ent
 $('out').onclick = () => { localStorage.removeItem('ebale-admin'); sessionStorage.removeItem('ebale-admin'); KEY = ''; $('pw').value = ''; $('app').hidden = true; $('login').hidden = false; };
 $('ref').onclick = () => load().catch((e) => alert(e.message)); $('csv').onclick = csv; $('q').oninput = render;
 setInterval(() => { if (!$('app').hidden && !document.hidden) load().catch(() => {}); }, 60000);
-if (KEY) enter();
+route(); if (KEY) enter();
 </script>
 </body>
 </html>
